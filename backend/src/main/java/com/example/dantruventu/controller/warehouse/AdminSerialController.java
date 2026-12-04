@@ -1,0 +1,73 @@
+package com.example.dantruventu.controller.warehouse;
+
+import com.example.dantruventu.dto.request.warehouse.AdminSerialStatusRequest;
+import com.example.dantruventu.dto.response.ApiResponse;
+import com.example.dantruventu.dto.response.warehouse.AdminSerialDeleteBlockedResponse;
+import com.example.dantruventu.dto.response.warehouse.AdminSerialDetailResponse;
+import com.example.dantruventu.dto.response.warehouse.AdminSerialListResponse;
+import com.example.dantruventu.dto.response.warehouse.AdminSerialStatusResponse;
+import com.example.dantruventu.enums.TrangThaiSerial;
+import com.example.dantruventu.service.AdminSerialService;
+import com.example.dantruventu.service.warehouse.WarehouseOperations;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/admin/serials")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
+public class AdminSerialController {
+
+  private final AdminSerialService adminSerialService;
+  private final WarehouseOperations warehouseOperations;
+
+  @GetMapping
+  public ApiResponse<AdminSerialListResponse> getSerials(
+      @RequestParam(name = "keyword", required = false) String keyword,
+      @RequestParam(name = "so_serial", required = false) String soSerial,
+      @RequestParam(name = "trang_thai", required = false) TrangThaiSerial trangThai,
+      @RequestParam(name = "phien_ban_id", required = false) Long phienBanId,
+      @RequestParam(name = "page", defaultValue = "0") int page,
+      @RequestParam(name = "limit", defaultValue = "20") int limit) {
+
+    return ApiResponse.<AdminSerialListResponse>builder()
+        .status(200)
+        .message("Lấy danh sách serial thành công")
+        .data(adminSerialService.getSerials(keyword, soSerial, trangThai, phienBanId, page, limit))
+        .build();
+  }
+
+  @GetMapping("/{id}")
+  public ApiResponse<AdminSerialDetailResponse> getDetail(@PathVariable("id") Long id) {
+
+    return ApiResponse.<AdminSerialDetailResponse>builder()
+        .status(200)
+        .message("Lấy chi tiết serial thành công")
+        .data(adminSerialService.getDetail(id))
+        .build();
+  }
+
+  @PatchMapping("/{id}/status")
+  public ApiResponse<AdminSerialStatusResponse> updateStatus(
+      @PathVariable("id") Long id,
+      @RequestHeader("Idempotency-Key") String idempotencyKey,
+      @Valid @RequestBody AdminSerialStatusRequest request) {
+
+    return ApiResponse.<AdminSerialStatusResponse>builder()
+        .status(200)
+        .message("Cập nhật trạng thái serial thành công")
+        .data(warehouseOperations.changeSerialStatus(id, idempotencyKey, request))
+        .build();
+  }
+
+  @DeleteMapping("/{id}")
+  public ResponseEntity<AdminSerialDeleteBlockedResponse> delete(@PathVariable("id") Long id) {
+
+    return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+        .body(adminSerialService.blockDelete(id));
+  }
+}

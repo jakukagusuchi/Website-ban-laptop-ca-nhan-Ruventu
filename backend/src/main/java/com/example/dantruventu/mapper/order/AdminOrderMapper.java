@@ -1,0 +1,34 @@
+package com.example.dantruventu.mapper.order;
+
+import com.example.dantruventu.dto.response.cashbook.CashVoucherResponse;
+import com.example.dantruventu.dto.response.order.AdminOrderResponse;
+import com.example.dantruventu.dto.response.order.AdminSalesResponse;
+import com.example.dantruventu.entity.DonHang;
+import com.example.dantruventu.entity.SoQuyThuChi;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import org.mapstruct.Context;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
+
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface AdminOrderMapper {
+
+  @Mapping(target = "tenKhachHang", source = "khachHang.hoTen")
+  @Mapping(target = "soDienThoaiKhachHang", source = "khachHang.soDienThoai")
+  AdminOrderResponse.ListItem toListItem(DonHang entity, @Context ZoneId zone);
+
+  AdminOrderResponse.Action toAction(AdminSalesResponse.Order source);
+
+  default CashVoucherResponse toCashDocument(SoQuyThuChi entity, @Context ZoneId zone) {
+
+    return CashVoucherResponse.from(entity);
+  }
+
+  default OffsetDateTime map(LocalDateTime value, @Context ZoneId zone) {
+
+    return value == null ? null : value.atZone(zone).toOffsetDateTime();
+  }
+}

@@ -1,0 +1,107 @@
+package com.example.dantruventu.config;
+
+import com.example.dantruventu.entity.NguoiDung;
+import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.error.ErrorCode;
+import com.example.dantruventu.repository.NguoiDungRepository;
+import com.example.dantruventu.service.JwtService;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+@RequiredArgsConstructor
+public class JwtAuthFilter extends OncePerRequestFilter {
+
+  private final JwtService jwtService;
+  private final NguoiDungRepository nguoiDungRepository;
+
+  @Override
+  protected void doFilterInternal(
+      HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+      throws ServletException, IOException {
+
+    String authorization = request.getHeader("Authorization");
+
+    if ("/api/v1/cart/pc-build".equals(request.getRequestURI())
+        && authorization != null
+        && !authorization.startsWith("Bearer ")) {
+      writeError(response, 401, ErrorCode.UNAUTHORIZED_TOKEN.getMessage());
+      return;
+    }
+
+    if (authorization == null || !authorization.startsWith("Bearer ")) {
+
+      filterChain.doFilter(request, response);
+      return;
+    }
+
+    String token = authorization.substring(7);
+
+    if (!jwtService.isAccessTokenValid(token)) {
+      writeError(
+          response,
+          ErrorCode.UNAUTHORIZED.getStatus().value(),
+          ErrorCode.UNAUTHORIZED.getMessage());
+      return;
+    }
+
+    Long userId = jwtService.getUserIdFromToken(token);
+
+    NguoiDung user = nguoiDungRepository.findByIdWithVaiTro(userId).orElse(null);
+
+    if (user == null) {
+      writeError(
+          response,
+          ErrorCode.UNAUTHORIZED.getStatus().value(),
+          ErrorCode.UNAUTHORIZED.getMessage());
+      return;
+    }
+
+    if (user.getTrangThai() != TrangThaiCoBanEnum.HOAT_DONG) {
+
+      writeError(
+          response, ErrorCode.FORBIDDEN.getStatus().value(), ErrorCode.FORBIDDEN.getMessage());
+      return;
+    }
+
+    if (SecurityContextHolder.getContext().getAuthentication() == null) {
+
+      String role = user.getVaiTro().getTenVaiTro();
+
+      UsernamePasswordAuthenticationToken authentication =
+          new UsernamePasswordAuthenticationToken(
+              user, null, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
+
+      authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
+      SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    filterChain.doFilter(request, response);
+  }
+
+  private void writeError(HttpServletResponse response, int status, String message)
+      throws IOException {
+
+    SecurityContextHolder.clearContext();
+
+    response.setStatus(status);
+    response.setContentType("application/json");
+    response.setCharacterEncoding("UTF-8");
+
+    response
+        .getWriter()
+        .write("{\"status\":" + status + ",\"message\":\"" + message + "\",\"data\":null}");
+  }
+}

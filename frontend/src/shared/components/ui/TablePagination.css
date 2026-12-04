@@ -1,0 +1,119 @@
+/* Styles for the reusable TablePagination primitive. */
+:root { --table-pagination-control-height: 34px; }
+
+.product-pagination-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-top: 1px solid #e5e7eb;
+  background: #ffffff;
+  flex-shrink: 0;
+  gap: 12px;
+}
+.product-pagination-bar--no-summary { width: auto; margin-left: auto; padding: 0; border: 0; background: transparent; }
+.product-pagination-bar .product-pagination-btn { width: auto; }
+
+.product-pagination-range { display: flex; align-items: baseline; gap: 0; }
+.product-pagination-range__text { font-size: 12px; font-weight: 400; color: #9ca3af; }
+.product-pagination-range__number { font-size: 13.5px; font-weight: 800; color: var(--color-text-primary, #111); }
+.product-pagination-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
+
+.product-pagination-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: var(--table-pagination-control-height);
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary, #111);
+  background: #ffffff;
+  border: 1px solid var(--color-text-primary, #111);
+  border-radius: 0;
+  cursor: pointer;
+  transition: all var(--transition-fast, 150ms ease);
+  user-select: none;
+}
+
+.product-pagination-btn:hover:not(:disabled):not(.product-pagination-btn--active) { background: var(--color-text-primary, #111); color: #fff; }
+.product-pagination-btn:active:not(:disabled), .product-pagination-btn--active { background: var(--color-brand-red, #e00000); color: #fff; border-color: var(--color-brand-red, #e00000); }
+.product-pagination-btn--active { cursor: default; }
+.product-pagination-btn:disabled { color: #d1d5db; border-color: #d1d5db; background: #fff; cursor: not-allowed; }
+
+.product-pagination-bar--compact .product-pagination-btn { transition: none; }
+.product-pagination-bar--compact .product-pagination-btn--nav {
+  width: 34px;
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.product-pagination-page-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-primary, #111);
+  white-space: nowrap;
+}
+.product-pagination-page-picker .product-pagination-page-select {
+  flex: none;
+  width: 64px;
+}
+.product-pagination-bar .product-pagination-page-picker .product-pagination-page-select .filter__dropdown {
+  height: var(--table-pagination-control-height);
+  min-height: var(--table-pagination-control-height);
+  padding: 0 8px;
+  border: 1px solid #111;
+}
+.product-pagination-page-picker .product-pagination-page-select .filter__dropdown-menu {
+  left: auto;
+  right: 0;
+  width: 216px;
+  max-width: calc(100vw - 32px);
+  max-height: 208px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px;
+  box-shadow: 0 -4px 12px #00000014;
+}
+.product-pagination-page-select .filter__dropdown-item {
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 0;
+  border: 1px solid #e5e5e5;
+}
+.product-pagination-page-select .filter__dropdown-item--selected {
+  background: var(--color-brand-red, #e00000) !important;
+  border-color: var(--color-brand-red, #e00000);
+}
+.product-pagination-page-select .filter__dropdown-item:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: -2px;
+}
+.product-pagination-bar--compact .product-pagination-btn:focus-visible {
+  outline: 2px solid var(--color-brand-red, #e00000);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .product-pagination-bar { flex-direction: column; gap: 12px; align-items: flex-start; }
+  .product-pagination-controls { justify-content: flex-start; }
+}
+
+@media (max-width: 420px) {
+  :root { --table-pagination-control-height: 31px; }
+  .product-pagination-bar.product-pagination-bar--compact { width: 100%; }
+  .product-pagination-controls { width: 100%; }
+  .product-pagination-page-picker { width: 100%; margin-left: 0; justify-content: flex-end; }
+  .product-pagination-bar--compact .product-pagination-btn--nav { width: 31px; }
+  .product-pagination-btn { min-width: 31px; padding: 0 8px; }
+}

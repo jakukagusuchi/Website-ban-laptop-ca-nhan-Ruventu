@@ -1,0 +1,49 @@
+package com.example.dantruventu.dto.response.cashbook;
+
+import com.example.dantruventu.enums.LoaiPhieuThuChi;
+import com.example.dantruventu.enums.NguonTaoPhieuThuChi;
+import com.example.dantruventu.enums.TrangThaiPhieuThuChi;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import lombok.*;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class AdminReceiptCancelResponse {
+
+  private Long id;
+
+  @JsonProperty("ma_phieu")
+  private String maPhieu;
+
+  @JsonProperty("loai_phieu")
+  private LoaiPhieuThuChi loaiPhieu;
+
+  @JsonProperty("nguon_tao")
+  private NguonTaoPhieuThuChi nguonTao;
+
+  @JsonProperty("trang_thai")
+  private TrangThaiPhieuThuChi trangThai;
+
+  @JsonProperty("so_tien")
+  private BigDecimal soTien;
+
+  @JsonProperty("updated_at")
+  private OffsetDateTime updatedAt;
+
+  @JsonProperty("hoa_don_bao_hanh_id")
+  private Long hoaDonBaoHanhId;
+
+  @JsonProperty("phieu_bao_hanh_id")
+  private Long phieuBaoHanhId;
+
+  @JsonProperty("phieu_tra_hang_id")
+  private Long phieuTraHangId;
+
+  @JsonProperty("nghiep_vu_nguon")
+  private String nghiepVuNguon;
+}
