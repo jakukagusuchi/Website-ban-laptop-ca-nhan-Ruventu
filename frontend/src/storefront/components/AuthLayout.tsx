@@ -13,7 +13,10 @@ const AuthLayout = ({ leftContent, children }) => {
           <Link to="/" className="back-link">
             <ArrowLeft size={16} /> VỀ TRANG CHỦ
           </Link>
-          <img src={logo} alt="Ruventu Logo" className="auth-logo" />
+          <div className="auth-logo">
+            <img src={logo} alt="" />
+            <span>RUVENTU</span>
+          </div>
           {leftContent}
         </div>
       </div>

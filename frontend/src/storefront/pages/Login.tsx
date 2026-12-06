@@ -197,7 +197,7 @@ const Login = () => {
         <br />
         <span>TRỞ LẠI</span>
         <br />
-        REVENTU
+        RUVENTU
       </h1>
 
       <p className="auth-left-desc">
@@ -209,7 +209,7 @@ const Login = () => {
   return (
     <AuthLayout leftContent={leftContent}>
       <div className="auth-form-container">
-        <div className="auth-tag">THÀNH VIÊN REVENTU</div>
+        <div className="auth-tag">THÀNH VIÊN RUVENTU</div>
 
         <h2 className="auth-title">ĐĂNG NHẬP</h2>
 
