@@ -157,7 +157,7 @@ const Header = () => {
 
   return (
     <>
-      <header className="header">
+      <header className="storefront-header">
         {/* ================= TOP BANNER ================= */}
         <div className="top-banner">
           <p>

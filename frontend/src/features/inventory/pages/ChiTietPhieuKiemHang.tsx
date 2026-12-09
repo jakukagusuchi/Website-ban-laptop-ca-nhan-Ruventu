@@ -49,7 +49,7 @@ export default function ChiTietPhieuKiemHang() {
   const [cancelModal, setCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState(false);
-  const [balanceError, setBalanceError] = useState(false);
+  const [balanceError, setBalanceError] = useState("");
   const [balanceSuccess, setBalanceSuccess] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -85,7 +85,7 @@ export default function ChiTietPhieuKiemHang() {
   const isOpen = check.trang_thai === "DANG_KIEM";
 
   const openBalance = () => {
-    setBalanceError(false);
+    setBalanceError("");
     setBalanceModal(true);
   };
 
@@ -117,7 +117,7 @@ export default function ChiTietPhieuKiemHang() {
 
       setBalanceModal(false);
     } catch (error) {
-      alert(error.message || "Không thể cân bằng kho.");
+      setBalanceError(error.message || "Không thể cân bằng kho.");
     } finally {
       balanceBusy.current = false;
       setIsSubmitting(false);
@@ -397,6 +397,7 @@ export default function ChiTietPhieuKiemHang() {
                 Cân bằng kho sẽ cập nhật tồn thực tế theo số lượng đã kiểm. Sau
                 khi chốt, phiếu không thể sửa hoặc hủy.
               </p>
+              {balanceError && <p className="stock-inline-banner error" role="alert">{balanceError}</p>}
               <footer>
                 <button
                   type="button"

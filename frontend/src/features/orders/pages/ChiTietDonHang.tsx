@@ -1342,7 +1342,7 @@ function OrderDetailView({ orderId }) {
         </div>
       )}
 
-      <nav className="w-shell-tabs order-detail-tabs" aria-label="Các nhóm thông tin đơn hàng">
+      <nav className="order-detail-tabs" aria-label="Các nhóm thông tin đơn hàng">
         {detailGroups.filter(([key]) => key !== 'warranty' || hasWarranty).map(([key, title, Icon, controls]) => (
           <button
             type="button"
