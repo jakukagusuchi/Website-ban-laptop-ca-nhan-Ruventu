@@ -1169,12 +1169,7 @@ public class NccCaseService {
     BigDecimal bookValue =
         previous != null
             ? decimal(previous.get("book_value"))
-            : decimal(d.get("gia_nhap"))
-                .multiply(
-                    Boolean.TRUE.equals(order.getApDungThue())
-                        ? new BigDecimal("1.10")
-                        : BigDecimal.ONE)
-                .setScale(2, RoundingMode.HALF_UP);
+            : purchases.purchaseBookValue(order, decimal(d.get("gia_nhap")));
 
     for (int i = 0; i < quantity; i++) {
       Map<String, Object> s = selected.isEmpty() ? null : selected.get(i);

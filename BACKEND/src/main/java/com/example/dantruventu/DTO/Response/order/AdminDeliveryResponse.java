@@ -281,6 +281,15 @@ public final class AdminDeliveryResponse {
     @JsonProperty("thue_vat")
     private BigDecimal thueVat;
 
+    @JsonProperty("don_gia_da_gom_vat")
+    private BigDecimal donGiaDaGomVat;
+
+    @JsonProperty("thanh_tien_da_gom_vat")
+    private BigDecimal thanhTienDaGomVat;
+
+    @JsonProperty("tien_giam_da_gom_vat")
+    private BigDecimal tienGiamDaGomVat;
+
     @JsonProperty("tien_chiet_khau")
     private BigDecimal tienChietKhau;
 
@@ -313,6 +322,12 @@ public final class AdminDeliveryResponse {
   @Setter
   @JsonInclude(JsonInclude.Include.ALWAYS)
   public static class TotalData {
+    @JsonProperty("tong_tien_hang_da_gom_vat")
+    private BigDecimal tongTienHangDaGomVat;
+
+    @JsonProperty("tien_giam_da_gom_vat")
+    private BigDecimal tienGiamDaGomVat;
+
     @JsonProperty("tong_tien_hang")
     private BigDecimal tongTienHang;
 

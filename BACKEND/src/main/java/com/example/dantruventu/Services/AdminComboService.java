@@ -23,6 +23,7 @@ import com.example.dantruventu.Repository.warehouse.ComboRepository;
 import com.example.dantruventu.Repository.warehouse.ThanhPhanComboRepository;
 import com.example.dantruventu.Repository.warehouse.TonKhoRepository;
 import com.example.dantruventu.Services.catalog.CatalogSupport;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import com.example.dantruventu.Specification.ComboSpecification;
 import java.math.BigDecimal;
 import java.util.*;
@@ -236,7 +237,7 @@ public class AdminComboService {
     combo.setTenSanPham(request.getTenSanPham().trim());
     combo.setLoaiSanPham(LoaiSanPham.BO_PC);
     combo.setTrangThai(status);
-    combo.setThueVat(request.getThueVat() == null ? BigDecimal.ZERO : request.getThueVat());
+    combo.setThueVat(VatPolicy.RATE);
     combo.setThoiHanBaoHanhThang(0);
 
     combo = sanPhamRepository.save(combo);
@@ -349,9 +350,7 @@ public class AdminComboService {
       combo.setThongSoKyThuat(request.getThongSoKyThuat().toString());
     }
 
-    if (request.getThueVat() != null) {
-      combo.setThueVat(request.getThueVat());
-    }
+    combo.setThueVat(VatPolicy.RATE);
 
     combo.setThoiHanBaoHanhThang(0);
 

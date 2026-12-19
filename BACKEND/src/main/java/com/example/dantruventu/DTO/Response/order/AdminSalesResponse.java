@@ -3,6 +3,7 @@ package com.example.dantruventu.DTO.Response.order;
 import com.example.dantruventu.DTO.Response.PaginationResponse;
 import com.example.dantruventu.DTO.catalog.CatalogFields;
 import com.example.dantruventu.Enum.*;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
@@ -35,7 +36,22 @@ public final class AdminSalesResponse {
       @JsonProperty("phuong_thuc_pos") List<String> phuongThucPos,
       @JsonProperty("hinh_thuc_nhan_hang") List<String> hinhThucNhanHang,
       @JsonProperty("kho_mac_dinh_id") Long khoMacDinhId,
-      @JsonProperty("nhan_vien_mac_dinh") Employee nhanVienMacDinh) {}
+      @JsonProperty("nhan_vien_mac_dinh") Employee nhanVienMacDinh) {
+    @JsonProperty("thue_vat")
+    public BigDecimal thueVat() {
+      return VatPolicy.RATE;
+    }
+
+    @JsonProperty("ap_dung_vat")
+    public boolean apDungVat() {
+      return true;
+    }
+
+    @JsonProperty("gia_da_bao_gom_vat")
+    public boolean giaDaBaoGomVat() {
+      return true;
+    }
+  }
 
   @Getter
   @Setter
@@ -118,11 +134,52 @@ public final class AdminSalesResponse {
       @JsonProperty("thanh_toan_dong") BigDecimal thanhToanDong,
       @JsonProperty("thanh_tien") BigDecimal thanhTien,
       @JsonProperty("la_qua_tang") boolean laQuaTang,
-      @JsonProperty("serial_requirements") List<SerialRequirement> serialRequirements) {}
+      @JsonProperty("serial_requirements") List<SerialRequirement> serialRequirements,
+      @JsonProperty("don_gia_da_gom_vat") BigDecimal donGiaDaGomVat) {
+    public PreviewLine(
+        String maDong,
+        Long phienBanId,
+        BigDecimal donGia,
+        Integer soLuong,
+        BigDecimal thueVat,
+        BigDecimal tienChietKhau,
+        BigDecimal tienVat,
+        BigDecimal thanhToanDong,
+        BigDecimal thanhTien,
+        boolean laQuaTang,
+        List<SerialRequirement> serialRequirements) {
+      this(
+          maDong,
+          phienBanId,
+          donGia,
+          soLuong,
+          thueVat,
+          tienChietKhau,
+          tienVat,
+          thanhToanDong,
+          thanhTien,
+          laQuaTang,
+          serialRequirements,
+          null);
+    }
+
+    @JsonProperty("thanh_tien_da_gom_vat")
+    public BigDecimal thanhTienDaGomVat() {
+      return donGiaDaGomVat == null ? null : donGiaDaGomVat.multiply(BigDecimal.valueOf(soLuong));
+    }
+
+    @JsonProperty("tien_giam_da_gom_vat")
+    public BigDecimal tienGiamDaGomVat() {
+      return thanhTienDaGomVat() == null ? null : thanhTienDaGomVat().subtract(thanhToanDong);
+    }
+  }
 
   public record Promotion(
       @JsonProperty("ma_chuong_trinh") String maChuongTrinh,
       @JsonProperty("ten_chuong_trinh") String tenChuongTrinh) {}
+
+  public record OrderTax(
+      @JsonProperty("ap_dung") boolean apDung, @JsonProperty("che_do_gia") String cheDoGia) {}
 
   @Getter
   @Setter
@@ -149,6 +206,36 @@ public final class AdminSalesResponse {
 
     @JsonProperty("khuyen_mai_kha_dung")
     private List<Promotion> khuyenMaiKhaDung;
+
+    @JsonProperty("gia_da_bao_gom_vat")
+    public boolean isGiaDaBaoGomVat() {
+      return true;
+    }
+
+    @JsonProperty("thue_vat")
+    public BigDecimal getThueVat() {
+      return VatPolicy.RATE;
+    }
+
+    @JsonProperty("thue")
+    public OrderTax getThue() {
+      return new OrderTax(true, VatPolicy.INCLUDED);
+    }
+
+    @JsonProperty("tong_tien_hang_da_gom_vat")
+    public BigDecimal getTongTienHangDaGomVat() {
+      if (sanPham == null || sanPham.stream().anyMatch(line -> line.thanhTienDaGomVat() == null))
+        return null;
+      return sanPham.stream()
+          .map(PreviewLine::thanhTienDaGomVat)
+          .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @JsonProperty("tien_giam_da_gom_vat")
+    public BigDecimal getTienGiamDaGomVat() {
+      BigDecimal gross = getTongTienHangDaGomVat();
+      return gross == null ? null : gross.subtract(tongThanhToan.subtract(phiGiaoHang));
+    }
   }
 
   public record Serial(
@@ -234,6 +321,9 @@ public final class AdminSalesResponse {
     @JsonProperty("tong_tien_vat")
     private BigDecimal tongTienVat;
 
+    @JsonProperty("thue")
+    private OrderTax thue;
+
     @JsonProperty("phi_giao_hang")
     private BigDecimal phiGiaoHang;
 
@@ -263,6 +353,25 @@ public final class AdminSalesResponse {
 
     @JsonProperty("san_pham")
     private List<AdminDeliveryResponse.ProductData> sanPham;
+
+    @JsonProperty("tong_tien_hang_da_gom_vat")
+    public BigDecimal getTongTienHangDaGomVat() {
+      if (sanPham == null
+          || sanPham.isEmpty()
+          || sanPham.stream().anyMatch(p -> p.getThanhTienDaGomVat() == null)) return null;
+      return sanPham.stream()
+          .map(AdminDeliveryResponse.ProductData::getThanhTienDaGomVat)
+          .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @JsonProperty("tien_giam_da_gom_vat")
+    public BigDecimal getTienGiamDaGomVat() {
+      BigDecimal gross = getTongTienHangDaGomVat();
+      return gross == null || tongThanhToan == null
+          ? null
+          : gross.subtract(
+              tongThanhToan.subtract(phiGiaoHang == null ? BigDecimal.ZERO : phiGiaoHang));
+    }
 
     private List<Serial> serials;
 

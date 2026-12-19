@@ -32,6 +32,9 @@ public class AdminPurchaseOrderDetailResponse {
   @JsonProperty("thue_vat")
   private BigDecimal thueVat;
 
+  @JsonProperty("gia_da_bao_gom_vat")
+  private Boolean giaDaBaoGomVat;
+
   @JsonProperty("tien_hang")
   private BigDecimal tienHang;
 

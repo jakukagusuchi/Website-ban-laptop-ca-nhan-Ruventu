@@ -460,6 +460,9 @@ public class CustomerOrderService {
                       .tienChietKhau(stored.getTienChietKhau())
                       .thanhToanDong(stored.getThanhToanDong())
                       .thueVat(stored.getThueVat())
+                      .donGiaDaGomVat(stored.getDonGiaDaGomVat())
+                      .thanhTienDaGomVat(stored.getThanhTienDaGomVat())
+                      .tienGiamDaGomVat(stored.getTienGiamDaGomVat())
                       .tienVat(stored.getTienVat())
                       .quanLySerial(stored.getQuanLySerial())
                       .thanhPhan(stored.getThanhPhan())
@@ -815,7 +818,8 @@ public class CustomerOrderService {
     salesRequest.setSanPham(products);
     salesRequest.setPhiGiaoHang(
         "GIAO_HANG".equals(request.getHinhThucNhanHang())
-            ? salesOperations.get().deliveryFee() : BigDecimal.ZERO);
+            ? salesOperations.get().deliveryFee()
+            : BigDecimal.ZERO);
     salesRequest.setGhiChu(text(request.getGhiChu()));
     salesRequest.setLoaiDonHang(LoaiDonHang.ONLINE);
     salesRequest.setChoPhepChoHang(false);
