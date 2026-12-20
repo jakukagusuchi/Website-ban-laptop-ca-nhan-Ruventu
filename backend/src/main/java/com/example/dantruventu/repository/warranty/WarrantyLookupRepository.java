@@ -1,16 +1,16 @@
-package com.example.dantruventu.repository.warranty;
+package com.example.dantruventu.Repository.warranty;
 
-import com.example.dantruventu.entity.ChiTietDonHang;
-import com.example.dantruventu.entity.ChiTietTraHang;
-import com.example.dantruventu.entity.DonHang;
-import com.example.dantruventu.entity.PhieuBaoHanh;
-import com.example.dantruventu.entity.SoSerialSanPham;
-import com.example.dantruventu.entity.ThietBiBaoHanh;
-import com.example.dantruventu.enums.LoaiDonHang;
-import com.example.dantruventu.enums.TrangThaiDonHang;
-import com.example.dantruventu.enums.TrangThaiXuatKho;
-import com.example.dantruventu.error.AppException;
-import com.example.dantruventu.error.ErrorCode;
+import com.example.dantruventu.Entity.ChiTietDonHang;
+import com.example.dantruventu.Entity.ChiTietTraHang;
+import com.example.dantruventu.Entity.DonHang;
+import com.example.dantruventu.Entity.PhieuBaoHanh;
+import com.example.dantruventu.Entity.SoSerialSanPham;
+import com.example.dantruventu.Entity.ThietBiBaoHanh;
+import com.example.dantruventu.Enum.LoaiDonHang;
+import com.example.dantruventu.Enum.TrangThaiDonHang;
+import com.example.dantruventu.Enum.TrangThaiXuatKho;
+import com.example.dantruventu.Error.AppException;
+import com.example.dantruventu.Error.ErrorCode;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import java.util.ArrayList;
@@ -155,15 +155,19 @@ public class WarrantyLookupRepository {
     Map<String, Object> parameters = new LinkedHashMap<>();
     String predicate = predicate(filter, parameters);
     String from = " FROM candidates c ";
-    String order = " ORDER BY c.order_id DESC, c.line_id DESC, c.kind, c.device_id DESC, c.serial_id DESC";
+    String order =
+        " ORDER BY c.order_id DESC, c.line_id DESC, c.kind, c.device_id DESC, c.serial_id DESC";
     if (keyword != null) {
-      from += """
+      from +=
+          """
           LEFT JOIN phien_ban_san_pham variant ON variant.id = c.variant_id
           LEFT JOIN san_pham product ON product.id = variant.san_pham_id
           LEFT JOIN don_hang purchase ON purchase.id = c.order_id
           LEFT JOIN nguoi_dung customer ON customer.id = purchase.khach_hang_id
           """;
-      predicate += "\n" + """
+      predicate +=
+          "\n"
+              + """
           AND (c.so_serial = :keyword OR (c.order_id IS NOT NULL AND (
             c.ma_don_hang LIKE :prefix ESCAPE '!'
             OR c.ma_theo_doi LIKE :prefix ESCAPE '!'
@@ -180,15 +184,15 @@ public class WarrantyLookupRepository {
       parameters.put("keyword", keyword);
       parameters.put("prefix", literal + "%");
       parameters.put("contains", "%" + literal + "%");
-      order = """
+      order =
+          """
           ORDER BY CASE WHEN c.so_serial = :keyword OR c.ma_don_hang = :keyword
                               OR c.ma_theo_doi = :keyword THEN 0
                         WHEN c.order_id IS NOT NULL THEN 1 ELSE 2 END,
                    c.order_id DESC, c.line_id DESC, c.kind, c.device_id DESC, c.serial_id DESC
           """;
     }
-    Query count =
-        entityManager.createNativeQuery(SOURCES + "SELECT COUNT(*)" + from + predicate);
+    Query count = entityManager.createNativeQuery(SOURCES + "SELECT COUNT(*)" + from + predicate);
     parameters.forEach(count::setParameter);
     long total = number(count.getSingleResult()).longValue();
     if (total == 0) return new PageImpl<>(List.of(), pageable, 0);
@@ -507,7 +511,7 @@ public class WarrantyLookupRepository {
   public boolean hasComboLines(Long orderId) {
     return entityManager
             .createQuery(
-                "SELECT COUNT(c) FROM ChiTietDonHang c WHERE c.donHang.id = :id AND c.phienBan.sanPham.loaiSanPham = com.example.dantruventu.enums.LoaiSanPham.BO_PC",
+                "SELECT COUNT(c) FROM ChiTietDonHang c WHERE c.donHang.id = :id AND c.phienBan.sanPham.loaiSanPham = com.example.dantruventu.Enum.LoaiSanPham.BO_PC",
                 Long.class)
             .setParameter("id", orderId)
             .getSingleResult()
@@ -522,7 +526,7 @@ public class WarrantyLookupRepository {
     long deliveries =
         entityManager
             .createQuery(
-                "SELECT COUNT(d) FROM PhieuGiaoHang d WHERE d.donHang.id = :id AND d.trangThaiGiaoHang = com.example.dantruventu.enums.TrangThaiGiaoHangEnum.GIAO_THANH_CONG",
+                "SELECT COUNT(d) FROM PhieuGiaoHang d WHERE d.donHang.id = :id AND d.trangThaiGiaoHang = com.example.dantruventu.Enum.TrangThaiGiaoHangEnum.GIAO_THANH_CONG",
                 Long.class)
             .setParameter("id", order.getId())
             .getSingleResult();

@@ -1,7 +1,7 @@
-package com.example.dantruventu.dto.response.warranty;
+package com.example.dantruventu.DTO.Response.warranty;
 
-import com.example.dantruventu.enums.KetQuaXuLyBaoHanh;
-import com.example.dantruventu.enums.TrangThaiBaoHanh;
+import com.example.dantruventu.Enum.KetQuaXuLyBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiBaoHanh;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 

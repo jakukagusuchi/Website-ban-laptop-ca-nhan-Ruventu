@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository.warehouse;
+package com.example.dantruventu.Repository.warehouse;
 
-import com.example.dantruventu.entity.PhieuKiemKho;
-import com.example.dantruventu.enums.TrangThaiPhieuKiemKho;
+import com.example.dantruventu.Entity.PhieuKiemKho;
+import com.example.dantruventu.Enum.TrangThaiPhieuKiemKho;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.domain.Page;

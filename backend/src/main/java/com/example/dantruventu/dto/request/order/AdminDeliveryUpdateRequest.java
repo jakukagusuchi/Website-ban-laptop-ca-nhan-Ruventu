@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.request.order;
+package com.example.dantruventu.DTO.Request.order;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonProperty;

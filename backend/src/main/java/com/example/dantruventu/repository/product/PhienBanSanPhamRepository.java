@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository.product;
+package com.example.dantruventu.Repository.product;
 
-import com.example.dantruventu.entity.PhienBanSanPham;
+import com.example.dantruventu.Entity.PhienBanSanPham;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.util.Collection;

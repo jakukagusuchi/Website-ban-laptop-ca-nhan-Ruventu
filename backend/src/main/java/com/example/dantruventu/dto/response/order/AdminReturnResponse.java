@@ -1,12 +1,12 @@
-package com.example.dantruventu.dto.response.order;
+package com.example.dantruventu.DTO.Response.order;
 
-import com.example.dantruventu.dto.response.PaginationResponse;
-import com.example.dantruventu.dto.response.cashbook.CashVoucherResponse;
-import com.example.dantruventu.enums.TrangThaiDonHang;
-import com.example.dantruventu.enums.TrangThaiSerial;
-import com.example.dantruventu.enums.TrangThaiThanhToanDonHang;
-import com.example.dantruventu.enums.TrangThaiTraHang;
-import com.example.dantruventu.enums.TrangThaiXuatKho;
+import com.example.dantruventu.DTO.Response.PaginationResponse;
+import com.example.dantruventu.DTO.Response.cashbook.CashVoucherResponse;
+import com.example.dantruventu.Enum.TrangThaiDonHang;
+import com.example.dantruventu.Enum.TrangThaiSerial;
+import com.example.dantruventu.Enum.TrangThaiThanhToanDonHang;
+import com.example.dantruventu.Enum.TrangThaiTraHang;
+import com.example.dantruventu.Enum.TrangThaiXuatKho;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;

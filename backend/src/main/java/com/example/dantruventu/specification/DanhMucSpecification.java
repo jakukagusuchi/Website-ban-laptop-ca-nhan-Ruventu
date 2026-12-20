@@ -1,7 +1,7 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.DanhMuc;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Entity.DanhMuc;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.jpa.domain.Specification;

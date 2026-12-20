@@ -1,10 +1,10 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.SoQuyThuChi;
-import com.example.dantruventu.enums.LoaiPhieuThuChi;
-import com.example.dantruventu.enums.NguonTaoPhieuThuChi;
-import com.example.dantruventu.enums.NhomNguoiNopNhanEnum;
-import com.example.dantruventu.enums.TrangThaiPhieuThuChi;
+import com.example.dantruventu.Entity.SoQuyThuChi;
+import com.example.dantruventu.Enum.LoaiPhieuThuChi;
+import com.example.dantruventu.Enum.NguonTaoPhieuThuChi;
+import com.example.dantruventu.Enum.NhomNguoiNopNhanEnum;
+import com.example.dantruventu.Enum.TrangThaiPhieuThuChi;
 import java.time.LocalDateTime;
 import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;

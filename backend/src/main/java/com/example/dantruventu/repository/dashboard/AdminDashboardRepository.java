@@ -1,4 +1,4 @@
-package com.example.dantruventu.repository.dashboard;
+package com.example.dantruventu.Repository.dashboard;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;

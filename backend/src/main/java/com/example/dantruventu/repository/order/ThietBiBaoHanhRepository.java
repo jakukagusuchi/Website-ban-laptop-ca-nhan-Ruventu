@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository.order;
+package com.example.dantruventu.Repository.order;
 
-import com.example.dantruventu.entity.ThietBiBaoHanh;
-import com.example.dantruventu.enums.TrangThaiBaoHanh;
+import com.example.dantruventu.Entity.ThietBiBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiBaoHanh;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;

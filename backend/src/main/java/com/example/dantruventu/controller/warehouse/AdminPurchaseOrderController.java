@@ -1,10 +1,10 @@
-package com.example.dantruventu.controller.warehouse;
+package com.example.dantruventu.Controller.warehouse;
 
-import com.example.dantruventu.dto.request.warehouse.*;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.warehouse.*;
-import com.example.dantruventu.service.AdminPurchaseOrderService;
-import com.example.dantruventu.service.warehouse.WarehouseOperations;
+import com.example.dantruventu.DTO.Request.warehouse.*;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.warehouse.*;
+import com.example.dantruventu.Services.AdminPurchaseOrderService;
+import com.example.dantruventu.Services.warehouse.WarehouseOperations;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,6 +22,7 @@ public class AdminPurchaseOrderController {
   private final WarehouseOperations warehouseOperations;
 
   @GetMapping
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'nhap_hang', 'xem')")
   public ApiResponse<AdminPurchaseOrderListResponse> getList(
       @RequestParam(required = false) String keyword,
       @RequestParam(name = "nha_cung_cap_id", required = false) Long nhaCungCapId,
@@ -39,6 +40,7 @@ public class AdminPurchaseOrderController {
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'nhap_hang', 'xem')")
   public ApiResponse<AdminPurchaseOrderDetailResponse> getDetail(@PathVariable Long id) {
 
     return ApiResponse.<AdminPurchaseOrderDetailResponse>builder()
@@ -49,6 +51,7 @@ public class AdminPurchaseOrderController {
   }
 
   @PostMapping
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'nhap_hang', 'them')")
   public ResponseEntity<ApiResponse<AdminPurchaseOrderDetailResponse>> create(
       @Valid @RequestBody AdminPurchaseOrderSaveRequest request) {
 
@@ -63,6 +66,7 @@ public class AdminPurchaseOrderController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'nhap_hang', 'sua')")
   public ApiResponse<AdminPurchaseOrderStatusResponse> update(
       @PathVariable Long id, @Valid @RequestBody AdminPurchaseOrderSaveRequest request) {
 
@@ -97,6 +101,7 @@ public class AdminPurchaseOrderController {
   }
 
   @PostMapping("/{id}/receive")
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'nhap_hang', 'sua')")
   public ApiResponse<AdminPurchaseOrderReceiveResponse> receive(
       @PathVariable Long id,
       @RequestHeader("Idempotency-Key") String idempotencyKey,

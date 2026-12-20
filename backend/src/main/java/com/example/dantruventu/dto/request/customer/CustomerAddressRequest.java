@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.request.customer;
+package com.example.dantruventu.DTO.Request.customer;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;

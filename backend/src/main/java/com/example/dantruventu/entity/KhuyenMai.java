@@ -1,10 +1,10 @@
-package com.example.dantruventu.entity;
+package com.example.dantruventu.Entity;
 
-import com.example.dantruventu.config.TrangThaiCoBanConverter;
-import com.example.dantruventu.enums.DoiTuongKhuyenMai;
-import com.example.dantruventu.enums.LoaiChietKhau;
-import com.example.dantruventu.enums.PhuongThucKhuyenMai;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Config.TrangThaiCoBanConverter;
+import com.example.dantruventu.Enum.DoiTuongKhuyenMai;
+import com.example.dantruventu.Enum.LoaiChietKhau;
+import com.example.dantruventu.Enum.PhuongThucKhuyenMai;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.AssertTrue;

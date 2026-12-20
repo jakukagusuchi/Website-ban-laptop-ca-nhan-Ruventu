@@ -1,10 +1,10 @@
-package com.example.dantruventu.controller;
+package com.example.dantruventu.Controller;
 
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.ProductDetailResponse;
-import com.example.dantruventu.dto.response.ProductListResponse;
-import com.example.dantruventu.dto.response.ProductVariantDetailResponse;
-import com.example.dantruventu.service.ProductService;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.ProductDetailResponse;
+import com.example.dantruventu.DTO.Response.ProductListResponse;
+import com.example.dantruventu.DTO.Response.ProductVariantDetailResponse;
+import com.example.dantruventu.Services.ProductService;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

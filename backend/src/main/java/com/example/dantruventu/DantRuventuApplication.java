@@ -1,9 +1,9 @@
 package com.example.dantruventu;
 
-import com.example.dantruventu.config.SalesProperties;
-import com.example.dantruventu.repository.order.DonHangRepository;
-import com.example.dantruventu.service.order.AdminOrderService;
-import com.example.dantruventu.service.order.OrderEvents;
+import com.example.dantruventu.Config.SalesProperties;
+import com.example.dantruventu.Repository.order.DonHangRepository;
+import com.example.dantruventu.Services.order.AdminOrderService;
+import com.example.dantruventu.Services.order.OrderEvents;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.response.promotion;
+package com.example.dantruventu.DTO.Response.promotion;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;

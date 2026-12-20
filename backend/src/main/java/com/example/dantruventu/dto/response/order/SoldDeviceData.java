@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.response.order;
+package com.example.dantruventu.DTO.Response.order;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;

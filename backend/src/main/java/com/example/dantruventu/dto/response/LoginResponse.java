@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.response;
+package com.example.dantruventu.DTO.Response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;

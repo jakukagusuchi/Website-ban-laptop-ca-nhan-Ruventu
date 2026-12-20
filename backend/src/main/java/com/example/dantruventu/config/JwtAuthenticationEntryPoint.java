@@ -1,7 +1,7 @@
-package com.example.dantruventu.config;
+package com.example.dantruventu.Config;
 
-import com.example.dantruventu.error.ErrorCode;
-import com.example.dantruventu.error.ErrorResponse;
+import com.example.dantruventu.Error.ErrorCode;
+import com.example.dantruventu.Error.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;

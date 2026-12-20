@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository;
+package com.example.dantruventu.Repository;
 
-import com.example.dantruventu.entity.SanPham;
+import com.example.dantruventu.Entity.SanPham;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;

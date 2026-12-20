@@ -1,11 +1,11 @@
-package com.example.dantruventu.mapper.warehouse;
+package com.example.dantruventu.Mapper.warehouse;
 
-import com.example.dantruventu.dto.response.warehouse.AdminSerialDetailResponse;
-import com.example.dantruventu.dto.response.warehouse.AdminSerialListItemResponse;
-import com.example.dantruventu.dto.response.warehouse.AdminSerialStatusResponse;
-import com.example.dantruventu.entity.DonHang;
-import com.example.dantruventu.entity.SoSerialSanPham;
-import com.example.dantruventu.enums.TrangThaiSerial;
+import com.example.dantruventu.DTO.Response.warehouse.AdminSerialDetailResponse;
+import com.example.dantruventu.DTO.Response.warehouse.AdminSerialListItemResponse;
+import com.example.dantruventu.DTO.Response.warehouse.AdminSerialStatusResponse;
+import com.example.dantruventu.Entity.DonHang;
+import com.example.dantruventu.Entity.SoSerialSanPham;
+import com.example.dantruventu.Enum.TrangThaiSerial;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;

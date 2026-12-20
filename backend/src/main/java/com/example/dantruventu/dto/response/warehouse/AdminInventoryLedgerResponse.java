@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.response.warehouse;
+package com.example.dantruventu.DTO.Response.warehouse;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;

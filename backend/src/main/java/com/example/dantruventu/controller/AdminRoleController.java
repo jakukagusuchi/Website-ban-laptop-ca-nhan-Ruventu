@@ -1,13 +1,13 @@
-package com.example.dantruventu.controller;
+package com.example.dantruventu.Controller;
 
-import com.example.dantruventu.dto.request.role.CreateRoleRequest;
-import com.example.dantruventu.dto.request.role.UpdateRoleRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.role.AdminRoleListResponse;
-import com.example.dantruventu.dto.response.role.RoleListItemResponse;
-import com.example.dantruventu.error.AppException;
-import com.example.dantruventu.error.ErrorCode;
-import com.example.dantruventu.service.AdminRoleService;
+import com.example.dantruventu.DTO.Request.role.CreateRoleRequest;
+import com.example.dantruventu.DTO.Request.role.UpdateRoleRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.role.AdminRoleListResponse;
+import com.example.dantruventu.DTO.Response.role.RoleListItemResponse;
+import com.example.dantruventu.Error.AppException;
+import com.example.dantruventu.Error.ErrorCode;
+import com.example.dantruventu.Services.AdminRoleService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
@@ -23,7 +23,7 @@ import tools.jackson.databind.ObjectMapper;
 @RestController
 @RequestMapping("/api/v1/admin/roles")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("isAuthenticated() and @adminRoleService.isSystemAdmin(principal)")
 public class AdminRoleController {
 
   private final AdminRoleService adminRoleService;

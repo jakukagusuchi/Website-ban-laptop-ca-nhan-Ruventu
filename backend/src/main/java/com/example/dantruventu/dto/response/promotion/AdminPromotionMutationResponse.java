@@ -1,22 +1,22 @@
-package com.example.dantruventu.dto.response.promotion;
+package com.example.dantruventu.DTO.Response.promotion;
 
-import com.example.dantruventu.enums.DoiTuongKhuyenMai;
-import com.example.dantruventu.enums.PhuongThucKhuyenMai;
+import com.example.dantruventu.Enum.DoiTuongKhuyenMai;
+import com.example.dantruventu.Enum.PhuongThucKhuyenMai;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@SuperBuilder
 public class AdminPromotionMutationResponse {
 
   private Long id;

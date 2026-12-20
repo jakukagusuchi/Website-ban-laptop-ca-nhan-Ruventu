@@ -1,8 +1,8 @@
-package com.example.dantruventu.controller;
+package com.example.dantruventu.Controller;
 
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.CatalogOptionsResponse;
-import com.example.dantruventu.service.CatalogOptionsService;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.CatalogOptionsResponse;
+import com.example.dantruventu.Services.CatalogOptionsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

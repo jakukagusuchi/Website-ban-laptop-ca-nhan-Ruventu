@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository.promotion;
+package com.example.dantruventu.Repository.promotion;
 
-import com.example.dantruventu.entity.ChiTietKhuyenMai;
+import com.example.dantruventu.Entity.ChiTietKhuyenMai;
 import java.util.List;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;

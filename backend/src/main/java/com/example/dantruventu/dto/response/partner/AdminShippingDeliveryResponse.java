@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response.partner;
+package com.example.dantruventu.DTO.Response.partner;
 
-import com.example.dantruventu.enums.TrangThaiGiaoHangEnum;
+import com.example.dantruventu.Enum.TrangThaiGiaoHangEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;

@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository.order;
+package com.example.dantruventu.Repository.order;
 
-import com.example.dantruventu.entity.PhieuTraHang;
+import com.example.dantruventu.Entity.PhieuTraHang;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

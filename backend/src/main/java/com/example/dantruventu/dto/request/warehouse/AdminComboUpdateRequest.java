@@ -1,7 +1,7 @@
-package com.example.dantruventu.dto.request.warehouse;
+package com.example.dantruventu.DTO.Request.warehouse;
 
-import com.example.dantruventu.dto.request.product.ProductImageRequest;
-import com.example.dantruventu.dto.catalog.CatalogFields;
+import com.example.dantruventu.DTO.Request.product.ProductImageRequest;
+import com.example.dantruventu.DTO.catalog.CatalogFields;
 import com.fasterxml.jackson.annotation.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;

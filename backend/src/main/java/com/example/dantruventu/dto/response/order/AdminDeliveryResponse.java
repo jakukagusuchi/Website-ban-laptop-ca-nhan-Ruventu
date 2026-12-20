@@ -1,8 +1,8 @@
-package com.example.dantruventu.dto.response.order;
+package com.example.dantruventu.DTO.Response.order;
 
-import com.example.dantruventu.dto.response.PaginationResponse;
-import com.example.dantruventu.dto.catalog.CatalogFields;
-import com.example.dantruventu.enums.*;
+import com.example.dantruventu.DTO.Response.PaginationResponse;
+import com.example.dantruventu.DTO.catalog.CatalogFields;
+import com.example.dantruventu.Enum.*;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
@@ -17,6 +17,12 @@ import lombok.Setter;
 public final class AdminDeliveryResponse {
 
   private AdminDeliveryResponse() {}
+
+  @JsonInclude(JsonInclude.Include.ALWAYS)
+  public record GhnTracking(
+      @JsonProperty("ma_van_don") String maVanDon,
+      @JsonProperty("trang_thai_ghn") String trangThaiGhn,
+      @JsonProperty("ngay_cap_nhat_ghn") String ngayCapNhatGhn) {}
 
   @Getter
   @Setter

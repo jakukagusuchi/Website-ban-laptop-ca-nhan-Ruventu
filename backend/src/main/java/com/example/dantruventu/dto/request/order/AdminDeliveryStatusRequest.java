@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.request.order;
+package com.example.dantruventu.DTO.Request.order;
 
-import com.example.dantruventu.enums.TrangThaiGiaoHangEnum;
+import com.example.dantruventu.Enum.TrangThaiGiaoHangEnum;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;

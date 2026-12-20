@@ -1,7 +1,7 @@
-package com.example.dantruventu.entity;
+package com.example.dantruventu.Entity;
 
-import com.example.dantruventu.enums.TrangThaiNhapHang;
-import com.example.dantruventu.enums.TrangThaiThanhToanNhap;
+import com.example.dantruventu.Enum.TrangThaiNhapHang;
+import com.example.dantruventu.Enum.TrangThaiThanhToanNhap;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

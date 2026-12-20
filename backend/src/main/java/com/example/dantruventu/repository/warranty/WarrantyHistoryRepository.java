@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository.warranty;
+package com.example.dantruventu.Repository.warranty;
 
-import com.example.dantruventu.entity.LichSuBaoHanh;
+import com.example.dantruventu.Entity.LichSuBaoHanh;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;

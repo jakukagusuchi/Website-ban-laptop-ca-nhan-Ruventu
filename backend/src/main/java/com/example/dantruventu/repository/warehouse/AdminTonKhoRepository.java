@@ -1,8 +1,8 @@
-package com.example.dantruventu.repository.warehouse;
+package com.example.dantruventu.Repository.warehouse;
 
-import com.example.dantruventu.entity.PhienBanSanPham;
-import com.example.dantruventu.entity.SanPham;
-import com.example.dantruventu.enums.LoaiSanPham;
+import com.example.dantruventu.Entity.PhienBanSanPham;
+import com.example.dantruventu.Entity.SanPham;
+import com.example.dantruventu.Enum.LoaiSanPham;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;

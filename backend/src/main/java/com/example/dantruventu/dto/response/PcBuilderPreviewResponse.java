@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.response;
+package com.example.dantruventu.DTO.Response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
@@ -29,7 +29,7 @@ public record PcBuilderPreviewResponse(
       @JsonProperty("ton_co_the_ban") long tonCoTheBan,
       @JsonProperty("bao_hanh_thang") Integer baoHanhThang,
       @JsonProperty("thuoc_tinh_phien_ban")
-          List<com.example.dantruventu.dto.catalog.CatalogFields.AttributeData>
+          List<com.example.dantruventu.DTO.catalog.CatalogFields.AttributeData>
               thuocTinhPhienBan) {}
 
   public record CpuMainCheck(

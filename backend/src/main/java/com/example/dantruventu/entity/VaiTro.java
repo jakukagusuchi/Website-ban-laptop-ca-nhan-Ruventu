@@ -1,4 +1,4 @@
-package com.example.dantruventu.entity;
+package com.example.dantruventu.Entity;
 
 import jakarta.persistence.*;
 import java.util.LinkedHashMap;

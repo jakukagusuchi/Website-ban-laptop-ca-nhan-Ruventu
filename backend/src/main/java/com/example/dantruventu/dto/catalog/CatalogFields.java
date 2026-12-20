@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.catalog;
+package com.example.dantruventu.DTO.catalog;
 
-import com.example.dantruventu.error.CatalogException;
+import com.example.dantruventu.Error.CatalogException;
 import com.fasterxml.jackson.annotation.*;
 import java.util.List;
 import lombok.Getter;

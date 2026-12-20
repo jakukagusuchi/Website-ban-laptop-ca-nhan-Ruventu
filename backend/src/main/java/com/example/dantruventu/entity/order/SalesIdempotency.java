@@ -1,4 +1,4 @@
-package com.example.dantruventu.entity.order;
+package com.example.dantruventu.Entity.order;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -29,6 +29,6 @@ public class SalesIdempotency {
   @Column(name = "request_hash", length = 64)
   private String requestHash;
 
-  @Column(name = "response_json", columnDefinition = "LONGTEXT")
+  @Column(name = "response_json", columnDefinition = "TEXT")
   private String responseJson;
 }

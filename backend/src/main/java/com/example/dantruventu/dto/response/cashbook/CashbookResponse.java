@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response.cashbook;
+package com.example.dantruventu.DTO.Response.cashbook;
 
-import com.example.dantruventu.dto.response.PaginationResponse;
+import com.example.dantruventu.DTO.Response.PaginationResponse;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import lombok.*;

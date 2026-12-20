@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository.warranty;
+package com.example.dantruventu.Repository.warranty;
 
-import com.example.dantruventu.entity.ChiTietPhiBaoHanh;
+import com.example.dantruventu.Entity.ChiTietPhiBaoHanh;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;

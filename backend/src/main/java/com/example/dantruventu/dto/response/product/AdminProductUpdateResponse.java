@@ -1,7 +1,7 @@
-package com.example.dantruventu.dto.response.product;
+package com.example.dantruventu.DTO.Response.product;
 
-import com.example.dantruventu.dto.catalog.CatalogFields;
-import com.example.dantruventu.enums.LoaiSanPham;
+import com.example.dantruventu.DTO.catalog.CatalogFields;
+import com.example.dantruventu.Enum.LoaiSanPham;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 

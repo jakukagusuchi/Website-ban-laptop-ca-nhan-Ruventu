@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response.warehouse;
+package com.example.dantruventu.DTO.Response.warehouse;
 
-import com.example.dantruventu.enums.TrangThaiPhieuKiemKho;
+import com.example.dantruventu.Enum.TrangThaiPhieuKiemKho;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -1,17 +1,17 @@
-package com.example.dantruventu.controller.cashbook;
+package com.example.dantruventu.Controller.cashbook;
 
-import com.example.dantruventu.dto.request.cashbook.AdminReceiptCancelRequest;
-import com.example.dantruventu.dto.request.cashbook.AdminReceiptCreateRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.cashbook.AdminReceiptCancelResponse;
-import com.example.dantruventu.dto.response.cashbook.AdminReceiptResponse;
-import com.example.dantruventu.dto.response.cashbook.PayerSuggestionListResponse;
-import com.example.dantruventu.entity.NguoiDung;
-import com.example.dantruventu.enums.LoaiPhieuThuChi;
-import com.example.dantruventu.error.AppException;
-import com.example.dantruventu.error.ErrorCode;
-import com.example.dantruventu.service.AdminReceiptService;
-import com.example.dantruventu.service.cashbook.CashbookReadService;
+import com.example.dantruventu.DTO.Request.cashbook.AdminReceiptCancelRequest;
+import com.example.dantruventu.DTO.Request.cashbook.AdminReceiptCreateRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.cashbook.AdminReceiptCancelResponse;
+import com.example.dantruventu.DTO.Response.cashbook.AdminReceiptResponse;
+import com.example.dantruventu.DTO.Response.cashbook.PayerSuggestionListResponse;
+import com.example.dantruventu.Entity.NguoiDung;
+import com.example.dantruventu.Enum.LoaiPhieuThuChi;
+import com.example.dantruventu.Error.AppException;
+import com.example.dantruventu.Error.ErrorCode;
+import com.example.dantruventu.Services.AdminReceiptService;
+import com.example.dantruventu.Services.cashbook.CashbookReadService;
 import jakarta.validation.Valid;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/admin/receipts")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("@adminRoleService.hasModuleAction(principal, 'so_quy', 'xem')")
 public class AdminReceiptController {
 
   private final AdminReceiptService service;
@@ -41,6 +41,7 @@ public class AdminReceiptController {
   }
 
   @GetMapping("/payers")
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'so_quy', 'them')")
   public ApiResponse<PayerSuggestionListResponse> getPayerSuggestions(
       @RequestParam(name = "nhom_nguoi_nop_nhan", required = false) String nhomNguoiNopNhan,
       @RequestParam(required = false) String keyword,
@@ -65,6 +66,7 @@ public class AdminReceiptController {
   }
 
   @PostMapping
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'so_quy', 'them')")
   public ResponseEntity<ApiResponse<AdminReceiptResponse>> createReceipt(
       @Valid @RequestBody AdminReceiptCreateRequest request,
       @RequestHeader(name = "Idempotency-Key", required = false) String requestKey,
@@ -85,6 +87,7 @@ public class AdminReceiptController {
   }
 
   @PostMapping("/{id}/cancel")
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'so_quy', 'sua')")
   public ApiResponse<AdminReceiptCancelResponse> cancelReceipt(
       @PathVariable String id,
       @RequestHeader("Idempotency-Key") String requestKey,

@@ -1,8 +1,8 @@
-package com.example.dantruventu.entity;
+package com.example.dantruventu.Entity;
 
-import com.example.dantruventu.config.TrangThaiCoBanConverter;
-import com.example.dantruventu.enums.LoaiSanPham;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Config.TrangThaiCoBanConverter;
+import com.example.dantruventu.Enum.LoaiSanPham;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;

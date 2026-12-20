@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository.warehouse;
+package com.example.dantruventu.Repository.warehouse;
 
-import com.example.dantruventu.entity.DonNhapHang;
+import com.example.dantruventu.Entity.DonNhapHang;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.domain.Page;

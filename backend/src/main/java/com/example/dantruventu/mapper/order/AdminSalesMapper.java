@@ -1,7 +1,7 @@
-package com.example.dantruventu.mapper.order;
+package com.example.dantruventu.Mapper.order;
 
-import com.example.dantruventu.dto.response.order.AdminSalesResponse;
-import com.example.dantruventu.entity.*;
+import com.example.dantruventu.DTO.Response.order.AdminSalesResponse;
+import com.example.dantruventu.Entity.*;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;

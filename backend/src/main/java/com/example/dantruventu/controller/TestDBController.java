@@ -1,4 +1,4 @@
-package com.example.dantruventu.controller;
+package com.example.dantruventu.Controller;
 
 import java.util.List;
 import java.util.Map;

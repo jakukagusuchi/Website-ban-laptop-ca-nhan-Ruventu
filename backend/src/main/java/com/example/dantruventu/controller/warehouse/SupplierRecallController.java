@@ -1,9 +1,9 @@
-package com.example.dantruventu.controller.warehouse;
+package com.example.dantruventu.Controller.warehouse;
 
-import com.example.dantruventu.dto.request.warehouse.SupplierRecallRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.service.warehouse.SourceTraceService;
-import com.example.dantruventu.service.warehouse.SupplierRecallService;
+import com.example.dantruventu.DTO.Request.warehouse.SupplierRecallRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.Services.warehouse.SourceTraceService;
+import com.example.dantruventu.Services.warehouse.SupplierRecallService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,6 +36,7 @@ public class SupplierRecallController {
   }
 
   @GetMapping("/sources/{poId}")
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'nhap_hang', 'xem')")
   public ApiResponse<Object> source(@PathVariable Long poId) {
     return ok(sources.purchaseSources(poId), "Lấy nguồn nhận thành công");
   }

@@ -1,6 +1,6 @@
-package com.example.dantruventu.entity;
+package com.example.dantruventu.Entity;
 
-import com.example.dantruventu.enums.TrangThaiPhieuKiemKho;
+import com.example.dantruventu.Enum.TrangThaiPhieuKiemKho;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.*;

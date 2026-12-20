@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository.order;
+package com.example.dantruventu.Repository.order;
 
-import com.example.dantruventu.entity.KhuyenMai;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Entity.KhuyenMai;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.List;

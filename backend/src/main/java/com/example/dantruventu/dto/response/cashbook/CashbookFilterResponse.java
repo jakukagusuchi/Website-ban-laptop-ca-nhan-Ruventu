@@ -1,8 +1,8 @@
-package com.example.dantruventu.dto.response.cashbook;
+package com.example.dantruventu.DTO.Response.cashbook;
 
-import com.example.dantruventu.enums.LoaiPhieuThuChi;
-import com.example.dantruventu.enums.NguonTaoPhieuThuChi;
-import com.example.dantruventu.enums.NhomNguoiNopNhanEnum;
+import com.example.dantruventu.Enum.LoaiPhieuThuChi;
+import com.example.dantruventu.Enum.NguonTaoPhieuThuChi;
+import com.example.dantruventu.Enum.NhomNguoiNopNhanEnum;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.time.LocalDate;

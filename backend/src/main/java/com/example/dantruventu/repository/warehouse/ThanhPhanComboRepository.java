@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository.warehouse;
+package com.example.dantruventu.Repository.warehouse;
 
-import com.example.dantruventu.entity.ThanhPhanCombo;
+import com.example.dantruventu.Entity.ThanhPhanCombo;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;

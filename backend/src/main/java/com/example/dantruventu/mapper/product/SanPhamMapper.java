@@ -1,15 +1,15 @@
 // Maps product entities to the admin API contracts consumed by the frontend.
-package com.example.dantruventu.mapper.product;
+package com.example.dantruventu.Mapper.product;
 
-import com.example.dantruventu.dto.request.product.AdminProductCreateRequest;
-import com.example.dantruventu.dto.request.product.AdminProductUpdateRequest;
-import com.example.dantruventu.dto.request.product.ProductImageRequest;
-import com.example.dantruventu.dto.request.product.ProductVariantCreateRequest;
-import com.example.dantruventu.dto.response.product.*;
-import com.example.dantruventu.entity.AnhSanPham;
-import com.example.dantruventu.entity.PhienBanSanPham;
-import com.example.dantruventu.entity.SanPham;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.DTO.Request.product.AdminProductCreateRequest;
+import com.example.dantruventu.DTO.Request.product.AdminProductUpdateRequest;
+import com.example.dantruventu.DTO.Request.product.ProductImageRequest;
+import com.example.dantruventu.DTO.Request.product.ProductVariantCreateRequest;
+import com.example.dantruventu.DTO.Response.product.*;
+import com.example.dantruventu.Entity.AnhSanPham;
+import com.example.dantruventu.Entity.PhienBanSanPham;
+import com.example.dantruventu.Entity.SanPham;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;

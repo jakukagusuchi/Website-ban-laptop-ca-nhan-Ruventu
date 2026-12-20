@@ -1,13 +1,13 @@
-package com.example.dantruventu.config;
+package com.example.dantruventu.Config;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.example.dantruventu.entity.NguoiDung;
-import com.example.dantruventu.entity.VaiTro;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
-import com.example.dantruventu.error.AppException;
-import com.example.dantruventu.service.SystemSettingsService;
+import com.example.dantruventu.Entity.NguoiDung;
+import com.example.dantruventu.Entity.VaiTro;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
+import com.example.dantruventu.Error.AppException;
+import com.example.dantruventu.Services.SystemSettingsService;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ class MaintenanceConfigTest {
   private void role(String role) {
     var user =
         NguoiDung.builder()
-            .vaiTro(VaiTro.builder().tenVaiTro(role).build())
+            .vaiTro(VaiTro.builder().maVaiTro(role).tenVaiTro(role).build())
             .trangThai(TrangThaiCoBanEnum.HOAT_DONG)
             .build();
     SecurityContextHolder.getContext()
@@ -62,6 +62,7 @@ class MaintenanceConfigTest {
             "/api/v1/orders/checkout",
             "/api/v1/admin/orders",
             "/api/v1/admin/pos/checkout",
+            "/api/v1/admin/pos/checkout/prepare",
             "/api/v1/admin/orders/123/payment/confirm");
     when(settings.isMaintenance()).thenReturn(true);
     for (String path : paths) {

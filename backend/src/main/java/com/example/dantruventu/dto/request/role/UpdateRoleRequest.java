@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.request.role;
+package com.example.dantruventu.DTO.Request.role;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;

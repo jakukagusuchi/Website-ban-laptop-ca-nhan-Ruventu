@@ -1,10 +1,10 @@
-package com.example.dantruventu.controller.order;
+package com.example.dantruventu.Controller.order;
 
-import com.example.dantruventu.dto.request.order.AdminReturnInspectionRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.order.AdminReturnInspectionResponse;
-import com.example.dantruventu.entity.NguoiDung;
-import com.example.dantruventu.service.order.AdminReturnInspectionService;
+import com.example.dantruventu.DTO.Request.order.AdminReturnInspectionRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.order.AdminReturnInspectionResponse;
+import com.example.dantruventu.Entity.NguoiDung;
+import com.example.dantruventu.Services.order.AdminReturnInspectionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;

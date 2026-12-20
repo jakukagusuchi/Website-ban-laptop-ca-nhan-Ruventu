@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.request.warehouse;
+package com.example.dantruventu.DTO.Request.warehouse;
 
-import com.example.dantruventu.enums.TrangThaiSerial;
+import com.example.dantruventu.Enum.TrangThaiSerial;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;

@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository;
+package com.example.dantruventu.Repository;
 
-import com.example.dantruventu.entity.GioHang;
+import com.example.dantruventu.Entity.GioHang;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;

@@ -13,10 +13,10 @@
     </parent>
 
     <groupId>com.example</groupId>
-    <artifactId>ruventu-backend</artifactId>
+    <artifactId>Dant-Ruventu</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>ruventu-backend</name>
-    <description>ruventu-backend</description>
+    <name>Dant-Ruventu</name>
+    <description>Dant-Ruventu</description>
 
     <url/>
 
@@ -44,6 +44,12 @@
     </properties>
 
     <dependencies>
+
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.24.1</version>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -146,6 +152,12 @@
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
             <version>5.5.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.8</version>
         </dependency>
 
         <dependency>

@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository.warehouse;
+package com.example.dantruventu.Repository.warehouse;
 
-import com.example.dantruventu.entity.TheKho;
-import com.example.dantruventu.enums.LoaiGiaoDichKho;
+import com.example.dantruventu.Entity.TheKho;
+import com.example.dantruventu.Enum.LoaiGiaoDichKho;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -35,7 +35,7 @@ public interface TheKhoRepository
       @Param("phienBanId") Long phienBanId,
       @Param("loai") LoaiGiaoDichKho loai);
 
-  java.util.List<com.example.dantruventu.entity.TheKho>
+  java.util.List<com.example.dantruventu.Entity.TheKho>
       findByMaChungTuGocAndLoaiGiaoDichOrderByIdAsc(
           Long maChungTuGoc, LoaiGiaoDichKho loaiGiaoDich);
 }

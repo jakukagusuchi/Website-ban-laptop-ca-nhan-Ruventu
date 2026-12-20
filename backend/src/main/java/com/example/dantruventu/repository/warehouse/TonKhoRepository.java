@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository.warehouse;
+package com.example.dantruventu.Repository.warehouse;
 
-import com.example.dantruventu.entity.TonKho;
+import com.example.dantruventu.Entity.TonKho;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;

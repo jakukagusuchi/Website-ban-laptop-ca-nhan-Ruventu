@@ -1,7 +1,7 @@
-package com.example.dantruventu.controller.documents;
+package com.example.dantruventu.Controller.documents;
 
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.service.documents.DocumentService;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.Services.documents.DocumentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;

@@ -1,9 +1,9 @@
-package com.example.dantruventu.repository.warranty;
+package com.example.dantruventu.Repository.warranty;
 
-import com.example.dantruventu.entity.NhaCungCap;
-import com.example.dantruventu.entity.PhieuBaoHanh;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
-import com.example.dantruventu.error.*;
+import com.example.dantruventu.Entity.NhaCungCap;
+import com.example.dantruventu.Entity.PhieuBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
+import com.example.dantruventu.Error.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import java.sql.Timestamp;

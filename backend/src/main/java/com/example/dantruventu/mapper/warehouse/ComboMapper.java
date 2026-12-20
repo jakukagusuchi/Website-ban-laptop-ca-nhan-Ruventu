@@ -1,11 +1,11 @@
-package com.example.dantruventu.mapper.warehouse;
+package com.example.dantruventu.Mapper.warehouse;
 
-import com.example.dantruventu.dto.request.warehouse.AdminComboCreateRequest;
-import com.example.dantruventu.dto.response.warehouse.*;
-import com.example.dantruventu.entity.SanPham;
-import com.example.dantruventu.entity.ThanhPhanCombo;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
-import com.example.dantruventu.repository.warehouse.ComboRepository;
+import com.example.dantruventu.DTO.Request.warehouse.AdminComboCreateRequest;
+import com.example.dantruventu.DTO.Response.warehouse.*;
+import com.example.dantruventu.Entity.SanPham;
+import com.example.dantruventu.Entity.ThanhPhanCombo;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
+import com.example.dantruventu.Repository.warehouse.ComboRepository;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

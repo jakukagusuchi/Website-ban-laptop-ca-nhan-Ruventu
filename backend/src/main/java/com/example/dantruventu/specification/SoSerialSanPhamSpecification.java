@@ -1,7 +1,7 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.SoSerialSanPham;
-import com.example.dantruventu.enums.TrangThaiSerial;
+import com.example.dantruventu.Entity.SoSerialSanPham;
+import com.example.dantruventu.Enum.TrangThaiSerial;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;

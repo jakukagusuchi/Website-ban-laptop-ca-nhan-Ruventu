@@ -1,7 +1,7 @@
-package com.example.dantruventu.config;
+package com.example.dantruventu.Config;
 
-import com.example.dantruventu.entity.NguoiDung;
-import com.example.dantruventu.service.SystemSettingsService;
+import com.example.dantruventu.Entity.NguoiDung;
+import com.example.dantruventu.Services.SystemSettingsService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Set;
@@ -47,6 +47,7 @@ public class MaintenanceConfig implements WebMvcConfigurer, HandlerInterceptor {
     if (!"POST".equals(method)) return false;
     return path.equals("/api/v1/orders/checkout")
         || path.equals("/api/v1/admin/pos/checkout")
+        || path.equals("/api/v1/admin/pos/checkout/prepare")
         || path.equals("/api/v1/admin/orders")
         || path.matches("/api/v1/admin/orders/[^/]+/payment/confirm");
   }

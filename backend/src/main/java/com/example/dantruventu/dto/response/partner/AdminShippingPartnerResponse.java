@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response.partner;
+package com.example.dantruventu.DTO.Response.partner;
 
-import com.example.dantruventu.enums.LoaiDoiTacVanChuyenEnum;
+import com.example.dantruventu.Enum.LoaiDoiTacVanChuyenEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
@@ -27,6 +27,9 @@ public class AdminShippingPartnerResponse {
 
   @JsonProperty("loai_doi_tac")
   private LoaiDoiTacVanChuyenEnum loaiDoiTac;
+
+  @JsonProperty("nguoi_dung_id")
+  private Long nguoiDungId;
 
   private String email;
 

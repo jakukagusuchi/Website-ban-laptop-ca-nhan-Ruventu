@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.request.cashbook;
+package com.example.dantruventu.DTO.Request.cashbook;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;

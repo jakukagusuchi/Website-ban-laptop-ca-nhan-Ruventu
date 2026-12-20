@@ -1,12 +1,12 @@
-package com.example.dantruventu.repository.warranty;
+package com.example.dantruventu.Repository.warranty;
 
-import com.example.dantruventu.enums.TrangThaiBaoGiaBaoHanh;
-import com.example.dantruventu.enums.TrangThaiBaoHanh;
-import com.example.dantruventu.enums.TrangThaiHoaDonBaoHanh;
-import com.example.dantruventu.enums.TrangThaiHoanTienBaoHanh;
-import com.example.dantruventu.enums.TrangThaiThanhToanBaoHanh;
-import com.example.dantruventu.error.AppException;
-import com.example.dantruventu.error.ErrorCode;
+import com.example.dantruventu.Enum.TrangThaiBaoGiaBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiHoaDonBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiHoanTienBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiThanhToanBaoHanh;
+import com.example.dantruventu.Error.AppException;
+import com.example.dantruventu.Error.ErrorCode;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import java.math.BigDecimal;

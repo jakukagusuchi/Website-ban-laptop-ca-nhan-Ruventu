@@ -1,8 +1,8 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.DonNhapHang;
-import com.example.dantruventu.enums.TrangThaiNhapHang;
-import com.example.dantruventu.enums.TrangThaiThanhToanNhap;
+import com.example.dantruventu.Entity.DonNhapHang;
+import com.example.dantruventu.Enum.TrangThaiNhapHang;
+import com.example.dantruventu.Enum.TrangThaiThanhToanNhap;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.jpa.domain.Specification;

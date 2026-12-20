@@ -1,7 +1,7 @@
-package com.example.dantruventu.dto.response.warehouse;
+package com.example.dantruventu.DTO.Response.warehouse;
 
-import com.example.dantruventu.enums.TrangThaiNhapHang;
-import com.example.dantruventu.enums.TrangThaiSerial;
+import com.example.dantruventu.Enum.TrangThaiNhapHang;
+import com.example.dantruventu.Enum.TrangThaiSerial;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import lombok.*;
