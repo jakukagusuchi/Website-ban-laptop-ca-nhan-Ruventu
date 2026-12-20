@@ -23,6 +23,7 @@ import com.example.dantruventu.Services.cashbook.CashbookService;
 import com.example.dantruventu.Services.documents.DocumentService;
 import com.example.dantruventu.Services.order.sales.*;
 import com.example.dantruventu.Services.order.sales.SoldDeviceService;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import com.example.dantruventu.Services.warehouse.RecallSafety;
 import com.example.dantruventu.Services.warranty.WarrantyDeviceResolver;
 import com.example.dantruventu.Specification.OrderSpecification;
@@ -2771,10 +2772,11 @@ public class AdminOrderService {
           || line.getDonGia() == null
           || line.getDonGia().signum() < 0
           || line.getThanhTien() == null
-          || line.getDonGia()
-                  .multiply(BigDecimal.valueOf(line.getSoLuong()))
-                  .compareTo(line.getThanhTien())
-              != 0) {
+          || (line.getDonGia()
+                      .multiply(BigDecimal.valueOf(line.getSoLuong()))
+                      .compareTo(line.getThanhTien())
+                  != 0
+              && !VatPolicy.validIncludedLine(line))) {
         throw conflict("Thành tiền dòng đơn không hợp lệ");
       }
 

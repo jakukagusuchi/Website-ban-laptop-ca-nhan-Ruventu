@@ -46,6 +46,8 @@ public interface AdminDeliveryMapper {
   RecipientData toRecipient(DonHang entity);
 
   @Mapping(target = "tongTienVat", ignore = true)
+  @Mapping(target = "tongTienHangDaGomVat", ignore = true)
+  @Mapping(target = "tienGiamDaGomVat", ignore = true)
   TotalData toTotal(DonHang entity);
 
   @Mapping(target = "chiTietDonHangId", source = "id")
@@ -62,6 +64,9 @@ public interface AdminDeliveryMapper {
   @Mapping(target = "thanhPhan", ignore = true)
   @Mapping(target = "maDong", ignore = true)
   @Mapping(target = "canhBaoDuLieu", ignore = true)
+  @Mapping(target = "donGiaDaGomVat", ignore = true)
+  @Mapping(target = "thanhTienDaGomVat", ignore = true)
+  @Mapping(target = "tienGiamDaGomVat", ignore = true)
   ProductData toProduct(ChiTietDonHang entity);
 
   @Mapping(target = "khachHangId", source = "khachHang.id")

@@ -28,6 +28,7 @@ import com.example.dantruventu.Services.documents.DocumentNumberService;
 import com.example.dantruventu.Services.documents.DocumentService;
 import com.example.dantruventu.Services.order.OrderEvents;
 import com.example.dantruventu.Services.order.OrderInventoryService;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import com.example.dantruventu.Services.warehouse.RecallSafety;
 import com.example.dantruventu.Specification.SalesSpecification;
 import java.math.BigDecimal;
@@ -94,7 +95,7 @@ public class AdminSalesService {
 
     return new AdminSalesResponse.Options(
         List.of("BAN_LE"),
-        List.of("CHUA_BAO_GOM", "DA_BAO_GOM"),
+        List.of(VatPolicy.INCLUDED),
         List.of("TIEN_MAT", "CHUYEN_KHOAN"),
         properties.isCardEnabled()
             ? List.of("TIEN_MAT", "CHUYEN_KHOAN", "THE")
@@ -736,6 +737,7 @@ public class AdminSalesService {
             .subtract(order.getPhiGiaoHang() == null ? BigDecimal.ZERO : order.getPhiGiaoHang()));
 
     var lines = orderLineRepository.findByDonHang_IdOrderByIdAsc(order.getId());
+    response.setThue(saleSnapshots.orderTax(lines));
 
     var images =
         catalogSupport.primaryImages(

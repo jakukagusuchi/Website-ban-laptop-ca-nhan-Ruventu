@@ -51,6 +51,9 @@ public interface ComboMapper {
   @Mapping(target = "tonCoTheBan", ignore = true)
   @Mapping(target = "tonThucTe", ignore = true)
   @Mapping(target = "cauHinhBiKhoa", ignore = true)
+  @Mapping(
+      target = "thueVat",
+      expression = "java(com.example.dantruventu.Services.pricing.VatPolicy.RATE)")
   AdminComboDetailResponse toDetail(SanPham sanPham);
 
   @Mapping(target = "phienBanId", source = "phienBanThanhPhan.id")

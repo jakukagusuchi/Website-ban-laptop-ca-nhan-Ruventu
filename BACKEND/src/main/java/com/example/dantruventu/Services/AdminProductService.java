@@ -22,6 +22,7 @@ import com.example.dantruventu.Repository.product.SanPhamRepository;
 import com.example.dantruventu.Repository.warehouse.AdminTonKhoRepository;
 import com.example.dantruventu.Repository.warehouse.TonKhoRepository;
 import com.example.dantruventu.Services.catalog.CatalogSupport;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import com.example.dantruventu.Specification.SanPhamSpecification;
 import java.math.BigDecimal;
 import java.util.*;
@@ -258,7 +259,7 @@ public class AdminProductService {
     product.setMaSanPham(code);
     product.setTenSanPham(request.getTenSanPham().trim());
     product.setThoiHanBaoHanhThang(warranty);
-    product.setThueVat(request.getThueVat() == null ? BigDecimal.ZERO : request.getThueVat());
+    product.setThueVat(VatPolicy.RATE);
 
     product = sanPhamRepository.save(product);
 
@@ -334,7 +335,7 @@ public class AdminProductService {
     product.setMaSanPham(code);
     product.setTenSanPham(request.getTenSanPham().trim());
     product.setThoiHanBaoHanhThang(warranty);
-    product.setThueVat(request.getThueVat() == null ? BigDecimal.ZERO : request.getThueVat());
+    product.setThueVat(VatPolicy.RATE);
 
     if (request.getAnhSanPham() != null) {
       anhSanPhamRepository.deleteBySanPhamId(id);

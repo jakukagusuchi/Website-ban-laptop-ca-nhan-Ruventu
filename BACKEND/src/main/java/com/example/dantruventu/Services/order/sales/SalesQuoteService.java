@@ -9,6 +9,7 @@ import com.example.dantruventu.Entity.NguoiDung;
 import com.example.dantruventu.Entity.PhienBanSanPham;
 import com.example.dantruventu.Repository.order.SalesPromotionDetailRepository;
 import com.example.dantruventu.Services.catalog.CatalogSupport;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import jakarta.persistence.EntityManager;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -192,12 +193,13 @@ public class SalesQuoteService {
               variant.getTrangThai(),
               variant.getCoQuanLySerial(),
               variant.getGiaBanLe(),
-              product.getThueVat(),
+              VatPolicy.RATE,
               product.getThoiHanBaoHanhThang()));
     }
 
     Map<String, Object> payload = new TreeMap<>();
-    payload.put("version", 1);
+    payload.put("version", 2);
+    payload.put("co_so_tinh_khuyen_mai", SalesCalculationService.PROMOTION_PRICE_BASIS);
     payload.put("input", input);
     payload.put("lines", plan.data().getSanPham());
     payload.put("physical_demand", new TreeMap<>(plan.quantities()));
@@ -275,6 +277,8 @@ public class SalesQuoteService {
         "thuong_hieu_id",
         promotion.getThuongHieu() == null ? null : promotion.getThuongHieu().getId());
     result.put("so_tien_giam", plan.data().getTienChietKhau());
+    result.put("tien_giam_da_gom_vat", plan.data().getTienGiamDaGomVat());
+    result.put("co_so_tinh_khuyen_mai", SalesCalculationService.PROMOTION_PRICE_BASIS);
 
     result.put(
         "chi_tiet_dieu_kien",
