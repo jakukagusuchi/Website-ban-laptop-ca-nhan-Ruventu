@@ -361,7 +361,6 @@ export default function ThemSanPham() {
     categoryId: "",
     brandId: "",
     status: 1,
-    vat: "10",
     warrantyMonths: "",
   });
 
@@ -431,7 +430,6 @@ export default function ThemSanPham() {
             categoryId: "",
             brandId: "",
             status: 1,
-            vat: "10",
             warrantyMonths: "",
           });
           setManualRows([newManualVariant()]);
@@ -457,7 +455,6 @@ export default function ThemSanPham() {
             product.thuong_hieu?.id ?? combo?.thuong_hieu_id ?? "",
           ),
           status: Number(product.trang_thai),
-          vat: String(product.thue_vat ?? 0),
           warrantyMonths:
             product.thoi_han_bao_hanh_thang == null
               ? ""
@@ -733,12 +730,6 @@ export default function ThemSanPham() {
         throw new Error(images.find((item) => item.error).error);
       }
 
-      const vat = Number(form.vat);
-
-      if (!Number.isFinite(vat) || vat < 0 || vat > 100) {
-        throw new Error("VAT phải nằm trong khoảng 0–100.");
-      }
-
       if (
         !isCombo &&
         (!/^\d+$/u.test(form.warrantyMonths) ||
@@ -780,7 +771,7 @@ export default function ThemSanPham() {
         thong_so_ky_thuat: Object.fromEntries(
           specifications.map((item) => [normalizeText(item.name), item.value]),
         ),
-        thue_vat: vat,
+        thue_vat: 8,
         trang_thai: Number(form.status),
         anh_san_pham: images.map((item, index) => ({
           duong_dan_anh: item.url,
@@ -1937,19 +1928,7 @@ export default function ThemSanPham() {
             </FormCard>
 
             <FormCard title="Thuế VAT">
-              <div className="product-editor__vat">
-                {[...new Set(["0", "5", "10", form.vat])].map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={form.vat === value ? "is-selected" : ""}
-                    aria-pressed={form.vat === value}
-                    onClick={() => updateForm("vat", value)}
-                  >
-                    {value}%
-                  </button>
-                ))}
-              </div>
+              <p>Giá đã bao gồm VAT 8%</p>
             </FormCard>
 
             <FormCard title="Chính sách bảo hành">

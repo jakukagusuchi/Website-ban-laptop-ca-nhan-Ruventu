@@ -143,8 +143,6 @@ export default function ThemComboSanPham() {
     retail: "",
     cost: "",
     active: true,
-    vat: false,
-    vatRate: "10",
     weight: "",
   });
   const [errors, setErrors] = useState({});
@@ -204,8 +202,6 @@ export default function ThemComboSanPham() {
           cost: String(combo.cost),
           weight: String(combo.weight ?? ""),
           active: !String(combo.status).startsWith("Ng"),
-          vat: combo.vat > 0,
-          vatRate: String(combo.vat || 10),
         });
         setImages(
           combo.imageItems.map((image, index) => ({
@@ -353,8 +349,6 @@ export default function ThemComboSanPham() {
     ) {
       next.weight = "Khối lượng không được âm.";
     }
-    if (form.vat && (Number(form.vatRate) < 0 || Number(form.vatRate) > 100))
-      next.vatRate = "Thuế VAT phải từ 0 đến 100.";
     const duplicate = tags.some(
       (tag, index) =>
         tags.findIndex(
@@ -847,28 +841,7 @@ export default function ThemComboSanPham() {
               />{" "}
               ĐANG KINH DOANH
             </label>
-            <label className="combo-check">
-              <input
-                type="checkbox"
-                checked={form.vat}
-                onChange={(e) => update("vat", e.target.checked)}
-              />{" "}
-              ÁP DỤNG THUẾ VAT
-            </label>
-            {form.vat && (
-              <div className="combo-field vat-field">
-                <label>THUẾ VAT (%)</label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  className={fieldClass(errors.vatRate)}
-                  value={form.vatRate}
-                  onChange={(e) => update("vatRate", e.target.value)}
-                />
-                {errors.vatRate && <small>{errors.vatRate}</small>}
-              </div>
-            )}
+            <p>Giá đã bao gồm VAT 8%</p>
           </FormCard>
         </aside>
       </div>

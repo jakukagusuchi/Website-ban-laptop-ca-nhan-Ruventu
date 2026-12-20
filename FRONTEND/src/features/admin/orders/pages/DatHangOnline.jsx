@@ -75,8 +75,6 @@ export default function DatHangOnline() {
   const [allowWaitingStock, setAllowWaitingStock] = useState(false);
   const [promotion, setPromotion] = useState('');
   const [payment, setPayment] = useState('');
-  const [applyVat, setApplyVat] = useState(false);
-  const [vatMode, setVatMode] = useState('CHUA_BAO_GOM');
   const [delivery, setDelivery] = useState('GIAO_HANG');
   const [shippingInput, setShippingInput] = useState('');
   const [note, setNote] = useState('');
@@ -104,7 +102,6 @@ export default function DatHangOnline() {
       .then((data) => {
         setOptions(data);
         setPayment(data.phuong_thuc_online?.[0] || '');
-        setVatMode(data.che_do_thue?.[0] || 'CHUA_BAO_GOM');
         setDelivery(
           data.hinh_thuc_nhan_hang?.includes('GIAO_HANG')
             ? 'GIAO_HANG'
@@ -132,7 +129,6 @@ export default function DatHangOnline() {
           );
         }
 
-        const frozen = order.khuyen_mai?.du_lieu_ap_dung?.yeu_cau_tai_chinh;
 
         setLoadedOrder(order);
 
@@ -167,17 +163,13 @@ export default function DatHangOnline() {
               name: item.ten_san_pham || `Phiên bản #${item.phien_ban_id}`,
               variant: item.ten_phien_ban || '',
               code: item.ma_san_pham || '',
-              unitPrice: Number(item.don_gia || 0),
+              unitPrice: Number(item.don_gia_da_gom_vat ?? item.don_gia ?? 0),
               quantity: Number(item.so_luong),
             }))
         );
 
         setPromotion(order.khuyen_mai?.ma_chuong_trinh || '');
         setPayment(order.phuong_thuc_thanh_toan);
-
-        setApplyVat(frozen?.thue?.ap_dung ?? Number(order.tong_tien_vat) > 0);
-
-        setVatMode(frozen?.thue?.che_do_gia || 'CHUA_BAO_GOM');
 
         setDelivery(order.hinh_thuc_nhan_hang);
         setShippingInput(String(Number(order.phi_giao_hang || 0) / 1000));
@@ -274,8 +266,6 @@ export default function DatHangOnline() {
             options,
             editId,
             customerId: customer?.id,
-            applyVat,
-            vatMode,
             promotion,
             shippingFee,
             allowWaitingStock: !editId && allowWaitingStock,
@@ -294,8 +284,6 @@ export default function DatHangOnline() {
       options,
       editId,
       customer,
-      applyVat,
-      vatMode,
       promotion,
       shippingFee,
       allowWaitingStock,
@@ -1042,24 +1030,9 @@ export default function DatHangOnline() {
               ))}
             </div>
             <div className="form-divider" />
-            <p className="field-label">THUẾ VAT</p>
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={applyVat}
-                onChange={(event) => setApplyVat(event.target.checked)}
-              />{' '}
-              Áp dụng VAT
-            </label>
-            {applyVat && (
-              <div className="toggle-row vat-toggles">
-                {(options?.che_do_thue || []).map((value) => (
-                  <Toggle key={value} active={vatMode === value} click={() => setVatMode(value)}>
-                    {labels[value] || value}
-                  </Toggle>
-                ))}
-              </div>
-            )}
+            <p className="field-label">
+              {financialLocked ? 'VAT theo đơn đã lưu' : 'Giá đã bao gồm VAT 8%'}
+            </p>
           </Section>
           <Section n="6" title="HÌNH THỨC NHẬN HÀNG" disabled={financialLocked}>
             <div className="toggle-row">
@@ -1246,7 +1219,7 @@ function LineTable({ items, previewLines, change, remove, editing = false, allow
                     {item.code} · {item.variant}
                   </small>
                 </td>
-                <td>{line ? formatMoney(line.don_gia) : 'Đang tính...'}</td>
+                <td>{line ? formatMoney(line.don_gia_da_gom_vat ?? line.don_gia) : 'Đang tính...'}</td>
                 <td>
                   <div className="quantity-control">
                     <button type="button" onClick={() => change(item.id, item.quantity - 1)}>
@@ -1267,8 +1240,11 @@ function LineTable({ items, previewLines, change, remove, editing = false, allow
                 </td>
                 <td className="line-total">
                   {line ? formatMoney(line.thanh_toan_dong) : '—'}
-                  {line?.tien_chiet_khau > 0 && (
-                    <small>Giảm {formatMoney(line.tien_chiet_khau)}</small>
+                  {(line?.tien_giam_da_gom_vat ?? line?.tien_chiet_khau) > 0 && (
+                    <small>
+                      {line.tien_giam_da_gom_vat == null ? "Giảm trước VAT" : "Giảm"}{" "}
+                      {formatMoney(line.tien_giam_da_gom_vat ?? line.tien_chiet_khau)}
+                    </small>
                   )}
                 </td>
                 <td>
@@ -1287,7 +1263,7 @@ function LineTable({ items, previewLines, change, remove, editing = false, allow
                   <strong>Quà tặng khuyến mại</strong>
                   <small>Phiên bản #{line.phien_ban_id}</small>
                 </td>
-                <td>{formatMoney(line.don_gia)}</td>
+                <td>{formatMoney(line.don_gia_da_gom_vat ?? line.don_gia)}</td>
                 <td>{line.so_luong}</td>
                 <td className="line-total">{formatMoney(line.thanh_tien)}</td>
                 <td>
@@ -1313,6 +1289,8 @@ function Summary({
   submit,
   edit,
 }) {
+  const discount = data?.tien_giam_da_gom_vat ?? data?.tien_chiet_khau;
+
   return (
     <aside className="order-summary">
       <h2>
@@ -1320,13 +1298,13 @@ function Summary({
         TỔNG KẾT ĐƠN HÀNG
       </h2>
       <div className="summary-body">
-        <SummaryLine label="Tiền hàng" value={data ? formatMoney(data.tong_tien_hang) : '—'} />
+        <SummaryLine label="Tiền hàng" value={data ? formatMoney((data.tong_tien_hang_da_gom_vat ?? data.tong_tien_hang)) : '—'} />
         <SummaryLine
-          label="Chiết khấu"
-          value={data?.tien_chiet_khau ? `−${formatMoney(data.tien_chiet_khau)}` : '—'}
-          red={Number(data?.tien_chiet_khau) > 0}
+          label={data?.tien_giam_da_gom_vat == null ? "Giảm trước VAT" : "Giảm giá"}
+          value={discount == null ? '—' : `${discount > 0 ? '−' : ''}${formatMoney(discount)}`}
+          red={discount > 0}
         />
-        <SummaryLine label="VAT" value={data ? formatMoney(data.tong_tien_vat) : '—'} />
+        <SummaryLine label={data?.tong_tien_hang_da_gom_vat != null ? "VAT đã bao gồm" : "VAT"} value={data ? formatMoney(data.tong_tien_vat) : '—'} />
         <SummaryLine
           label="Phí giao hàng"
           value={data?.phi_giao_hang ? formatMoney(data.phi_giao_hang) : '—'}

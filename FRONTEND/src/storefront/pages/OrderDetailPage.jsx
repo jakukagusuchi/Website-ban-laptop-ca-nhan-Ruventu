@@ -350,10 +350,10 @@ export default function OrderDetailPage() {
                               <ComboContents items={item.thanh_phan || []} order compact />
                             )}
                           </td>
-                          <td data-label="Đơn giá">{money(item.don_gia)}</td>
+                          <td data-label="Đơn giá">{money(item.don_gia_da_gom_vat ?? item.don_gia)}</td>
                           <td data-label="Số lượng">{item.so_luong}</td>
                           <td data-label="Khách trả" className="customer-order-line-total">
-                            <OrderLineAmount item={item} />
+                            <OrderLineAmount item={item} showVat={order.tong_tien_hang_da_gom_vat == null} />
                           </td>
                         </tr>
                       ))}
@@ -491,7 +491,7 @@ export default function OrderDetailPage() {
                   <dl>
                     <div>
                       <dt>Tạm tính</dt>
-                      <dd>{money(order.tong_tien_hang)}</dd>
+                      <dd>{money((order.tong_tien_hang_da_gom_vat ?? order.tong_tien_hang))}</dd>
                     </div>
 
                     <div>
@@ -504,19 +504,24 @@ export default function OrderDetailPage() {
                     </div>
 
                     <div>
-                      <dt>Giảm giá</dt>
+                      <dt>{order.tien_giam_da_gom_vat == null ? 'Giảm giá trước VAT' : 'Giảm giá'}</dt>
                       <dd>
-                        {Number(order.tien_chiet_khau) > 0
-                          ? `−${money(order.tien_chiet_khau)}`
-                          : money(order.tien_chiet_khau)}
+                        {Number((order.tien_giam_da_gom_vat ?? order.tien_chiet_khau)) > 0
+                          ? `−${money((order.tien_giam_da_gom_vat ?? order.tien_chiet_khau))}`
+                          : money((order.tien_giam_da_gom_vat ?? order.tien_chiet_khau))}
                       </dd>
                     </div>
 
-                    <div>
-                      <dt>VAT</dt>
-                      <dd>{order.tong_tien_vat == null ? '—' : money(order.tong_tien_vat)}</dd>
-                    </div>
+                    {order.tong_tien_hang_da_gom_vat == null && (
+                      <div>
+                        <dt>VAT</dt>
+                        <dd>{order.tong_tien_vat == null ? '—' : money(order.tong_tien_vat)}</dd>
+                      </div>
+                    )}
                   </dl>
+                  {order.tong_tien_hang_da_gom_vat != null && (
+                    <p>Giá sản phẩm đã bao gồm VAT.</p>
+                  )}
 
                   <div className="customer-order-grand-total">
                     <strong>TỔNG TIỀN</strong>

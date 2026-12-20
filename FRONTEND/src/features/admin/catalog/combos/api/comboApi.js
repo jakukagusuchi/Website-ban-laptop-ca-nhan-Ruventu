@@ -197,7 +197,7 @@ function mutationBody(combo) {
     ...(String(combo.cost ?? '').trim() === ''
       ? {} : { gia_nhap: amount(combo.cost) }),
     khoi_luong: Number(combo.weight || 0),
-    thue_vat: combo.vat ? Number(combo.vatRate) : 0,
+    thue_vat: 8,
     trang_thai: combo.active ? 1 : 0,
     anh_san_pham: combo.images.map((image, index) => ({
       duong_dan_anh: image.url,

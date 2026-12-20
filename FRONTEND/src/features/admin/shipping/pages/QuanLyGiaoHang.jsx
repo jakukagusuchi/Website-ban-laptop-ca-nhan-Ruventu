@@ -890,9 +890,9 @@ function ShipmentDetail({ id }) {
                             <small>{item.ma_san_pham}</small>
                           </td>
                           <td>{item.ten_phien_ban || '—'}</td>
-                          <td>{money(item.don_gia)}</td>
+                          <td>{money(item.don_gia_da_gom_vat ?? item.don_gia)}</td>
                           <td>{item.so_luong}</td>
-                          <td className="delivery-money-red">{money(item.thanh_tien)}</td>
+                          <td className="delivery-money-red">{money(item.thanh_tien_da_gom_vat ?? item.thanh_tien)}</td>
                         </tr>
                       ))}
 
@@ -918,9 +918,11 @@ function ShipmentDetail({ id }) {
               />
 
               <dl className="delivery-summary">
-                <ShipmentInfo title="Tổng tiền hàng">{money(totals.tong_tien_hang)}</ShipmentInfo>
-                <ShipmentInfo title="Chiết khấu">{money(totals.tien_chiet_khau)}</ShipmentInfo>
-                <ShipmentInfo title="VAT">{money(totals.tong_tien_vat)}</ShipmentInfo>
+                <ShipmentInfo title="Tổng tiền hàng">{money((totals.tong_tien_hang_da_gom_vat ?? totals.tong_tien_hang))}</ShipmentInfo>
+                <ShipmentInfo title={totals.tien_giam_da_gom_vat == null ? 'Chiết khấu trước VAT' : 'Giảm giá'}>
+                  {money(totals.tien_giam_da_gom_vat ?? totals.tien_chiet_khau)}
+                </ShipmentInfo>
+                <ShipmentInfo title={totals.tong_tien_hang_da_gom_vat == null ? "VAT" : "VAT đã bao gồm"}>{money(totals.tong_tien_vat)}</ShipmentInfo>
                 <ShipmentInfo title="Phí giao hàng">{money(totals.phi_giao_hang)}</ShipmentInfo>
                 <div className="delivery-total">
                   <dt>KHÁCH PHẢI TRẢ</dt>
