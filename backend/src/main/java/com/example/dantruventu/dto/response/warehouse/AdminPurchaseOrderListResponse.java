@@ -1,8 +1,8 @@
-package com.example.dantruventu.dto.response.warehouse;
+package com.example.dantruventu.DTO.Response.warehouse;
 
-import com.example.dantruventu.dto.response.PaginationResponse;
-import com.example.dantruventu.enums.TrangThaiNhapHang;
-import com.example.dantruventu.enums.TrangThaiThanhToanNhap;
+import com.example.dantruventu.DTO.Response.PaginationResponse;
+import com.example.dantruventu.Enum.TrangThaiNhapHang;
+import com.example.dantruventu.Enum.TrangThaiThanhToanNhap;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

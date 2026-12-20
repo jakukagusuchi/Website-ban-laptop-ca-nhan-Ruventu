@@ -1,8 +1,8 @@
-package com.example.dantruventu.mapper.cashbook;
+package com.example.dantruventu.Mapper.cashbook;
 
-import com.example.dantruventu.dto.response.warehouse.AdminPurchaseOrderListResponse;
-import com.example.dantruventu.dto.response.warehouse.AdminPurchaseOrderStatusResponse;
-import com.example.dantruventu.entity.DonNhapHang;
+import com.example.dantruventu.DTO.Response.warehouse.AdminPurchaseOrderListResponse;
+import com.example.dantruventu.DTO.Response.warehouse.AdminPurchaseOrderStatusResponse;
+import com.example.dantruventu.Entity.DonNhapHang;
 import org.springframework.stereotype.Component;
 
 @Component

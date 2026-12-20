@@ -1,9 +1,9 @@
-package com.example.dantruventu.repository.warranty;
+package com.example.dantruventu.Repository.warranty;
 
-import com.example.dantruventu.entity.*;
-import com.example.dantruventu.enums.*;
-import com.example.dantruventu.error.*;
-import com.example.dantruventu.repository.cashbook.LoaiThuChiRepository;
+import com.example.dantruventu.Entity.*;
+import com.example.dantruventu.Enum.*;
+import com.example.dantruventu.Error.*;
+import com.example.dantruventu.Repository.cashbook.LoaiThuChiRepository;
 import jakarta.persistence.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;

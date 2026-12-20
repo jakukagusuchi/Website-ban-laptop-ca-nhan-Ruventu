@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.request.warehouse;
+package com.example.dantruventu.DTO.Request.warehouse;
 
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;

@@ -1,12 +1,12 @@
-package com.example.dantruventu.mapper.warehouse;
+package com.example.dantruventu.Mapper.warehouse;
 
-import com.example.dantruventu.dto.response.warehouse.*;
-import com.example.dantruventu.entity.KhoHang;
-import com.example.dantruventu.entity.PhienBanSanPham;
-import com.example.dantruventu.entity.SanPham;
-import com.example.dantruventu.entity.TheKho;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
-import com.example.dantruventu.repository.warehouse.AdminTonKhoRepository;
+import com.example.dantruventu.DTO.Response.warehouse.*;
+import com.example.dantruventu.Entity.KhoHang;
+import com.example.dantruventu.Entity.PhienBanSanPham;
+import com.example.dantruventu.Entity.SanPham;
+import com.example.dantruventu.Entity.TheKho;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
+import com.example.dantruventu.Repository.warehouse.AdminTonKhoRepository;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;

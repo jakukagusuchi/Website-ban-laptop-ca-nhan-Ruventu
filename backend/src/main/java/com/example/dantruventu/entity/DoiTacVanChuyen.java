@@ -1,8 +1,8 @@
-package com.example.dantruventu.entity;
+package com.example.dantruventu.Entity;
 
-import com.example.dantruventu.config.TrangThaiCoBanConverter;
-import com.example.dantruventu.enums.LoaiDoiTacVanChuyenEnum;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Config.TrangThaiCoBanConverter;
+import com.example.dantruventu.Enum.LoaiDoiTacVanChuyenEnum;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.*;
@@ -43,6 +43,10 @@ public class DoiTacVanChuyen {
   @JdbcTypeCode(SqlTypes.VARCHAR)
   @Column(name = "loai_doi_tac", nullable = false, length = 30)
   private LoaiDoiTacVanChuyenEnum loaiDoiTac;
+
+  @OneToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "nguoi_dung_id", unique = true)
+  private NguoiDung nguoiDung;
 
   @Builder.Default
   @Convert(converter = TrangThaiCoBanConverter.class)

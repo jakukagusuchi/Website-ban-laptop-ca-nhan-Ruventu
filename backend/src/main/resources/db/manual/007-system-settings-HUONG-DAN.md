@@ -24,9 +24,9 @@ sau khi đã áp dụng đủ script; chế độ tự động cần quyền DDL
 Sao lưu database, kết nối đúng MySQL mà BE đang sử dụng, chọn database và kiểm tra
 bằng `SELECT DATABASE();`. Mở và chạy toàn bộ các file theo thứ tự:
 
-1. `backend/src/main/resources/db/manual/007-system-settings.sql`
-2. `backend/src/main/resources/db/manual/008-project-font-size.sql`
-3. `backend/src/main/resources/db/manual/009-project-font-family.sql`
+1. `BACKEND/src/main/resources/db/manual/007-system-settings.sql`
+2. `BACKEND/src/main/resources/db/manual/008-project-font-size.sql`
+3. `BACKEND/src/main/resources/db/manual/009-project-font-family.sql`
 
 Nếu đã chạy 007/008 thì chỉ cần bổ sung 009. Các script chạy lại được và không
 reset trạng thái bảo trì hoặc cấu hình chung đã lưu. Đây cũng là chính các file
@@ -97,9 +97,9 @@ Cập nhật database local cho Cài đặt hệ thống Ruventu:
 1. Sao lưu DB. Mở MySQL Workbench, kết nối đúng MySQL của BE, chọn database
    và xác nhận bằng SELECT DATABASE();.
 2. Chạy toàn bộ các script trong repo theo thứ tự:
-   backend/src/main/resources/db/manual/007-system-settings.sql
-   backend/src/main/resources/db/manual/008-project-font-size.sql
-   backend/src/main/resources/db/manual/009-project-font-family.sql
+   BACKEND/src/main/resources/db/manual/007-system-settings.sql
+   BACKEND/src/main/resources/db/manual/008-project-font-size.sql
+   BACKEND/src/main/resources/db/manual/009-project-font-family.sql
    Nếu đã chạy 007/008, chỉ cần thêm 009. Không tự đổi tên bảng/cột.
 3. Đối chiếu bảng cai_dat_he_thong độc lập, không khóa ngoại, một dòng id = 1:
    id TINYINT PRIMARY KEY CHECK id = 1;

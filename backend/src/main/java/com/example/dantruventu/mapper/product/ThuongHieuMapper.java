@@ -1,13 +1,13 @@
-package com.example.dantruventu.mapper.product;
+package com.example.dantruventu.Mapper.product;
 
-import com.example.dantruventu.dto.request.product.AdminBrandRequest;
-import com.example.dantruventu.dto.response.product.AdminBrandDetailResponse;
-import com.example.dantruventu.dto.response.product.AdminBrandListItemResponse;
-import com.example.dantruventu.dto.response.product.AdminBrandResponse;
-import com.example.dantruventu.dto.response.product.AdminBrandStatusResponse;
-import com.example.dantruventu.entity.ThuongHieu;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
-import com.example.dantruventu.repository.ThuongHieuRepository;
+import com.example.dantruventu.DTO.Request.product.AdminBrandRequest;
+import com.example.dantruventu.DTO.Response.product.AdminBrandDetailResponse;
+import com.example.dantruventu.DTO.Response.product.AdminBrandListItemResponse;
+import com.example.dantruventu.DTO.Response.product.AdminBrandResponse;
+import com.example.dantruventu.DTO.Response.product.AdminBrandStatusResponse;
+import com.example.dantruventu.Entity.ThuongHieu;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
+import com.example.dantruventu.Repository.ThuongHieuRepository;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;

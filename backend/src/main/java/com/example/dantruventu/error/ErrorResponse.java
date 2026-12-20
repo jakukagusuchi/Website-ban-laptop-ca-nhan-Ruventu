@@ -1,4 +1,4 @@
-package com.example.dantruventu.error;
+package com.example.dantruventu.Error;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;

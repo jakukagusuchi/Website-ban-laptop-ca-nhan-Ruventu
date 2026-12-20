@@ -1,7 +1,8 @@
-package com.example.dantruventu.repository.product;
+package com.example.dantruventu.Repository.product;
 
-import com.example.dantruventu.entity.SanPham;
-import com.example.dantruventu.repository.ProductListProjection;
+import com.example.dantruventu.Entity.SanPham;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
+import com.example.dantruventu.Repository.ProductListProjection;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.util.List;
@@ -22,7 +23,7 @@ public interface SanPhamRepository
 
   boolean existsByDanhMucId(Long danhMucId);
 
-  long countByDanhMucId(Long danhMucId);
+  long countByDanhMucIdAndTrangThai(Long danhMucId, TrangThaiCoBanEnum trangThai);
 
   interface CategoryProductProjection {
 
@@ -36,7 +37,7 @@ public interface SanPhamRepository
 
     Long getTonCoTheBan();
 
-    com.example.dantruventu.enums.TrangThaiCoBanEnum getTrangThai();
+    com.example.dantruventu.Enum.TrangThaiCoBanEnum getTrangThai();
   }
 
   @Query(

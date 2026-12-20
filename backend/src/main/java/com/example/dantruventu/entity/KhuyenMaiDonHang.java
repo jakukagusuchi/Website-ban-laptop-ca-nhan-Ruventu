@@ -1,6 +1,6 @@
-package com.example.dantruventu.entity;
+package com.example.dantruventu.Entity;
 
-import com.example.dantruventu.enums.TrangThaiApDungKhuyenMai;
+import com.example.dantruventu.Enum.TrangThaiApDungKhuyenMai;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;

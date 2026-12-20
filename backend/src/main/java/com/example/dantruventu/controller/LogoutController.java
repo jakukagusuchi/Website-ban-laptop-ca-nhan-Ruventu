@@ -1,8 +1,8 @@
-package com.example.dantruventu.controller;
+package com.example.dantruventu.Controller;
 
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.service.LogoutService;
-import com.example.dantruventu.service.RefreshTokenCookieService;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.Services.LogoutService;
+import com.example.dantruventu.Services.RefreshTokenCookieService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;

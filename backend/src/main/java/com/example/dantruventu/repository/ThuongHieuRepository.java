@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository;
+package com.example.dantruventu.Repository;
 
-import com.example.dantruventu.entity.ThuongHieu;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Entity.ThuongHieu;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.util.Collection;

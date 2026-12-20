@@ -1,13 +1,13 @@
-package com.example.dantruventu.mapper.product;
+package com.example.dantruventu.Mapper.product;
 
-import com.example.dantruventu.dto.request.product.AdminCategoryCreateRequest;
-import com.example.dantruventu.dto.request.product.AdminCategoryUpdateRequest;
-import com.example.dantruventu.dto.response.product.AdminCategoryDetailResponse;
-import com.example.dantruventu.dto.response.product.AdminCategoryListItemResponse;
-import com.example.dantruventu.dto.response.product.AdminCategoryResponse;
-import com.example.dantruventu.dto.response.product.AdminCategoryStatusResponse;
-import com.example.dantruventu.entity.DanhMuc;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.DTO.Request.product.AdminCategoryCreateRequest;
+import com.example.dantruventu.DTO.Request.product.AdminCategoryUpdateRequest;
+import com.example.dantruventu.DTO.Response.product.AdminCategoryDetailResponse;
+import com.example.dantruventu.DTO.Response.product.AdminCategoryListItemResponse;
+import com.example.dantruventu.DTO.Response.product.AdminCategoryResponse;
+import com.example.dantruventu.DTO.Response.product.AdminCategoryStatusResponse;
+import com.example.dantruventu.Entity.DanhMuc;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;

@@ -1,6 +1,6 @@
-package com.example.dantruventu.repository.order;
+package com.example.dantruventu.Repository.order;
 
-import com.example.dantruventu.entity.ChiTietKhuyenMai;
+import com.example.dantruventu.Entity.ChiTietKhuyenMai;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 

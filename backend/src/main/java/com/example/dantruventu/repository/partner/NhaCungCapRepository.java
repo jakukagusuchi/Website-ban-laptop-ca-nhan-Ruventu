@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository.partner;
+package com.example.dantruventu.Repository.partner;
 
-import com.example.dantruventu.entity.NhaCungCap;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Entity.NhaCungCap;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.domain.Page;

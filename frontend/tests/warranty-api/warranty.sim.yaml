@@ -3,4 +3,4 @@ routing: path
 mocks:
   - name: warranty
     routeKey: warranty
-    path: frontend/tests/warranty-api/mock
+    path: FRONTEND/tests/warranty-api/mock

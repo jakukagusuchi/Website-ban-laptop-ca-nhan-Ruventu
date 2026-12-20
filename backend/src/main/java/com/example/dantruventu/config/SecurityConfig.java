@@ -1,4 +1,4 @@
-package com.example.dantruventu.config;
+package com.example.dantruventu.Config;
 
 import java.util.Arrays;
 import java.util.List;

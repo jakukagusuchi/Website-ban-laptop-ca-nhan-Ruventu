@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.response.employee;
+package com.example.dantruventu.DTO.Response.employee;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;

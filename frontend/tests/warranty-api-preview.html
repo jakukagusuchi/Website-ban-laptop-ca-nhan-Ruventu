@@ -2,5 +2,5 @@
 // Isolated test origin only; never overwrite a real application login.
 if (location.port !== '5174') throw new Error('Chỉ chạy bản kiểm thử trên cổng 5174.');
 localStorage.setItem('accessToken', 'warranty-simulation-token');
-await import('./warranty-api-preview.tsx');
+await import('./warranty-api-preview.jsx');
 </script></body></html>

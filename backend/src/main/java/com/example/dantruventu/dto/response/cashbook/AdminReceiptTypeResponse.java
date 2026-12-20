@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response.cashbook;
+package com.example.dantruventu.DTO.Response.cashbook;
 
-import com.example.dantruventu.enums.LoaiPhieuThuChi;
+import com.example.dantruventu.Enum.LoaiPhieuThuChi;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 

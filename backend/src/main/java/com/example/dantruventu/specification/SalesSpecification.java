@@ -1,8 +1,8 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.NguoiDung;
-import com.example.dantruventu.entity.PhienBanSanPham;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Entity.NguoiDung;
+import com.example.dantruventu.Entity.PhienBanSanPham;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import java.util.Locale;
 import org.springframework.data.jpa.domain.Specification;
 

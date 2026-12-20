@@ -1,13 +1,13 @@
-package com.example.dantruventu.mapper.partner;
+package com.example.dantruventu.Mapper.partner;
 
-import com.example.dantruventu.dto.request.partner.AdminShippingPartnerCreateRequest;
-import com.example.dantruventu.dto.response.partner.AdminShippingDeliveryResponse;
-import com.example.dantruventu.dto.response.partner.AdminShippingPartnerListItemResponse;
-import com.example.dantruventu.dto.response.partner.AdminShippingPartnerResponse;
-import com.example.dantruventu.dto.response.partner.AdminShippingPartnerStatusResponse;
-import com.example.dantruventu.entity.DoiTacVanChuyen;
-import com.example.dantruventu.entity.PhieuGiaoHang;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.DTO.Request.partner.AdminShippingPartnerCreateRequest;
+import com.example.dantruventu.DTO.Response.partner.AdminShippingDeliveryResponse;
+import com.example.dantruventu.DTO.Response.partner.AdminShippingPartnerListItemResponse;
+import com.example.dantruventu.DTO.Response.partner.AdminShippingPartnerResponse;
+import com.example.dantruventu.DTO.Response.partner.AdminShippingPartnerStatusResponse;
+import com.example.dantruventu.Entity.DoiTacVanChuyen;
+import com.example.dantruventu.Entity.PhieuGiaoHang;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -21,6 +21,7 @@ public interface DoiTacVanChuyenMapper {
 
   AdminShippingPartnerListItemResponse toListItem(DoiTacVanChuyen entity);
 
+  @Mapping(source = "nguoiDung.id", target = "nguoiDungId")
   AdminShippingPartnerResponse toResponse(DoiTacVanChuyen entity, @Context ZoneId timeZone);
 
   AdminShippingPartnerStatusResponse toStatusResponse(
@@ -31,6 +32,7 @@ public interface DoiTacVanChuyenMapper {
   @Mapping(target = "trangThai", ignore = true)
   @Mapping(target = "ngayTao", ignore = true)
   @Mapping(target = "ngayCapNhat", ignore = true)
+  @Mapping(target = "nguoiDung", ignore = true)
   DoiTacVanChuyen toEntity(AdminShippingPartnerCreateRequest request);
 
   @Mapping(target = "donHangId", source = "donHang.id")

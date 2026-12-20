@@ -1,10 +1,10 @@
-package com.example.dantruventu.dto.response.warranty;
+package com.example.dantruventu.DTO.Response.warranty;
 
-import com.example.dantruventu.enums.TrangThaiBaoGiaBaoHanh;
-import com.example.dantruventu.enums.TrangThaiBaoHanh;
-import com.example.dantruventu.enums.TrangThaiHoaDonBaoHanh;
-import com.example.dantruventu.enums.TrangThaiHoanTienBaoHanh;
-import com.example.dantruventu.enums.TrangThaiThanhToanBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiBaoGiaBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiHoaDonBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiHoanTienBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiThanhToanBaoHanh;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;

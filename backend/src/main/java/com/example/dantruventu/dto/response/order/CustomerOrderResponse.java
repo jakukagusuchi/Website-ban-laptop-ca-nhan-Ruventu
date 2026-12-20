@@ -1,8 +1,8 @@
-package com.example.dantruventu.dto.response.order;
+package com.example.dantruventu.DTO.Response.order;
 
-import com.example.dantruventu.dto.response.PaginationResponse;
-import com.example.dantruventu.dto.catalog.CatalogFields;
-import com.example.dantruventu.enums.*;
+import com.example.dantruventu.DTO.Response.PaginationResponse;
+import com.example.dantruventu.DTO.catalog.CatalogFields;
+import com.example.dantruventu.Enum.*;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;

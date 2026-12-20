@@ -1,7 +1,7 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.DonHang;
-import com.example.dantruventu.enums.*;
+import com.example.dantruventu.Entity.DonHang;
+import com.example.dantruventu.Enum.*;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDate;

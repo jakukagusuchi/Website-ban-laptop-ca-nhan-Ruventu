@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository.order;
+package com.example.dantruventu.Repository.order;
 
-import com.example.dantruventu.entity.DonHang;
-import com.example.dantruventu.enums.TrangThaiDonHang;
+import com.example.dantruventu.Entity.DonHang;
+import com.example.dantruventu.Enum.TrangThaiDonHang;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -25,7 +25,7 @@ public interface DonHangRepository
 
     BigDecimal getTongThanhToan();
 
-    com.example.dantruventu.enums.TrangThaiThanhToanDonHang getTrangThaiThanhToan();
+    com.example.dantruventu.Enum.TrangThaiThanhToanDonHang getTrangThaiThanhToan();
 
     TrangThaiDonHang getTrangThaiDonHang();
 
@@ -91,31 +91,31 @@ public interface DonHangRepository
             FROM DonHang d
             WHERE d.id > :afterId
               AND d.loaiDonHang =
-                  com.example.dantruventu.enums.LoaiDonHang.ONLINE
+                  com.example.dantruventu.Enum.LoaiDonHang.ONLINE
               AND d.trangThaiDongGoi =
-                  com.example.dantruventu.enums.TrangThaiDongGoi.CHUA_DONG_GOI
+                  com.example.dantruventu.Enum.TrangThaiDongGoi.CHUA_DONG_GOI
               AND d.trangThaiXuatKho =
-                  com.example.dantruventu.enums.TrangThaiXuatKho.CHUA_XUAT_KHO
+                  com.example.dantruventu.Enum.TrangThaiXuatKho.CHUA_XUAT_KHO
               AND d.trangThaiDonHang IN (
-                  com.example.dantruventu.enums.TrangThaiDonHang.CHO_DUYET,
-                  com.example.dantruventu.enums.TrangThaiDonHang.CHO_HANG
+                  com.example.dantruventu.Enum.TrangThaiDonHang.CHO_DUYET,
+                  com.example.dantruventu.Enum.TrangThaiDonHang.CHO_HANG
               )
               AND (
                   (
                       d.trangThaiThanhToan IN (
-                          com.example.dantruventu.enums.TrangThaiThanhToanDonHang.THANH_TOAN_MOT_PHAN,
-                          com.example.dantruventu.enums.TrangThaiThanhToanDonHang.DA_THANH_TOAN
+                          com.example.dantruventu.Enum.TrangThaiThanhToanDonHang.THANH_TOAN_MOT_PHAN,
+                          com.example.dantruventu.Enum.TrangThaiThanhToanDonHang.DA_THANH_TOAN
                       )
                       AND (
                           d.trangThaiDonHang =
-                              com.example.dantruventu.enums.TrangThaiDonHang.CHO_DUYET
+                              com.example.dantruventu.Enum.TrangThaiDonHang.CHO_DUYET
                           OR d.daGiuHang = false
                           OR d.daGiuHang IS NULL
                       )
                   )
                   OR (
                       d.trangThaiThanhToan =
-                          com.example.dantruventu.enums.TrangThaiThanhToanDonHang.CHUA_THANH_TOAN
+                          com.example.dantruventu.Enum.TrangThaiThanhToanDonHang.CHUA_THANH_TOAN
                       AND (
                           d.hanGiuHang <= :cutoff
                           OR d.hanGiuUuDai <= :cutoff
@@ -126,7 +126,7 @@ public interface DonHangRepository
                                   FROM KhuyenMaiDonHang u
                                   WHERE u.donHang.id = d.id
                                     AND u.trangThaiApDung =
-                                        com.example.dantruventu.enums.TrangThaiApDungKhuyenMai.GIU_CHO
+                                        com.example.dantruventu.Enum.TrangThaiApDungKhuyenMai.GIU_CHO
                               )
                           )
                       )
@@ -151,11 +151,11 @@ public interface DonHangRepository
             FROM DonHang d
             WHERE d.khachHang.id = :customerId
               AND d.trangThaiDonHang =
-                  com.example.dantruventu.enums.TrangThaiDonHang.HOAN_THANH
+                  com.example.dantruventu.Enum.TrangThaiDonHang.HOAN_THANH
               AND d.trangThaiThanhToan =
-                  com.example.dantruventu.enums.TrangThaiThanhToanDonHang.DA_THANH_TOAN
+                  com.example.dantruventu.Enum.TrangThaiThanhToanDonHang.DA_THANH_TOAN
               AND d.trangThaiXuatKho =
-                  com.example.dantruventu.enums.TrangThaiXuatKho.DA_XUAT_KHO
+                  com.example.dantruventu.Enum.TrangThaiXuatKho.DA_XUAT_KHO
               AND d.ngayHoanThanh IS NOT NULL
             """)
   long countCompletedForIntake(@Param("customerId") Long customerId);
@@ -166,13 +166,13 @@ public interface DonHangRepository
             FROM DonHang d
             WHERE d.khachHang.id = :customerId
               AND d.loaiDonHang =
-                  com.example.dantruventu.enums.LoaiDonHang.ONLINE
+                  com.example.dantruventu.Enum.LoaiDonHang.ONLINE
               AND d.trangThaiDonHang =
-                  com.example.dantruventu.enums.TrangThaiDonHang.CHO_DUYET
+                  com.example.dantruventu.Enum.TrangThaiDonHang.CHO_DUYET
               AND d.trangThaiThanhToan =
-                  com.example.dantruventu.enums.TrangThaiThanhToanDonHang.CHUA_THANH_TOAN
+                  com.example.dantruventu.Enum.TrangThaiThanhToanDonHang.CHUA_THANH_TOAN
               AND d.trangThaiXuatKho =
-                  com.example.dantruventu.enums.TrangThaiXuatKho.CHUA_XUAT_KHO
+                  com.example.dantruventu.Enum.TrangThaiXuatKho.CHUA_XUAT_KHO
               AND d.daGiuHang = true
               AND d.hanGiuHang IS NOT NULL
             """)

@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.request.product;
+package com.example.dantruventu.DTO.Request.product;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Max;

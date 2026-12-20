@@ -1,8 +1,8 @@
-package com.example.dantruventu.config;
+package com.example.dantruventu.Config;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import org.junit.jupiter.api.Test;
 
 class TrangThaiDoiTacVanChuyenConverterTest {

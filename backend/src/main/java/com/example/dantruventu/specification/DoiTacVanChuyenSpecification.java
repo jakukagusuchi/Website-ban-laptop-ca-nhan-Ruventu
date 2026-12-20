@@ -1,8 +1,8 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.DoiTacVanChuyen;
-import com.example.dantruventu.enums.LoaiDoiTacVanChuyenEnum;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Entity.DoiTacVanChuyen;
+import com.example.dantruventu.Enum.LoaiDoiTacVanChuyenEnum;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;

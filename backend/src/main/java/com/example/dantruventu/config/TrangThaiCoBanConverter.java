@@ -1,6 +1,6 @@
-package com.example.dantruventu.config;
+package com.example.dantruventu.Config;
 
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

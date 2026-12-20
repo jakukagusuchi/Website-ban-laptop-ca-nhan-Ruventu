@@ -3,8 +3,8 @@ package com.example.dantruventu;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.example.dantruventu.mapper.product.ThuongHieuMapper;
-import com.example.dantruventu.service.SystemSettingsService;
+import com.example.dantruventu.Mapper.product.ThuongHieuMapper;
+import com.example.dantruventu.Services.SystemSettingsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -1,13 +1,13 @@
-package com.example.dantruventu.controller.order;
+package com.example.dantruventu.Controller.order;
 
-import com.example.dantruventu.dto.request.order.CustomerCheckoutRequest;
-import com.example.dantruventu.dto.request.order.CustomerOrderRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.order.CustomerOrderResponse;
-import com.example.dantruventu.entity.NguoiDung;
-import com.example.dantruventu.service.order.BackorderService;
-import com.example.dantruventu.service.order.CustomerOrderService;
-import com.example.dantruventu.service.warranty.AdminWarrantyLookupService;
+import com.example.dantruventu.DTO.Request.order.CustomerCheckoutRequest;
+import com.example.dantruventu.DTO.Request.order.CustomerOrderRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.order.CustomerOrderResponse;
+import com.example.dantruventu.Entity.NguoiDung;
+import com.example.dantruventu.Services.order.BackorderService;
+import com.example.dantruventu.Services.order.CustomerOrderService;
+import com.example.dantruventu.Services.warranty.AdminWarrantyLookupService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

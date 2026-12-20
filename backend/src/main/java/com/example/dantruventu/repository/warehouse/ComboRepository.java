@@ -1,8 +1,8 @@
-package com.example.dantruventu.repository.warehouse;
+package com.example.dantruventu.Repository.warehouse;
 
-import com.example.dantruventu.entity.SanPham;
-import com.example.dantruventu.enums.LoaiSanPham;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Entity.SanPham;
+import com.example.dantruventu.Enum.LoaiSanPham;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;

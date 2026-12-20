@@ -1,13 +1,13 @@
-package com.example.dantruventu.controller;
+package com.example.dantruventu.Controller;
 
-import com.example.dantruventu.dto.request.RegisterRequest;
-import com.example.dantruventu.dto.request.ResendOtpRequest;
-import com.example.dantruventu.dto.request.VerifyOtpRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.RegisterResponse;
-import com.example.dantruventu.dto.response.ResendOtpResponse;
-import com.example.dantruventu.dto.response.VerifyOtpResponse;
-import com.example.dantruventu.service.AuthRegistrationService;
+import com.example.dantruventu.DTO.Request.RegisterRequest;
+import com.example.dantruventu.DTO.Request.ResendOtpRequest;
+import com.example.dantruventu.DTO.Request.VerifyOtpRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.RegisterResponse;
+import com.example.dantruventu.DTO.Response.ResendOtpResponse;
+import com.example.dantruventu.DTO.Response.VerifyOtpResponse;
+import com.example.dantruventu.Services.AuthRegistrationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

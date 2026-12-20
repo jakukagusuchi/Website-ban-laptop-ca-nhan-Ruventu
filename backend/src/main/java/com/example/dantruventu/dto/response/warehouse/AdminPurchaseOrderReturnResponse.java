@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response.warehouse;
+package com.example.dantruventu.DTO.Response.warehouse;
 
-import com.example.dantruventu.enums.TrangThaiNhapHang;
+import com.example.dantruventu.Enum.TrangThaiNhapHang;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import lombok.*;

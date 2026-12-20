@@ -1,13 +1,13 @@
-package com.example.dantruventu.controller;
+package com.example.dantruventu.Controller;
 
-import com.example.dantruventu.dto.request.product.AdminCategoryCreateRequest;
-import com.example.dantruventu.dto.request.product.AdminCategoryUpdateRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.product.AdminCategoryDetailResponse;
-import com.example.dantruventu.dto.response.product.AdminCategoryListResponse;
-import com.example.dantruventu.dto.response.product.AdminCategoryResponse;
-import com.example.dantruventu.dto.response.product.AdminCategoryStatusResponse;
-import com.example.dantruventu.service.AdminCategoryService;
+import com.example.dantruventu.DTO.Request.product.AdminCategoryCreateRequest;
+import com.example.dantruventu.DTO.Request.product.AdminCategoryUpdateRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.product.AdminCategoryDetailResponse;
+import com.example.dantruventu.DTO.Response.product.AdminCategoryListResponse;
+import com.example.dantruventu.DTO.Response.product.AdminCategoryResponse;
+import com.example.dantruventu.DTO.Response.product.AdminCategoryStatusResponse;
+import com.example.dantruventu.Services.AdminCategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,12 +18,17 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/admin/categories")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("@adminRoleService.hasModuleAction(principal, 'danh_muc', 'xem')")
 public class AdminCategoryController {
 
   private final AdminCategoryService adminCategoryService;
 
   @GetMapping
+  @PreAuthorize(
+      "@adminRoleService.hasModuleAction(principal, 'danh_muc', 'xem')"
+          + " or @adminRoleService.hasModuleAction(principal, 'san_pham', 'xem')"
+          + " or @adminRoleService.hasModuleAction(principal, 'combo_san_pham', 'xem')"
+          + " or @adminRoleService.hasModuleAction(principal, 'khuyen_mai', 'them')")
   public ApiResponse<AdminCategoryListResponse> getCategories(
       @RequestParam(required = false) String keyword,
       @RequestParam(name = "trang_thai", required = false) Short trangThai,
@@ -49,6 +54,7 @@ public class AdminCategoryController {
   }
 
   @PostMapping
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'danh_muc', 'them')")
   public ResponseEntity<ApiResponse<AdminCategoryResponse>> create(
       @Valid @RequestBody AdminCategoryCreateRequest request) {
 
@@ -63,6 +69,7 @@ public class AdminCategoryController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'danh_muc', 'sua')")
   public ApiResponse<AdminCategoryResponse> update(
       @PathVariable Long id, @Valid @RequestBody AdminCategoryUpdateRequest request) {
 
@@ -74,6 +81,7 @@ public class AdminCategoryController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'danh_muc', 'xoa')")
   public ApiResponse<AdminCategoryStatusResponse> delete(@PathVariable Long id) {
 
     return ApiResponse.<AdminCategoryStatusResponse>builder()

@@ -1,7 +1,7 @@
-package com.example.dantruventu.dto.request.warehouse;
+package com.example.dantruventu.DTO.Request.warehouse;
 
-import com.example.dantruventu.dto.catalog.CatalogFields;
-import com.example.dantruventu.error.CatalogException;
+import com.example.dantruventu.DTO.catalog.CatalogFields;
+import com.example.dantruventu.Error.CatalogException;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import jakarta.validation.constraints.NotNull;

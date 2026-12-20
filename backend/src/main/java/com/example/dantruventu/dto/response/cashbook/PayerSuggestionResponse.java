@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.response.cashbook;
+package com.example.dantruventu.DTO.Response.cashbook;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;

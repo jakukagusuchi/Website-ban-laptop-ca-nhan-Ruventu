@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.response;
+package com.example.dantruventu.DTO.Response;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.request.product;
+package com.example.dantruventu.DTO.Request.product;
 
-import com.example.dantruventu.dto.catalog.CatalogFields;
+import com.example.dantruventu.DTO.catalog.CatalogFields;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;

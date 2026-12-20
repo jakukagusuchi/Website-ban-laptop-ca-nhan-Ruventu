@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository.warranty;
+package com.example.dantruventu.Repository.warranty;
 
-import com.example.dantruventu.entity.*;
-import com.example.dantruventu.enums.TrangThaiPhieuThuChi;
+import com.example.dantruventu.Entity.*;
+import com.example.dantruventu.Enum.TrangThaiPhieuThuChi;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;

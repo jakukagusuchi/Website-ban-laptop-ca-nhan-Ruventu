@@ -1,11 +1,11 @@
-package com.example.dantruventu.dto.response.cashbook;
+package com.example.dantruventu.DTO.Response.cashbook;
 
-import com.example.dantruventu.entity.SoQuyThuChi;
-import com.example.dantruventu.enums.LoaiPhieuThuChi;
-import com.example.dantruventu.enums.NguonTaoPhieuThuChi;
-import com.example.dantruventu.enums.NhomNguoiNopNhanEnum;
-import com.example.dantruventu.enums.TrangThaiPhieuThuChi;
-import com.example.dantruventu.service.cashbook.CashbookService;
+import com.example.dantruventu.Entity.SoQuyThuChi;
+import com.example.dantruventu.Enum.LoaiPhieuThuChi;
+import com.example.dantruventu.Enum.NguonTaoPhieuThuChi;
+import com.example.dantruventu.Enum.NhomNguoiNopNhanEnum;
+import com.example.dantruventu.Enum.TrangThaiPhieuThuChi;
+import com.example.dantruventu.Services.cashbook.CashbookService;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;

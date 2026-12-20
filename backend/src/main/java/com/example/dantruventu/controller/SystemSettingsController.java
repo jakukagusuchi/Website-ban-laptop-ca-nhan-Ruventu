@@ -1,9 +1,9 @@
-package com.example.dantruventu.controller;
+package com.example.dantruventu.Controller;
 
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.entity.NguoiDung;
-import com.example.dantruventu.service.SalesOperationsSettings;
-import com.example.dantruventu.service.SystemSettingsService;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.Entity.NguoiDung;
+import com.example.dantruventu.Services.SalesOperationsSettings;
+import com.example.dantruventu.Services.SystemSettingsService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +49,7 @@ public class SystemSettingsController {
   }
 
   @PutMapping("/admin/system-settings/maintenance")
-  @PreAuthorize("hasRole('ADMIN')")
+  @PreAuthorize("@adminRoleService.isSystemAdmin(principal)")
   public ApiResponse<Status> maintenance(@Valid @RequestBody MaintenanceRequest request) {
     settings.setMaintenance(request.enabled());
     var typography = settings.getTypography();
@@ -63,7 +63,7 @@ public class SystemSettingsController {
   }
 
   @PutMapping("/users/me/typography")
-  @PreAuthorize("hasRole('ADMIN')")
+  @PreAuthorize("@adminRoleService.isSystemAdmin(principal)")
   public ApiResponse<SystemSettingsService.Typography> typography(
       Authentication authentication, @RequestBody SystemSettingsService.Typography request) {
     return response(settings.saveTypography((NguoiDung) authentication.getPrincipal(), request));

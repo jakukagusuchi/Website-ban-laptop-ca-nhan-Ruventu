@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.request.warehouse;
+package com.example.dantruventu.DTO.Request.warehouse;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;

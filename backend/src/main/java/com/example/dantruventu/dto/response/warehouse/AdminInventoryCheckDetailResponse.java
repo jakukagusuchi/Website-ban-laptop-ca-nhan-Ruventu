@@ -1,7 +1,7 @@
-package com.example.dantruventu.dto.response.warehouse;
+package com.example.dantruventu.DTO.Response.warehouse;
 
-import com.example.dantruventu.dto.request.warehouse.InventoryCountData;
-import com.example.dantruventu.enums.TrangThaiPhieuKiemKho;
+import com.example.dantruventu.DTO.Request.warehouse.InventoryCountData;
+import com.example.dantruventu.Enum.TrangThaiPhieuKiemKho;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;

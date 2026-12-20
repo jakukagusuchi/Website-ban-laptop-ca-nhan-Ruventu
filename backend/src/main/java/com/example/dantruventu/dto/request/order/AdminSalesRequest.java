@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.request.order;
+package com.example.dantruventu.DTO.Request.order;
 
-import com.example.dantruventu.enums.LoaiDonHang;
+import com.example.dantruventu.Enum.LoaiDonHang;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;

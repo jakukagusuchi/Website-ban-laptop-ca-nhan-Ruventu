@@ -1,7 +1,7 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.TheKho;
-import com.example.dantruventu.enums.LoaiGiaoDichKho;
+import com.example.dantruventu.Entity.TheKho;
+import com.example.dantruventu.Enum.LoaiGiaoDichKho;
 import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;

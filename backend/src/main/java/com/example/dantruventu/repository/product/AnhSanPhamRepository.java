@@ -1,7 +1,7 @@
 // Product-image persistence queries used for deterministic list thumbnails.
-package com.example.dantruventu.repository.product;
+package com.example.dantruventu.Repository.product;
 
-import com.example.dantruventu.entity.AnhSanPham;
+import com.example.dantruventu.Entity.AnhSanPham;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response.warranty;
+package com.example.dantruventu.DTO.Response.warranty;
 
-import com.example.dantruventu.dto.response.PaginationResponse;
+import com.example.dantruventu.DTO.Response.PaginationResponse;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;

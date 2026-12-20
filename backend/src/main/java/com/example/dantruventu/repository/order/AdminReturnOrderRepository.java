@@ -1,11 +1,11 @@
-package com.example.dantruventu.repository.order;
+package com.example.dantruventu.Repository.order;
 
-import com.example.dantruventu.entity.DonHang;
-import com.example.dantruventu.enums.TrangThaiBaoHanh;
-import com.example.dantruventu.enums.TrangThaiDonHang;
-import com.example.dantruventu.enums.TrangThaiThanhToanDonHang;
-import com.example.dantruventu.enums.TrangThaiTraHang;
-import com.example.dantruventu.enums.TrangThaiXuatKho;
+import com.example.dantruventu.Entity.DonHang;
+import com.example.dantruventu.Enum.TrangThaiBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiDonHang;
+import com.example.dantruventu.Enum.TrangThaiThanhToanDonHang;
+import com.example.dantruventu.Enum.TrangThaiTraHang;
+import com.example.dantruventu.Enum.TrangThaiXuatKho;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.Page;

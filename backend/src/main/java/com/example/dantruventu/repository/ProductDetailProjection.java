@@ -1,4 +1,4 @@
-package com.example.dantruventu.repository;
+package com.example.dantruventu.Repository;
 
 import java.math.BigDecimal;
 

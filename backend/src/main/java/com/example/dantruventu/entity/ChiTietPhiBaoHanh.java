@@ -1,4 +1,4 @@
-package com.example.dantruventu.entity;
+package com.example.dantruventu.Entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;

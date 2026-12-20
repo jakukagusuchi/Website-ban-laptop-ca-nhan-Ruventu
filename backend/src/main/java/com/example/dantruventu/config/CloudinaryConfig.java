@@ -1,5 +1,5 @@
 // Configures Cloudinary exclusively inside the IntelliJ/Spring backend.
-package com.example.dantruventu.config;
+package com.example.dantruventu.Config;
 
 import com.cloudinary.Cloudinary;
 import org.springframework.beans.factory.annotation.Value;

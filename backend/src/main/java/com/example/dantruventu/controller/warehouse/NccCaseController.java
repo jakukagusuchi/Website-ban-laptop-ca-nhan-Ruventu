@@ -1,8 +1,8 @@
-package com.example.dantruventu.controller.warehouse;
+package com.example.dantruventu.Controller.warehouse;
 
-import com.example.dantruventu.dto.request.warehouse.NccRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.service.warehouse.NccCaseService;
+import com.example.dantruventu.DTO.Request.warehouse.NccRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.Services.warehouse.NccCaseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,6 +17,7 @@ public class NccCaseController {
   private final NccCaseService service;
 
   @GetMapping
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'nhap_hang', 'xem')")
   public ApiResponse<Object> screen(@PathVariable Long poId) {
     return ApiResponse.builder()
         .status(200)

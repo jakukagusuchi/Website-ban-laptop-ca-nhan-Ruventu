@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response.product;
+package com.example.dantruventu.DTO.Response.product;
 
-import com.example.dantruventu.dto.response.PaginationResponse;
+import com.example.dantruventu.DTO.Response.PaginationResponse;
 import java.util.List;
 import lombok.*;
 

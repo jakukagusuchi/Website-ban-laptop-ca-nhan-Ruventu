@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response.product;
+package com.example.dantruventu.DTO.Response.product;
 
-import com.example.dantruventu.dto.catalog.CatalogFields;
+import com.example.dantruventu.DTO.catalog.CatalogFields;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import lombok.*;
@@ -21,5 +21,5 @@ public class AdminProductCreateResponse extends CatalogFields.Metadata {
   private List<AdminProductVariantResponse> danhSachPhienBan;
 
   @JsonProperty("loai_san_pham")
-  private com.example.dantruventu.enums.LoaiSanPham loaiSanPham;
+  private com.example.dantruventu.Enum.LoaiSanPham loaiSanPham;
 }

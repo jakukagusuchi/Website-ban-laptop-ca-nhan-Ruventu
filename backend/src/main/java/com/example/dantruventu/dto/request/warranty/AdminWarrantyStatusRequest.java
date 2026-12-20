@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.request.warranty;
+package com.example.dantruventu.DTO.Request.warranty;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonProperty;

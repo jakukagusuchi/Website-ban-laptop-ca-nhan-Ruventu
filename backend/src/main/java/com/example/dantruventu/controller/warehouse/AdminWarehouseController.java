@@ -1,8 +1,8 @@
-package com.example.dantruventu.controller.warehouse;
+package com.example.dantruventu.Controller.warehouse;
 
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.warehouse.AdminWarehouseListResponse;
-import com.example.dantruventu.service.AdminWarehouseService;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.warehouse.AdminWarehouseListResponse;
+import com.example.dantruventu.Services.AdminWarehouseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/admin/warehouses")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize(
+    "@adminRoleService.hasModuleAction(principal, 'kho_hang', 'xem')"
+        + " or @adminRoleService.hasModuleAction(principal, 'nhap_hang', 'xem')"
+        + " or @adminRoleService.hasModuleAction(principal, 'don_hang', 'xem')")
 public class AdminWarehouseController {
 
   private final AdminWarehouseService adminWarehouseService;

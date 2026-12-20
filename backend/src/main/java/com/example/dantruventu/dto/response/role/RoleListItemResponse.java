@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.response.role;
+package com.example.dantruventu.DTO.Response.role;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;

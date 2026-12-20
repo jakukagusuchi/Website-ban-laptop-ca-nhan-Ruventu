@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.request.partner;
+package com.example.dantruventu.DTO.Request.partner;
 
-import com.example.dantruventu.enums.LoaiDoiTacVanChuyenEnum;
+import com.example.dantruventu.Enum.LoaiDoiTacVanChuyenEnum;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.*;

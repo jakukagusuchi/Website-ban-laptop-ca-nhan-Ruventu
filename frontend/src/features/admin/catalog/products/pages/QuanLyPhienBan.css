@@ -1,0 +1,330 @@
+/* Styles for the QuanLyPhienBan product screen. */
+.version-page {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #f7f7f7;
+}
+
+.version-select-wrap {
+  position: relative;
+}
+
+.version-select-wrap select {
+  min-width: 128px;
+  height: 42px;
+  padding: 0 38px 0 13px;
+  border: 1px solid #cfd1d4;
+  border-radius: 0;
+  background: #fff;
+  color: #171717;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.version-warning {
+  min-height: 42px;
+  margin: 16px 0;
+  padding: 10px 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-brand-red);
+  background: #fff0f0;
+  color: #d51c22;
+  font-size: 12px;
+}
+
+.version-warning strong {
+  font-size: 11px;
+}
+
+.version-warning__marker,
+.version-stock-marker {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  flex: 0 0 6px;
+  background: var(--color-brand-red);
+}
+
+.version-table-shell {
+  --admin-table-header-height: 44px;
+}
+
+.version-page .admin-table-scroll {
+  scrollbar-gutter: stable;
+}
+
+.admin-app .version-page .admin-table-scroll > .version-table {
+  min-width: 960px;
+  table-layout: fixed;
+}
+
+.admin-app .version-page .admin-table-scroll > .version-table th {
+  padding-inline: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.03em;
+}
+
+.admin-app .version-page .admin-table-scroll > .version-table td {
+  height: 54px;
+  padding: 8px 10px;
+  font-weight: var(--admin-weight-regular, 400);
+}
+
+.version-page .version-table th:nth-child(2) {
+  width: 64px;
+}
+.version-page .version-table th:nth-child(3) {
+  width: clamp(12%, 16em, 15%);
+}
+
+.version-page .version-table th:nth-child(5) {
+  width: 13%;
+}
+.version-page .version-table th:nth-child(6) {
+  width: 12%;
+}
+.version-page .version-table th:nth-child(7) {
+  width: 9%;
+}
+.version-page .version-table th:nth-child(8) {
+  width: 13%;
+}
+.admin-app .version-page .admin-table-scroll > .version-table th:last-child {
+  width: max(116px, 9em);
+  white-space: nowrap;
+}
+
+.admin-app
+  .version-page
+  .admin-table-scroll
+  > .version-table
+  :is(th, td):is(:nth-child(6), :nth-child(7)) {
+  text-align: right;
+}
+
+.version-page :is(.version-type, .version-location) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.version-page .version-location {
+  font-weight: var(--admin-weight-medium, 500);
+}
+
+.version-page
+  :is(.version-type, .version-available, .version-actual) {
+  font-weight: var(--admin-weight-semibold, 600);
+}
+
+.version-page :is(.version-name, .version-meta) {
+  overflow-wrap: anywhere;
+}
+
+.version-page .version-meta {
+  color: #64748b;
+}
+
+.version-page .version-available:not(.version-available--negative) {
+  justify-content: flex-end;
+}
+
+.version-page .version-available--positive {
+  color: #168314;
+}
+
+.admin-app .version-page .admin-table-scroll > .version-table tr.version-table__row--negative {
+  background: #fff0f0;
+}
+
+.version-detail-btn {
+  --admin-weight-button: var(--admin-weight-bold, 700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #111;
+  background: #fff;
+  color: #111;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.version-detail-btn:hover {
+  background: #111;
+  color: #fff;
+}
+
+.version-page :is(.version-detail-btn, a.version-thumb):focus-visible {
+  outline: 2px solid var(--color-brand-red);
+  outline-offset: 2px;
+}
+
+.version-page .admin-list-toolbar {
+  flex-wrap: wrap;
+}
+
+.version-table__check {
+  width: 44px;
+  padding-left: 14px !important;
+  padding-right: 8px !important;
+  text-align: center !important;
+}
+
+.version-table input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--color-brand-red);
+  cursor: pointer;
+}
+
+.version-table__row--negative {
+  background: #fff0f0;
+  box-shadow: inset 3px 0 0 var(--color-brand-red);
+}
+
+.version-table__row--negative:hover {
+  background: #ffe9e9 !important;
+}
+
+.version-table__row--selected,
+.version-table__row--selected:hover {
+  background: #ffe4e5 !important;
+}
+
+.version-table__row--negative.version-table__row--selected,
+.version-table__row--negative.version-table__row--selected:hover {
+  background: #ffd9db !important;
+  box-shadow: inset 3px 0 0 var(--color-brand-red);
+}
+
+.version-thumb {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #cfd1d4;
+  background: #fff;
+  color: #64748b;
+  text-decoration: none;
+}
+
+.version-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.version-code {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--admin-weight-bold, 700);
+  overflow-wrap: anywhere;
+}
+
+.version-name {
+  font-weight: var(--admin-weight-bold, 700);
+  line-height: 1.35;
+}
+
+.version-meta {
+  margin-top: 3px;
+  color: #999;
+  font-size: 11px;
+}
+
+.version-type,
+.version-location {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 3px 8px;
+  border: 1px solid #cfd1d4;
+  background: #f5f5f5;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.version-type--combo {
+  border-color: #080808;
+  background: #080808;
+  color: #fff;
+}
+
+.version-available {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 28px;
+  font-weight: 800;
+}
+
+.version-available--negative {
+  min-width: 36px;
+  min-height: 31px;
+  justify-content: center;
+  padding: 3px 8px;
+  border: 2px solid var(--color-brand-red);
+  color: var(--color-brand-red);
+}
+
+.version-actual {
+  font-size: 13px;
+}
+
+.version-selection-strip {
+  min-height: 44px;
+  margin-bottom: 10px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #090909;
+  color: #fff;
+}
+
+.version-selection-strip strong {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.version-selection-strip button {
+  min-height: 29px;
+  margin-left: auto;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #5e5e5e !important;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.version-selection-strip button:hover {
+  border-color: #fff !important;
+}
+
+.version-empty {
+  height: 180px !important;
+  text-align: center;
+  color: #777 !important;
+}
+
+@media (max-width: 900px) {
+  .version-table-shell {
+    width: 100%;
+  }
+}

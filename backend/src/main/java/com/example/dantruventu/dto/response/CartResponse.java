@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response;
+package com.example.dantruventu.DTO.Response;
 
-import com.example.dantruventu.dto.response.order.SalePreviewData;
+import com.example.dantruventu.DTO.Response.order.SalePreviewData;
 import java.math.BigDecimal;
 import java.util.List;
 import lombok.AllArgsConstructor;

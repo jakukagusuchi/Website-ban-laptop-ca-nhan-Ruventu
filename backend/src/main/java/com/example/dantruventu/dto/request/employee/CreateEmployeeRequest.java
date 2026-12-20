@@ -1,4 +1,4 @@
-package com.example.dantruventu.dto.request.employee;
+package com.example.dantruventu.DTO.Request.employee;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Email;

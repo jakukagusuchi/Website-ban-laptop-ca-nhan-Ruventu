@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository.order;
+package com.example.dantruventu.Repository.order;
 
-import com.example.dantruventu.entity.ChiTietDonHang;
-import com.example.dantruventu.enums.LoaiSanPham;
+import com.example.dantruventu.Entity.ChiTietDonHang;
+import com.example.dantruventu.Enum.LoaiSanPham;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
@@ -15,7 +15,7 @@ public interface ChiTietDonHangRepository extends JpaRepository<ChiTietDonHang, 
 
   // Called only after locking the order and its lines, shared with warranty intake.
   @Query(
-      "SELECT COUNT(w) FROM PhieuBaoHanh w WHERE w.thietBi.chiTietDonHang.id IN :lineIds AND w.trangThaiXuLy <> com.example.dantruventu.enums.TrangThaiBaoHanh.HOAN_TAT")
+      "SELECT COUNT(w) FROM PhieuBaoHanh w WHERE w.thietBi.chiTietDonHang.id IN :lineIds AND w.trangThaiXuLy <> com.example.dantruventu.Enum.TrangThaiBaoHanh.HOAN_TAT")
   long countOpenWarrantiesForLines(@Param("lineIds") java.util.Collection<Long> lineIds);
 
   @EntityGraph(attributePaths = {"phienBan", "phienBan.sanPham"})
@@ -38,20 +38,20 @@ public interface ChiTietDonHangRepository extends JpaRepository<ChiTietDonHang, 
             SELECT c
             FROM ChiTietDonHang c
             WHERE c.donHang.trangThaiXuatKho =
-                com.example.dantruventu.enums.TrangThaiXuatKho.CHUA_XUAT_KHO
+                com.example.dantruventu.Enum.TrangThaiXuatKho.CHUA_XUAT_KHO
               AND (
                 c.donHang.daGiuHang = true
                 OR (
                   c.donHang.daGiuHang IS NULL
                   AND c.donHang.loaiDonHang =
-                      com.example.dantruventu.enums.LoaiDonHang.ONLINE
+                      com.example.dantruventu.Enum.LoaiDonHang.ONLINE
                   AND c.donHang.trangThaiDonHang IN (
-                      com.example.dantruventu.enums.TrangThaiDonHang.CHO_DONG_GOI,
-                      com.example.dantruventu.enums.TrangThaiDonHang.CHO_LAY_HANG
+                      com.example.dantruventu.Enum.TrangThaiDonHang.CHO_DONG_GOI,
+                      com.example.dantruventu.Enum.TrangThaiDonHang.CHO_LAY_HANG
                   )
                   AND c.donHang.trangThaiDongGoi IN (
-                      com.example.dantruventu.enums.TrangThaiDongGoi.DANG_DONG_GOI,
-                      com.example.dantruventu.enums.TrangThaiDongGoi.DA_DONG_GOI
+                      com.example.dantruventu.Enum.TrangThaiDongGoi.DANG_DONG_GOI,
+                      com.example.dantruventu.Enum.TrangThaiDongGoi.DA_DONG_GOI
                   )
                 )
               )

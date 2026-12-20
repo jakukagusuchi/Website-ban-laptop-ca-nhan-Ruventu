@@ -1,9 +1,9 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.PhienBanSanPham;
-import com.example.dantruventu.entity.PhieuKiemKho;
-import com.example.dantruventu.entity.SanPham;
-import com.example.dantruventu.enums.TrangThaiPhieuKiemKho;
+import com.example.dantruventu.Entity.PhienBanSanPham;
+import com.example.dantruventu.Entity.PhieuKiemKho;
+import com.example.dantruventu.Entity.SanPham;
+import com.example.dantruventu.Enum.TrangThaiPhieuKiemKho;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;

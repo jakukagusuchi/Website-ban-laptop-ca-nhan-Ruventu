@@ -1,8 +1,8 @@
-package com.example.dantruventu.repository.warranty;
+package com.example.dantruventu.Repository.warranty;
 
-import com.example.dantruventu.entity.*;
-import com.example.dantruventu.enums.*;
-import com.example.dantruventu.error.*;
+import com.example.dantruventu.Entity.*;
+import com.example.dantruventu.Enum.*;
+import com.example.dantruventu.Error.*;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;

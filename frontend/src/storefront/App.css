@@ -13,6 +13,9 @@
 .storefront-app .search-bar input { min-width: 0; width: 100%; }
 .storefront-app .search-btn { flex-shrink: 0; }
 .storefront-app .action-item { width: auto; min-width: 0; padding-inline: 1em; }
+.storefront-app .nav-container { height: auto; min-height: 50px; flex-wrap: wrap; }
+.storefront-app .nav-links { flex-wrap: wrap; }
+.storefront-app .nav-links > li > a { padding-block: 1em; }
 .storefront-app .hotline { padding-block: .5em; }
 .storefront-app .hero-grid { height: auto; min-height: 600px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .storefront-app .banner-content { height: auto; padding: clamp(1em, 5vw, 80px); }
@@ -55,6 +58,8 @@
   .storefront-app .logo-container { flex-basis: 100%; justify-content: center; }
   .storefront-app .header-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
   .storefront-app .user-profile-menu { padding-inline: .5em; }
+  .storefront-app .nav-links > li { flex: 1 1 auto; }
+  .storefront-app .nav-links > li > a { justify-content: center; padding-inline: .75em; }
   .storefront-app .side-banners { flex-direction: column; }
   .storefront-app .product-grid { grid-template-columns: minmax(0, 1fr); }
   .storefront-app .consultation-actions { justify-content: center; }

@@ -1,20 +1,20 @@
-package com.example.dantruventu.controller;
+package com.example.dantruventu.Controller;
 
-import com.example.dantruventu.dto.request.customer.CreateCustomerRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.customer.CustomerListResponse;
-import com.example.dantruventu.dto.response.customer.CustomerResponse;
-import com.example.dantruventu.entity.DonHang;
-import com.example.dantruventu.entity.NguoiDung;
-import com.example.dantruventu.entity.PhieuGiaoHang;
-import com.example.dantruventu.entity.VaiTro;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
-import com.example.dantruventu.error.AppException;
-import com.example.dantruventu.error.ErrorCode;
-import com.example.dantruventu.repository.NguoiDungRepository;
-import com.example.dantruventu.repository.order.DonHangRepository;
-import com.example.dantruventu.repository.order.PhieuGiaoHangRepository;
-import com.example.dantruventu.service.CustomerService;
+import com.example.dantruventu.DTO.Request.customer.CreateCustomerRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.customer.CustomerListResponse;
+import com.example.dantruventu.DTO.Response.customer.CustomerResponse;
+import com.example.dantruventu.Entity.DonHang;
+import com.example.dantruventu.Entity.NguoiDung;
+import com.example.dantruventu.Entity.PhieuGiaoHang;
+import com.example.dantruventu.Entity.VaiTro;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
+import com.example.dantruventu.Error.AppException;
+import com.example.dantruventu.Error.ErrorCode;
+import com.example.dantruventu.Repository.NguoiDungRepository;
+import com.example.dantruventu.Repository.order.DonHangRepository;
+import com.example.dantruventu.Repository.order.PhieuGiaoHangRepository;
+import com.example.dantruventu.Services.CustomerService;
 import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/admin/customers")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("@adminRoleService.hasModuleAction(principal, 'khach_hang', 'xem')")
 public class CustomerController {
 
   private final CustomerService customerService;
@@ -212,6 +212,7 @@ public class CustomerController {
   }
 
   @PatchMapping("/{id}/status")
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'khach_hang', 'sua')")
   @Transactional
   public ApiResponse<Object> updateCustomerStatus(
       @PathVariable Long id, @RequestBody(required = false) Map<String, Object> body) {
@@ -289,6 +290,10 @@ public class CustomerController {
     customer.setNgayCapNhat(now);
     nguoiDungRepository.save(customer);
 
+    if (newStatusVal == 0) {
+      nguoiDungRepository.incrementAuthVersion(id);
+    }
+
     String formattedNgayCapNhat = now.atOffset(vietnamOffset).toString();
 
     Map<String, Object> data = new LinkedHashMap<>();
@@ -301,6 +306,7 @@ public class CustomerController {
   }
 
   @PostMapping
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'khach_hang', 'them')")
   public ResponseEntity<ApiResponse<CustomerResponse>> createCustomer(
       @RequestBody CreateCustomerRequest request) {
 
@@ -315,17 +321,6 @@ public class CustomerController {
   }
 
   private boolean isCustomerRole(VaiTro vaiTro) {
-    if (vaiTro == null) {
-      return false;
-    }
-    String roleName =
-        vaiTro.getTenVaiTro() != null ? vaiTro.getTenVaiTro().toUpperCase(Locale.ROOT) : "";
-    String roleDesc = vaiTro.getMoTa() != null ? vaiTro.getMoTa().toLowerCase(Locale.ROOT) : "";
-    return "USER".equals(roleName)
-        || "KHACH_HANG".equals(roleName)
-        || "KHÁCH HÀNG".equalsIgnoreCase(vaiTro.getTenVaiTro())
-        || "KHACH HANG".equalsIgnoreCase(vaiTro.getTenVaiTro())
-        || roleDesc.contains("khách hàng")
-        || roleDesc.contains("khach hang");
+    return vaiTro != null && "USER".equals(vaiTro.getMaVaiTro());
   }
 }

@@ -1,8 +1,8 @@
-package com.example.dantruventu.repository.warehouse;
+package com.example.dantruventu.Repository.warehouse;
 
-import com.example.dantruventu.entity.SoSerialSanPham;
-import com.example.dantruventu.enums.TrangThaiBaoHanh;
-import com.example.dantruventu.enums.TrangThaiSerial;
+import com.example.dantruventu.Entity.SoSerialSanPham;
+import com.example.dantruventu.Enum.TrangThaiBaoHanh;
+import com.example.dantruventu.Enum.TrangThaiSerial;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;

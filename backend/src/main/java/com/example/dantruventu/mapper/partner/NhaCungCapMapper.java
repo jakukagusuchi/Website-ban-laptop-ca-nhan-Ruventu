@@ -1,13 +1,13 @@
-package com.example.dantruventu.mapper.partner;
+package com.example.dantruventu.Mapper.partner;
 
-import com.example.dantruventu.dto.request.partner.AdminSupplierCreateRequest;
-import com.example.dantruventu.dto.request.partner.AdminSupplierUpdateRequest;
-import com.example.dantruventu.dto.response.partner.AdminSupplierDetailResponse;
-import com.example.dantruventu.dto.response.partner.AdminSupplierListItemResponse;
-import com.example.dantruventu.dto.response.partner.AdminSupplierResponse;
-import com.example.dantruventu.entity.DonNhapHang;
-import com.example.dantruventu.entity.NhaCungCap;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.DTO.Request.partner.AdminSupplierCreateRequest;
+import com.example.dantruventu.DTO.Request.partner.AdminSupplierUpdateRequest;
+import com.example.dantruventu.DTO.Response.partner.AdminSupplierDetailResponse;
+import com.example.dantruventu.DTO.Response.partner.AdminSupplierListItemResponse;
+import com.example.dantruventu.DTO.Response.partner.AdminSupplierResponse;
+import com.example.dantruventu.Entity.DonNhapHang;
+import com.example.dantruventu.Entity.NhaCungCap;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;

@@ -1,7 +1,7 @@
-package com.example.dantruventu.repository.order;
+package com.example.dantruventu.Repository.order;
 
-import com.example.dantruventu.entity.ChiTietTraHang;
-import com.example.dantruventu.enums.TrangThaiTraHang;
+import com.example.dantruventu.Entity.ChiTietTraHang;
+import com.example.dantruventu.Enum.TrangThaiTraHang;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
@@ -28,8 +28,8 @@ public interface ChiTietTraHangRepository extends JpaRepository<ChiTietTraHang, 
             FROM ChiTietTraHang c
             WHERE c.chiTietDonHang.donHang.id = :orderId
               AND c.phieuTraHang.trangThaiTraHang NOT IN (
-                com.example.dantruventu.enums.TrangThaiTraHang.HUY,
-                com.example.dantruventu.enums.TrangThaiTraHang.TU_CHOI
+                com.example.dantruventu.Enum.TrangThaiTraHang.HUY,
+                com.example.dantruventu.Enum.TrangThaiTraHang.TU_CHOI
               )
             GROUP BY c.chiTietDonHang.id
             """)

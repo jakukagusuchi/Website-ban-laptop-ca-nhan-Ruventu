@@ -1,12 +1,12 @@
-package com.example.dantruventu.controller.cashbook;
+package com.example.dantruventu.Controller.cashbook;
 
-import com.example.dantruventu.dto.request.cashbook.AdminReceiptTypeCreateRequest;
-import com.example.dantruventu.dto.request.cashbook.AdminReceiptTypeStatusRequest;
-import com.example.dantruventu.dto.response.ApiResponse;
-import com.example.dantruventu.dto.response.cashbook.AdminReceiptTypeListResponse;
-import com.example.dantruventu.dto.response.cashbook.AdminReceiptTypeResponse;
-import com.example.dantruventu.dto.response.cashbook.AdminReceiptTypeStatusResponse;
-import com.example.dantruventu.service.AdminReceiptTypeService;
+import com.example.dantruventu.DTO.Request.cashbook.AdminReceiptTypeCreateRequest;
+import com.example.dantruventu.DTO.Request.cashbook.AdminReceiptTypeStatusRequest;
+import com.example.dantruventu.DTO.Response.ApiResponse;
+import com.example.dantruventu.DTO.Response.cashbook.AdminReceiptTypeListResponse;
+import com.example.dantruventu.DTO.Response.cashbook.AdminReceiptTypeResponse;
+import com.example.dantruventu.DTO.Response.cashbook.AdminReceiptTypeStatusResponse;
+import com.example.dantruventu.Services.AdminReceiptTypeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,12 +16,13 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/admin/receipt-types")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("@adminRoleService.isSystemAdmin(principal)")
 public class AdminReceiptTypeController {
 
   private final AdminReceiptTypeService service;
 
   @GetMapping
+  @PreAuthorize("@adminRoleService.hasModuleAction(principal, 'so_quy', 'them')")
   public ApiResponse<AdminReceiptTypeListResponse> getReceiptTypes(
       @RequestParam(required = false) String keyword,
       @RequestParam(name = "trang_thai", required = false) String trangThai,

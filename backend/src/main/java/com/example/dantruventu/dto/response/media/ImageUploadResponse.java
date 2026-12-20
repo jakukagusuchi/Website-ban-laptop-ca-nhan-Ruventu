@@ -1,5 +1,5 @@
 // Response contract containing only safe Cloudinary asset metadata for the frontend.
-package com.example.dantruventu.dto.response.media;
+package com.example.dantruventu.DTO.Response.media;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;

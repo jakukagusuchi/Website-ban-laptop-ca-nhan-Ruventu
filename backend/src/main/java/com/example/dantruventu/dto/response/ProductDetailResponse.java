@@ -1,6 +1,6 @@
-package com.example.dantruventu.dto.response;
+package com.example.dantruventu.DTO.Response;
 
-import com.example.dantruventu.dto.catalog.CatalogFields;
+import com.example.dantruventu.DTO.catalog.CatalogFields;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonRawValue;
 import java.math.BigDecimal;

@@ -1,8 +1,8 @@
-package com.example.dantruventu.dto.response.warehouse;
+package com.example.dantruventu.DTO.Response.warehouse;
 
-import com.example.dantruventu.dto.response.product.AdminProductDetailResponse;
-import com.example.dantruventu.dto.catalog.CatalogFields;
-import com.example.dantruventu.enums.LoaiSanPham;
+import com.example.dantruventu.DTO.Response.product.AdminProductDetailResponse;
+import com.example.dantruventu.DTO.catalog.CatalogFields;
+import com.example.dantruventu.Enum.LoaiSanPham;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.util.List;

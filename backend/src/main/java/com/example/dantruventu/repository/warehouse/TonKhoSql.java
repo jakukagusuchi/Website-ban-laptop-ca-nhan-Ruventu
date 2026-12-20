@@ -1,4 +1,4 @@
-package com.example.dantruventu.repository.warehouse;
+package com.example.dantruventu.Repository.warehouse;
 
 public final class TonKhoSql {
   private TonKhoSql() {}

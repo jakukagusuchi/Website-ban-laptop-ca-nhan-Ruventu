@@ -1,8 +1,8 @@
-package com.example.dantruventu.specification;
+package com.example.dantruventu.Specification;
 
-import com.example.dantruventu.entity.NguoiDung;
-import com.example.dantruventu.entity.VaiTro;
-import com.example.dantruventu.enums.TrangThaiCoBanEnum;
+import com.example.dantruventu.Entity.NguoiDung;
+import com.example.dantruventu.Entity.VaiTro;
+import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
@@ -23,18 +23,7 @@ public final class EmployeeSpecification {
 
       Join<NguoiDung, VaiTro> vaiTroJoin = root.join("vaiTro", JoinType.INNER);
 
-      Predicate notUser = cb.notEqual(cb.upper(vaiTroJoin.get("tenVaiTro")), "USER");
-      Predicate notKhachHang = cb.notEqual(cb.lower(vaiTroJoin.get("tenVaiTro")), "khách hàng");
-      Predicate notKhachHangNoAccent =
-          cb.notEqual(cb.lower(vaiTroJoin.get("tenVaiTro")), "khach hang");
-      Predicate notKhachHangCode = cb.notEqual(cb.upper(vaiTroJoin.get("tenVaiTro")), "KHACH_HANG");
-      Predicate notKhachHangDesc =
-          cb.or(
-              cb.isNull(vaiTroJoin.get("moTa")),
-              cb.notLike(cb.lower(vaiTroJoin.get("moTa")), "%khách hàng%"));
-
-      predicates.add(
-          cb.and(notUser, notKhachHang, notKhachHangNoAccent, notKhachHangCode, notKhachHangDesc));
+      predicates.add(cb.notEqual(vaiTroJoin.get("maVaiTro"), "USER"));
 
       if (keyword != null && !keyword.isBlank()) {
         String trimmed = keyword.trim();
