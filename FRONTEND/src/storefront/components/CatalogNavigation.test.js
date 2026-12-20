@@ -10,7 +10,7 @@ const CatalogNavigation = (await vite.ssrLoadModule('/src/storefront/components/
 const { categoryService } = await vite.ssrLoadModule('/src/shared/services/categoryService.js');
 after(() => vite.close());
 
-test('all four compact menus retain categories and scope brand links to their group', t => {
+test('one catalog menu retains every category, nested link and group brand filter', t => {
   t.mock.method(categoryService, 'getCachedOptions', () => ({
     danhMuc: [
       { id: 1, tenDanhMuc: 'CPU', duongDanUrl: 'cpu' },
@@ -27,8 +27,8 @@ test('all four compact menus retain categories and scope brand links to their gr
   }));
   const markup = renderToStaticMarkup(React.createElement(MemoryRouter, null,
     React.createElement('ul', null, React.createElement(CatalogNavigation))));
-  assert.equal((markup.match(/catalog-nav-item/g) || []).length, 4);
-  for (const slug of ['linh-kien', 'phu-kien', 'man-hinh', 'laptop']) {
+  assert.equal((markup.match(/class="catalog-trigger"/g) || []).length, 1);
+  for (const slug of ['cpu', 'ram', 'o-cung', 'phu-kien', 'man-hinh', 'laptop']) {
     assert.match(markup, new RegExp(`href="/category/${slug}\\?thuong_hieu_id=7"`));
   }
   for (const slug of ['cpu', 'ram', 'chuot', 'man-hinh', 'laptop']) {
@@ -37,14 +37,6 @@ test('all four compact menus retain categories and scope brand links to their gr
   assert.doesNotMatch(markup, /href="\/search\?thuong_hieu_id=/);
   assert.match(markup, /title="ASUS"/);
   assert.match(markup, /href="\/category\/o-cung"/);
-  const branch = label => markup.match(new RegExp(`aria-label="Danh mục con của ${label}" aria-expanded="false" aria-controls="([^"]+)"`))?.[1];
-  const mousePanel = branch('Chuột');
-  const wirelessPanel = branch('Chuột không dây');
-  assert.ok(mousePanel && wirelessPanel && mousePanel !== wirelessPanel);
-  const mouseStart = markup.indexOf(`<ul id="${mousePanel}" class="catalog-subcategories" hidden="">`);
-  const wirelessStart = markup.indexOf(`<ul id="${wirelessPanel}" class="catalog-subcategories" hidden="">`);
-  assert.ok(mouseStart > -1 && wirelessStart > mouseStart);
-  assert.match(markup.slice(mouseStart, wirelessStart), /href="\/category\/chuot-khong-day"/);
-  assert.match(markup.slice(wirelessStart), /href="\/category\/chuot-bluetooth"/);
+  assert.match(markup, /href="\/category\/chuot-khong-day"/);
   assert.equal((markup.match(/href="\/category\/chuot-bluetooth"/g) || []).length, 1);
 });

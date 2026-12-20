@@ -1,0 +1,29 @@
+/* Keep the native scrollbar gutter while its thumb is transparent. */
+@media (forced-colors: none) {
+  html.home-scrollbar {
+    --home-scrollbar-thumb: transparent;
+    scrollbar-color: var(--home-scrollbar-thumb) transparent;
+  }
+
+  html.home-scrollbar-visible {
+    --home-scrollbar-thumb: #111;
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    html.home-scrollbar {
+      scrollbar-color: auto;
+    }
+
+    html.home-scrollbar::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    html.home-scrollbar::-webkit-scrollbar-thumb {
+      background: var(--home-scrollbar-thumb);
+    }
+
+    html.home-scrollbar::-webkit-scrollbar-thumb:is(:hover, :active) {
+      background: #e31e24;
+    }
+  }
+}
