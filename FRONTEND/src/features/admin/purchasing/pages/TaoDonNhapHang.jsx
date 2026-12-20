@@ -23,7 +23,6 @@ export default function TaoDonNhapHang() {
   const [items, setItems] = useState([]);
   const [supplierId, setSupplierId] = useState('');
   const [warehouseId, setWarehouseId] = useState('');
-  const [applyTax, setApplyTax] = useState(true);
   const [suppliers, setSuppliers] = useState([]);
   const [supplier, setSupplier] = useState(null);
   const [warehouses, setWarehouses] = useState([]);
@@ -53,7 +52,6 @@ export default function TaoDonNhapHang() {
           setSupplierId(String(order.supplier.id));
           setSupplier(order.supplier);
           setWarehouseId(String(order.warehouse.id));
-          setApplyTax(order.applyTax);
           setItems(order.items.map((item) => ({ ...item, sku: '', versionId: item.versionId })));
         } else setWarehouseId(String(options.warehouses[0]?.id || ''));
       })
@@ -103,7 +101,6 @@ export default function TaoDonNhapHang() {
   const patchItem = (id, patch) =>
     setItems((old) => old.map((item) => (item.versionId === id ? { ...item, ...patch } : item)));
   const goods = previewGoods(items);
-  const tax = applyTax ? goods * 0.1 : 0;
   const valid =
     supplierId &&
     warehouseId &&
@@ -115,8 +112,8 @@ export default function TaoDonNhapHang() {
     setError('');
     try {
       const result = editId
-        ? await updatePurchaseOrder(editId, saveBody({ supplierId, warehouseId, applyTax, items }))
-        : await createPurchaseOrder(saveBody({ supplierId, warehouseId, applyTax, items }));
+        ? await updatePurchaseOrder(editId, saveBody({ supplierId, warehouseId, items }))
+        : await createPurchaseOrder(saveBody({ supplierId, warehouseId, items }));
       navigate(`/kho-hang/nhap-hang/${result?.id || editId}`);
     } catch (reason) {
       setError(reason.message);
@@ -331,22 +328,13 @@ export default function TaoDonNhapHang() {
               </FormDropdown>
             </PurchaseCard>
             <PurchaseCard title="THUẾ VÀ TỔNG TIỀN">
-              <label className="purchase-checkbox">
-                <input
-                  type="checkbox"
-                  checked={applyTax}
-                  onChange={(event) => setApplyTax(event.target.checked)}
-                />{' '}
-                ÁP DỤNG THUẾ VAT (10%)
-              </label>
+              <p>Giá nhập đã bao gồm VAT 8%</p>
               <div className="purchase-summary">
                 <span>TIỀN HÀNG (TẠM TÍNH)</span>
                 <b>{money(goods)}</b>
-                <span>THUẾ VAT (TẠM TÍNH)</span>
-                <b>{money(tax)}</b>
                 <hr />
                 <strong>TỔNG TẠM TÍNH</strong>
-                <em>{money(goods + tax)}</em>
+                <em>{money(goods)}</em>
               </div>
             </PurchaseCard>
           </aside>

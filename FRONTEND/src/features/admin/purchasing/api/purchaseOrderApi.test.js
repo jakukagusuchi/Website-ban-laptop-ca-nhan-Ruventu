@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-import { normalizePurchaseOrder, saveBody } from './purchaseOrderApi.js';
+import test, { after } from 'node:test';
+import { createServer } from 'vite';
+const server = await createServer({ configFile: false, cacheDir: 'node_modules/.vite-purchase-test', server: { middlewareMode: true, ws: false }, appType: 'custom' });
+const { normalizePurchaseOrder, saveBody } = await server.ssrLoadModule('/src/features/admin/purchasing/api/purchaseOrderApi.js');
+after(() => server.close());
 
 test('maps the backend contract without recomputing authoritative totals', () => {
   const order = normalizePurchaseOrder({
@@ -25,7 +28,7 @@ test('save payload contains only fields accepted by create and update', () => {
     saveBody({
       supplierId: 1,
       warehouseId: 2,
-      applyTax: true,
+      applyTax: false,
       items: [{ versionId: 3, qty: 4, unitPrice: 5 }],
     }),
     {
@@ -35,4 +38,14 @@ test('save payload contains only fields accepted by create and update', () => {
       items: [{ phien_ban_id: 3, so_luong: 4, gia_nhap: 5 }],
     }
   );
+});
+
+test('keeps included VAT separate from the payable purchase total', () => {
+  const order = normalizePurchaseOrder({
+    gia_da_bao_gom_vat: true, thue_vat: 8, tien_hang: 1080000,
+    tien_thue: 80000, tong_tien: 1080000,
+  });
+  assert.equal(order.vatIncluded, true);
+  assert.equal(order.taxTotal, 80000);
+  assert.equal(order.total, 1080000);
 });

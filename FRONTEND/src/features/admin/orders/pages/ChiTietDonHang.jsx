@@ -1398,7 +1398,7 @@ function OrderDetailView({ orderId }) {
 
                           <td className="order-items-figma__barcode">—</td>
 
-                          <td className="order-items-figma__number">{money(item.don_gia)}</td>
+                          <td className="order-items-figma__number">{money(item.don_gia_da_gom_vat ?? item.don_gia)}</td>
 
                           <td className="order-items-figma__number">{item.so_luong}</td>
 
@@ -1913,14 +1913,14 @@ function OrderDetailView({ orderId }) {
           </Panel>
           <Panel title="TỔNG KẾT">
             <dl className="order-summary">
-              <Info text="TIỀN HÀNG">{money(order.tong_tien_hang)}</Info>
+              <Info text="TIỀN HÀNG">{money((order.tong_tien_hang_da_gom_vat ?? order.tong_tien_hang))}</Info>
               <Info text="CHIẾT KHẤU">
-                {order.tien_chiet_khau == null || Number(order.tien_chiet_khau) === 0
+                {(order.tien_giam_da_gom_vat ?? order.tien_chiet_khau) == null || Number((order.tien_giam_da_gom_vat ?? order.tien_chiet_khau)) === 0
                   ? '—'
-                  : money(order.tien_chiet_khau)}
+                  : money((order.tien_giam_da_gom_vat ?? order.tien_chiet_khau))}
               </Info>
 
-              <Info text="VAT">
+              <Info text={order.tong_tien_hang_da_gom_vat == null ? "VAT" : "VAT ĐÃ BAO GỒM"}>
                 {order.tong_tien_vat == null ? '—' : money(order.tong_tien_vat)}
               </Info>
 

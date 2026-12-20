@@ -16,7 +16,7 @@ test('financial edits wait for server totals and invalidate payment confirmation
 
 test('backend unit price and tax-included mode do not add VAT twice', () => {
   const order = updateOrder(createOrder(1), { cart: addProduct([], { id: 42, unitPrice: 110000, vatRate: 10 }), taxMode: 'DA_BAO_GOM' });
-  const quoted = { ...order, preview: { data: { tong_tien_hang: 110000, tong_tien_vat: 10000, tien_chiet_khau: 0, tong_thanh_toan: 110000 } } };
+  const quoted = { ...order, preview: { data: { tong_tien_hang_da_gom_vat: 110000, tong_tien_vat: 10000, tien_giam_da_gom_vat: 0, tong_thanh_toan: 110000 } } };
   assert.deepEqual(orderTotals(quoted), { subtotal: 110000, vat: 10000, discountAmount: 0, total: 110000 });
 });
 
@@ -45,7 +45,7 @@ test('manual payment survives unrelated changes and waits for a fresh quote afte
 test('new orders reset defaults without changing existing order data', () => {
   const first = updateOrder(createOrder(1), { cart: addProduct([], product), customer: { id: 'KH004' }, tax: false, priceList: 'dealer', discount: 5, employee: 'Vi Nhật Minh', paymentMethod: 'transfer' });
   const next = createOrder(2);
-  assert.deepEqual(next, { id: 2, code: 'DH-002', customer: null, cart: [], serialSelections: {}, tax: false, taxMode: 'CHUA_BAO_GOM', priceList: 'retail', employee: null, discount: 0, promotion: '', paymentMethod: 'cash', paid: 0, paymentReceived: false, transactionCode: '', note: '' });
+  assert.deepEqual(next, { id: 2, code: 'DH-002', customer: null, cart: [], serialSelections: {}, tax: true, taxMode: 'DA_BAO_GOM', priceList: 'retail', employee: null, discount: 0, promotion: '', paymentMethod: 'cash', paid: 0, paymentReceived: false, transactionCode: '', note: '' });
   const changed = updateOrder(next, { cart: addProduct([], { ...product, id: 'CPU' }) });
   assert.equal(first.cart[0].product.id, 'VGA');
   assert.equal(first.customer.id, 'KH004');
@@ -118,10 +118,10 @@ test('payment reset retains the tab code, restores every default and preserves t
   assert.equal(receipt.code, reset.code);
 });
 
-test('server totals include pre-VAT promotion allocation and changing pricing invalidates payment confirmation', () => {
+test('server totals include gross promotion allocation and changing pricing invalidates payment confirmation', () => {
   const order = { ...createOrder(1), cart: addProduct([], product), promotion: 'SALE', paymentReceived: true,
-    preview: { data: { tong_tien_hang: 100000, tien_chiet_khau: 10000, tong_tien_vat: 9000, tong_thanh_toan: 99000 } }, serialSelections: { gift: [{ id: 1 }] } };
-  assert.deepEqual(orderTotals(order), { subtotal: 100000, discountAmount: 10000, vat: 9000, total: 99000 });
+    preview: { data: { tong_tien_hang_da_gom_vat: 109000, tien_giam_da_gom_vat: 10000, tong_tien_vat: 9000, tong_thanh_toan: 99000 } }, serialSelections: { gift: [{ id: 1 }] } };
+  assert.deepEqual(orderTotals(order), { subtotal: 109000, discountAmount: 10000, vat: 9000, total: 99000 });
   assert.equal(updateOrder(order, { note: 'Unrelated' }).preview, order.preview);
   for (const patch of [{ promotion: 'OTHER' }, { cart: [] }, { tax: false }, { customer: { id: 2 } }]) {
     const changed = updateOrder(order, patch);
@@ -137,4 +137,12 @@ test('gift serials use server gift row and component IDs, separate from purchase
     { ma_dong: 'd10', la_qua_tang: false, serial_requirements: [{ phien_ban_id: 10, so_luong_can_serial: 1 }] },
     { ma_dong: 'GIFT-7-20', la_qua_tang: true, serial_requirements: [{ phien_ban_id: 21, so_luong_can_serial: 2 }, { phien_ban_id: 22, so_luong_can_serial: 1 }] },
   ] }), [{ key: 'GIFT-7-20:21', variantId: 21, quantity: 2 }, { key: 'GIFT-7-20:22', variantId: 22, quantity: 1 }]);
+});
+test('POS displays the full voucher and VAT-inclusive subtotal', () => {
+  const order = updateOrder(createOrder(1), { cart: addProduct([], { id: 1, unitPrice: 2000000 }) });
+  assert.deepEqual(orderTotals({ ...order, preview: { data: {
+    tong_tien_hang: 1851852, tong_tien_hang_da_gom_vat: 2000000,
+    tien_chiet_khau: 138889, tien_giam_da_gom_vat: 150000,
+    tong_tien_vat: 137037, tong_thanh_toan: 1850000,
+  } } }), { subtotal: 2000000, discountAmount: 150000, vat: 137037, total: 1850000 });
 });
