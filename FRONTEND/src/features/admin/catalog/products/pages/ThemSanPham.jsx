@@ -364,6 +364,18 @@ export default function ThemSanPham() {
     warrantyMonths: "",
   });
 
+  const requiresSerial = useMemo(() => {
+    const byId = new Map(categories.map((category) => [Number(category.id), category]));
+    const visited = new Set();
+    let category = byId.get(Number(form.categoryId));
+    while (category && !visited.has(category.id)) {
+      if (category.slug === "laptop") return true;
+      visited.add(category.id);
+      category = byId.get(category.parentId);
+    }
+    return false;
+  }, [categories, form.categoryId]);
+
   const [specs, setSpecs] = useState([]);
   const [specDraft, setSpecDraft] = useState({ name: "", value: "" });
   const [specError, setSpecError] = useState("");
@@ -848,7 +860,7 @@ export default function ThemSanPham() {
           }
           variantNames.add(key);
 
-          if (!["true", "false"].includes(variant.serialMode)) {
+          if (!requiresSerial && !["true", "false"].includes(variant.serialMode)) {
             throw new Error(`Chọn chế độ quản lý serial cho "${variantName}".`);
           }
 
@@ -870,7 +882,7 @@ export default function ThemSanPham() {
               gia_nhap: moneyValue(variant.cost, `Giá nhập "${variantName}"`),
               khoi_luong: weight,
               trang_thai: Number(variant.status),
-              co_quan_ly_serial: variant.serialMode === "true",
+              co_quan_ly_serial: requiresSerial && !variant.serialModeLocked ? true : variant.serialMode === "true",
             },
             attributes: cleanAttributes(variant.attributes),
           };
@@ -1543,6 +1555,9 @@ export default function ThemSanPham() {
                               </td>
 
                               <td>
+                                {requiresSerial && !variant.serialModeLocked ? (
+                                  <span>Có serial (bắt buộc)</span>
+                                ) : (
                                 <FormDropdown
                                   aria-label={`Quản lý serial ${variant.name}`}
                                   disabled={variant.serialModeLocked}
@@ -1562,6 +1577,7 @@ export default function ThemSanPham() {
                                   <option value="true">Có serial</option>
                                   <option value="false">Không serial</option>
                                 </FormDropdown>
+                                )}
                               </td>
 
                               <td>

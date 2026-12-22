@@ -367,6 +367,19 @@ export default function DocumentPanel({ mode, id, locked = false, onEditingChang
     } else if (dialog.kind === 'money') {
       const cash = data.voucher.phuong_thuc_thanh_toan === 'TIEN_MAT';
 
+      if (!matchingFunds.some((fund) => yes(fund.active) && String(fund.id) === form.fundId)) {
+        setOperationError(cash ? 'Chọn quỹ tiền mặt đang hoạt động.' : 'Chọn tài khoản ngân hàng đang hoạt động.');
+        return;
+      }
+      if (cash && !form.cashEmployeeId) {
+        setOperationError('Chọn nhân viên thực thu hoặc thực chi.');
+        return;
+      }
+      if (!cash && !form.transactionReference.trim()) {
+        setOperationError('Nhập mã giao dịch ngân hàng hoặc thẻ.');
+        return;
+      }
+
       scope = `${API}/money/${id}`;
       body = {
         revision: Number(data.current?.revision || 0),
@@ -417,6 +430,7 @@ export default function DocumentPanel({ mode, id, locked = false, onEditingChang
   const current = data?.current;
   const funds = options?.funds || [];
   const cash = data?.voucher?.phuong_thuc_thanh_toan === 'TIEN_MAT';
+  const matchingFunds = funds.filter((fund) => fund.kind === (cash ? 'TIEN_MAT' : 'NGAN_HANG'));
 
   const input = (name, label, type = 'text', extra = {}) => (
     <Field
@@ -867,9 +881,7 @@ export default function DocumentPanel({ mode, id, locked = false, onEditingChang
                       onChange={(event) => update('fundId', event.target.value)}
                     >
                       <option value="">Chọn quỹ / tài khoản</option>
-                      {funds
-                        .filter((fund) => fund.kind === (cash ? 'TIEN_MAT' : 'NGAN_HANG'))
-                        .map((fund) => (
+                      {matchingFunds.map((fund) => (
                           <option key={fund.id} value={fund.id} disabled={!yes(fund.active)}>
                             {fund.code} · {fund.name}
                             {!yes(fund.active) ? ' · Đã ngừng sử dụng' : ''}
@@ -877,6 +889,13 @@ export default function DocumentPanel({ mode, id, locked = false, onEditingChang
                         ))}
                     </FormDropdown>
                   </Field>
+
+                  {!matchingFunds.some((fund) => yes(fund.active)) && (
+                    <p role="status">
+                      {cash ? 'Chưa có quỹ tiền mặt' : 'Chưa có tài khoản ngân hàng'} đang hoạt động.
+                      Đóng hộp thoại, mở mục Quỹ và tài khoản tiền rồi chọn Thêm quỹ / tài khoản.
+                    </p>
+                  )}
 
                   {cash ? (
                     <Field label="NHÂN VIÊN THỰC THU / CHI">
