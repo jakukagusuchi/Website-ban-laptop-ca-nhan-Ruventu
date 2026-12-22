@@ -283,7 +283,7 @@ public class AdminProductService {
       variant.setTenPhienBan(input.getTenPhienBan().trim());
       variant.setMaVach(cleanBarcode(input.getMaVach()));
       variant.setKhoiLuong(input.getKhoiLuong() == null ? BigDecimal.ZERO : input.getKhoiLuong());
-      variant.setCoQuanLySerial(input.getCoQuanLySerial());
+      variant.setCoQuanLySerial(serialMode(product, input.getCoQuanLySerial()));
 
       variant = phienBanSanPhamRepository.save(variant);
       variants.add(variant);
@@ -378,7 +378,7 @@ public class AdminProductService {
     variant.setSanPham(product);
     variant.setTenPhienBan(request.getTenPhienBan().trim());
     variant.setMaVach(barcode);
-    variant.setCoQuanLySerial(request.getCoQuanLySerial());
+    variant.setCoQuanLySerial(serialMode(product, request.getCoQuanLySerial()));
     variant.setKhoiLuong(request.getKhoiLuong() == null ? BigDecimal.ZERO : request.getKhoiLuong());
 
     variant = phienBanSanPhamRepository.save(variant);
@@ -404,8 +404,11 @@ public class AdminProductService {
             .orElseThrow(
                 () -> new AppException(ErrorCode.NOT_FOUND, "Phiên bản không thuộc sản phẩm"));
 
-    if (!Objects.equals(variant.getCoQuanLySerial(), request.getCoQuanLySerial())
-        && catalog.lockedSerialModes(List.of(variantId)).contains(variantId)) {
+    boolean serialLocked = catalog.lockedSerialModes(List.of(variantId)).contains(variantId);
+    Boolean serialMode = serialLocked
+        ? request.getCoQuanLySerial()
+        : serialMode(variant.getSanPham(), request.getCoQuanLySerial());
+    if (serialLocked && !Objects.equals(variant.getCoQuanLySerial(), serialMode)) {
       throw CatalogException.conflict(
           "co_quan_ly_serial",
           "SERIAL_MODE_LOCKED",
@@ -424,7 +427,7 @@ public class AdminProductService {
     variant.setGiaNhap(request.getGiaNhap());
     variant.setKhoiLuong(request.getKhoiLuong() == null ? BigDecimal.ZERO : request.getKhoiLuong());
     variant.setTrangThai(parseTrangThai(request.getTrangThai()));
-    variant.setCoQuanLySerial(request.getCoQuanLySerial());
+    variant.setCoQuanLySerial(serialMode);
 
     phienBanSanPhamRepository.flush();
 
@@ -449,6 +452,16 @@ public class AdminProductService {
     product = sanPhamRepository.save(product);
 
     return sanPhamMapper.toStatusResponse(product);
+  }
+
+  private Boolean serialMode(SanPham product, Boolean requested) {
+    Set<Long> visited = new HashSet<>();
+    for (DanhMuc category = product.getDanhMuc();
+        category != null && visited.add(category.getId());
+        category = category.getDanhMucCha()) {
+      if ("laptop".equals(category.getDuongDanUrl())) return true;
+    }
+    return requested;
   }
 
   private DanhMuc requireDanhMuc(Long id) {
