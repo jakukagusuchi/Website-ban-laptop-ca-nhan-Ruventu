@@ -25,8 +25,7 @@ import {
     Gift
 } from 'lucide-react';
 import { getPromotion, updatePromotion, deletePromotion, setPromotionStatus } from '../api/promotionApi.js';
-import { normalizePromotion, editPromotionBody, computePromotionStatus } from '../promotionModel.js';
-import { findDemoPromotion, updateStoredPromotion, removeStoredPromotion } from '../demoPromotions.js';
+import { normalizePromotion, editPromotionBody } from '../promotionModel.js';
 import { WarrantyBadge, WarrantyFields, WarrantyPanel, WarrantyTable } from '../../warranty/components/WarrantyShell';
 import '../../warranty/styles/warrantyShell.css';
 import './ChiTietKhuyenMai.css';
@@ -94,23 +93,16 @@ export default function ChiTietKhuyenMai() {
         setLoading(true);
         setError('');
 
-        const demoFound = findDemoPromotion(id);
-        if (demoFound) {
-            setPromo(demoFound);
-            resetEditForm(demoFound);
-        }
-
         try {
             const apiData = await getPromotion(id, signal);
             if (signal?.aborted) return;
             const normalized = normalizePromotion(apiData);
             setPromo(normalized);
             resetEditForm(normalized);
-        } catch {
-            if (!demoFound) {
-                if (!signal?.aborted) {
-                    setError('Không tìm thấy chương trình khuyến mại.');
-                }
+        } catch (err) {
+            if (!signal?.aborted) {
+                setPromo(null);
+                setError(err.message || 'Không tìm thấy chương trình khuyến mại.');
             }
         } finally {
             if (!signal?.aborted) setLoading(false);
@@ -128,26 +120,9 @@ export default function ChiTietKhuyenMai() {
         setBusy(true);
         setError('');
         const newStatus = promo.savedStatus === 0 ? 1 : 0;
-        const newStatusText = computePromotionStatus({
-            ...promo,
-            savedStatus: newStatus,
-        });
         try {
-            if (promo.raw?.id) {
-                const result = await setPromotionStatus(promo.id, newStatus);
-                const updated = normalizePromotion({ ...promo.raw, ...result });
-                setPromo(updated);
-            } else {
-                setPromo(prev => ({
-                    ...prev,
-                    savedStatus: newStatus,
-                    status: newStatusText
-                }));
-            }
-            updateStoredPromotion(promo.id, {
-                savedStatus: newStatus,
-                status: newStatusText
-            });
+            await setPromotionStatus(promo.id, newStatus);
+            setPromo(normalizePromotion(await getPromotion(promo.id)));
             setSuccessMsg(`Đã ${newStatus === 0 ? 'tạm dừng' : 'khôi phục'} chương trình thành công!`);
             setTimeout(() => setSuccessMsg(''), 3000);
         } catch (err) {
@@ -170,62 +145,21 @@ export default function ChiTietKhuyenMai() {
         setError('');
     };
 
-    const handleSimulateNewVersion = () => {
-        const nextVersion = (promo.configVersion || 1) + 1;
-        setPromo(prev => ({
-            ...prev,
-            configVersion: nextVersion
-        }));
-        updateStoredPromotion(promo.id, { configVersion: nextVersion });
-        setSuccessMsg(`Đã mô phỏng cập nhật phiên bản ${nextVersion}!`);
-        setTimeout(() => setSuccessMsg(''), 3000);
-    };
-
     const handleSaveEdit = async () => {
         if (!promo || busy) return;
         setBusy(true);
         setError('');
         try {
             const finalLimit = editUnlimited ? null : (editMaxUsage === '' ? null : Number(editMaxUsage));
-            const calculatedRemaining = finalLimit === null ? null : Math.max(0, finalLimit - (promo.usedUsage || 0));
-            const nextEndDate = editEndDate ? (editEndDate.includes(':') && editEndDate.length === 16 ? `${editEndDate}:00` : editEndDate) : promo.endDate;
-            const nextStatus = computePromotionStatus({
-                ...promo,
-                endDate: nextEndDate,
-                maxUsage: finalLimit,
-                remainingUsage: calculatedRemaining,
-            });
-
-            if (promo.raw?.id) {
-                await updatePromotion(promo.id, editPromotionBody(promo.raw, {
-                    name: editName,
-                    description: editDescription,
-                    limit: finalLimit,
-                    endDate: editEndDate,
-                }));
-                const fresh = normalizePromotion(await getPromotion(promo.id));
-                setPromo(fresh);
-                resetEditForm(fresh);
-            } else {
-                setPromo(prev => ({
-                    ...prev,
-                    name: editName,
-                    description: editDescription,
-                    maxUsage: finalLimit,
-                    remainingUsage: calculatedRemaining,
-                    endDate: nextEndDate,
-                    status: nextStatus,
-                }));
-            }
-
-            updateStoredPromotion(promo.id, {
+            await updatePromotion(promo.id, editPromotionBody(promo.raw, {
                 name: editName,
                 description: editDescription,
-                maxUsage: finalLimit,
-                remainingUsage: calculatedRemaining,
-                endDate: nextEndDate,
-                status: nextStatus,
-            });
+                limit: finalLimit,
+                endDate: editEndDate,
+            }));
+            const fresh = normalizePromotion(await getPromotion(promo.id));
+            setPromo(fresh);
+            resetEditForm(fresh);
 
             setIsEditing(false);
             setSuccessMsg('Đã lưu thay đổi cấu hình thành công!');
@@ -247,15 +181,7 @@ export default function ChiTietKhuyenMai() {
         setBusy(true);
         setError('');
         try {
-            if (promo.raw?.id) {
-                try {
-                    await deletePromotion(promo.id);
-                } catch (apiErr) {
-                    console.warn('Backend delete notification:', apiErr);
-                }
-            }
-            removeStoredPromotion(promo.id);
-            removeStoredPromotion(promo.code);
+            await deletePromotion(promo.id);
 
             setShowDeleteModal(false);
             navigate('/admin/khuyen-mai/danh-sach-khuyen-mai', {

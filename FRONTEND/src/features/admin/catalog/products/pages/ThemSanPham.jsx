@@ -82,7 +82,7 @@ function newManualVariant(label = "") {
     cost: "",
     weight: "",
     status: 1,
-    serialMode: "",
+    serialMode: "true",
     serialModeLocked: false,
     attributes: [],
   };
@@ -376,6 +376,8 @@ export default function ThemSanPham() {
     return false;
   }, [categories, form.categoryId]);
 
+  const serialRequired = requiresSerial || (!isEditing && !form.categoryId);
+
   const [specs, setSpecs] = useState([]);
   const [specDraft, setSpecDraft] = useState({ name: "", value: "" });
   const [specError, setSpecError] = useState("");
@@ -611,17 +613,19 @@ export default function ThemSanPham() {
           cost: "",
           weight: "",
           status: 1,
-          serialMode: "",
           serialModeLocked: false,
           ...row,
           ...draft,
+          serialMode: serialRequired && !row.serialModeLocked
+            ? "true"
+            : (draft.serialMode ?? row.serialMode ?? "true"),
           name: draft.name ?? defaultName ?? "",
           attributes: row.generated
             ? row.attributes
             : (draft.attributes ?? row.attributes ?? []),
         };
       }),
-    [plan, variantDrafts, form.name],
+    [plan, variantDrafts, form.name, serialRequired],
   );
 
   const updateForm = (field, value) => {
@@ -882,7 +886,7 @@ export default function ThemSanPham() {
               gia_nhap: moneyValue(variant.cost, `Giá nhập "${variantName}"`),
               khoi_luong: weight,
               trang_thai: Number(variant.status),
-              co_quan_ly_serial: requiresSerial && !variant.serialModeLocked ? true : variant.serialMode === "true",
+              co_quan_ly_serial: variant.serialMode === "true",
             },
             attributes: cleanAttributes(variant.attributes),
           };
@@ -1555,16 +1559,13 @@ export default function ThemSanPham() {
                               </td>
 
                               <td>
-                                {requiresSerial && !variant.serialModeLocked ? (
-                                  <span>Có serial (bắt buộc)</span>
-                                ) : (
                                 <FormDropdown
                                   aria-label={`Quản lý serial ${variant.name}`}
-                                  disabled={variant.serialModeLocked}
+                                  disabled={serialRequired || variant.serialModeLocked}
                                   title={
                                     variant.serialModeLocked
                                       ? "Chế độ serial đã bị khóa"
-                                      : ""
+                                      : serialRequired ? "Laptop bắt buộc quản lý serial" : ""
                                   }
                                   value={variant.serialMode}
                                   onChange={(event) =>
@@ -1573,11 +1574,12 @@ export default function ThemSanPham() {
                                     })
                                   }
                                 >
-                                  <option value="">Chọn chế độ</option>
+                                  {!serialRequired && <option value="">Chọn chế độ</option>}
                                   <option value="true">Có serial</option>
-                                  <option value="false">Không serial</option>
+                                  {(!serialRequired || variant.serialModeLocked) && (
+                                    <option value="false">Không serial</option>
+                                  )}
                                 </FormDropdown>
-                                )}
                               </td>
 
                               <td>
