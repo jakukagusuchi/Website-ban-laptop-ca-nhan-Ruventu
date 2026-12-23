@@ -280,6 +280,8 @@ test('one promotion reaches both previews and commits; gift allocations never be
   const preview = quote(order.preview.data.san_pham, 99000);
   const pos = buildPosCheckoutBody(order, options, preview);
   assert.equal(pos.ma_chuong_trinh, 'SALE');
+  assert.deepEqual(pos.thue, { ap_dung: true, che_do_gia: 'DA_BAO_GOM' });
+  assert.deepEqual(buildPreviewBody(form).thue, pos.thue);
   assert.deepEqual(pos.san_pham, [{ ma_dong: 'd10', phien_ban_id: 10, so_luong: 1 }]);
   assert.deepEqual(pos.phan_bo_serial, [
     { ma_dong: 'GIFT-7-20', phien_ban_id: 20, serial_ids: [500] },

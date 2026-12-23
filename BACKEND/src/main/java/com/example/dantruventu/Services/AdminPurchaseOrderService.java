@@ -17,6 +17,7 @@ import com.example.dantruventu.Repository.warehouse.*;
 import com.example.dantruventu.Services.cashbook.CashbookService;
 import com.example.dantruventu.Services.documents.DocumentNumberService;
 import com.example.dantruventu.Services.order.OrderEvents;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import com.example.dantruventu.Services.warehouse.NccAccountingService;
 import com.example.dantruventu.Services.warehouse.RecallSafety;
 import com.example.dantruventu.Services.warehouse.SourceTraceService;
@@ -46,8 +47,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class AdminPurchaseOrderService {
-
-  private static final BigDecimal VAT_RATE = new BigDecimal("0.10");
 
   private static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2);
 
@@ -134,7 +133,13 @@ public class AdminPurchaseOrderService {
 
     BigDecimal goodsAmount = calculateGoodsAmount(details);
 
-    BigDecimal taxAmount = order.getTongTien().subtract(goodsAmount);
+    BigDecimal factor = VatPolicy.purchaseFactor(order, goodsAmount);
+    boolean included =
+        Boolean.TRUE.equals(order.getApDungThue()) && factor.compareTo(BigDecimal.ONE) == 0;
+    BigDecimal taxAmount =
+        included
+            ? VatPolicy.includedVat(goodsAmount, 2)
+            : order.getTongTien().subtract(goodsAmount);
 
     PurchaseRefundBalance balance = readPurchaseRefundBalance(order);
 
@@ -213,7 +218,12 @@ public class AdminPurchaseOrderService {
                 .build())
         .apDungThue(order.getApDungThue())
         .thueVat(
-            Boolean.TRUE.equals(order.getApDungThue()) ? new BigDecimal("10") : BigDecimal.ZERO)
+            included
+                ? VatPolicy.RATE
+                : Boolean.TRUE.equals(order.getApDungThue())
+                    ? new BigDecimal("10")
+                    : BigDecimal.ZERO)
+        .giaDaBaoGomVat(included)
         .tienHang(goodsAmount)
         .tienThue(taxAmount)
         .tongTien(order.getTongTien())
@@ -280,7 +290,7 @@ public class AdminPurchaseOrderService {
 
     BigDecimal goodsAmount = calculateRequestGoodsAmount(request.getItems());
 
-    BigDecimal total = applyTax(goodsAmount, request.getApDungThue());
+    BigDecimal total = goodsAmount.setScale(2, RoundingMode.HALF_UP);
 
     DonNhapHang order =
         DonNhapHang.builder()
@@ -290,7 +300,7 @@ public class AdminPurchaseOrderService {
             .tongTien(total)
             .trangThaiThanhToan(TrangThaiThanhToanNhap.CHUA_TRA)
             .trangThaiNhap(TrangThaiNhapHang.DAT_HANG)
-            .apDungThue(request.getApDungThue())
+            .apDungThue(true)
             .build();
 
     order = donNhapHangRepository.saveAndFlush(order);
@@ -317,6 +327,15 @@ public class AdminPurchaseOrderService {
           "Đơn hàng đã được duyệt, " + "không thể thay đổi chi tiết " + "sản phẩm và giá");
     }
 
+    // Không chuyển quy ước giá của đơn cũ đã chi tiền trong thao tác sửa nháp.
+    var oldDetails = chiTietDonNhapRepository.findByDonNhapHangIdOrderByIdAsc(id);
+    if (VatPolicy.purchaseFactor(order, calculateGoodsAmount(oldDetails)).compareTo(BigDecimal.ONE)
+            != 0
+        && sumCash(order, LoaiPhieuThuChi.CHI).signum() > 0) {
+      throw new AppException(
+          ErrorCode.CONFLICT, "Đơn nhập cũ đã thanh toán; cần đối soát trước khi đổi quy ước giá.");
+    }
+
     requireDefaultWarehouse(request.getKhoHangId());
 
     NhaCungCap supplier = requireActiveSupplier(request.getNhaCungCapId());
@@ -327,10 +346,10 @@ public class AdminPurchaseOrderService {
 
     BigDecimal goods = calculateRequestGoodsAmount(request.getItems());
 
-    BigDecimal total = applyTax(goods, request.getApDungThue());
+    BigDecimal total = goods.setScale(2, RoundingMode.HALF_UP);
 
     order.setNhaCungCap(supplier);
-    order.setApDungThue(request.getApDungThue());
+    order.setApDungThue(true);
     order.setTongTien(total);
 
     chiTietDonNhapRepository.deleteByDonNhapHangId(id);
@@ -866,7 +885,7 @@ public class AdminPurchaseOrderService {
      *
      * Dùng cho response.
      */
-    BigDecimal currentReturnValue = applyTax(returnedGoods, order.getApDungThue());
+    BigDecimal currentReturnValue = applyTax(returnedGoods, order);
 
     /*
      * Tổng giá trị TẤT CẢ các lần trả NCC
@@ -1187,7 +1206,10 @@ public class AdminPurchaseOrderService {
       }
     }
 
-    BigDecimal expectedTotal = applyTax(calculateGoodsAmount(details), order.getApDungThue());
+    BigDecimal expectedTotal =
+        calculateGoodsAmount(details)
+            .multiply(VatPolicy.purchaseFactor(order, calculateGoodsAmount(details)))
+            .setScale(2, RoundingMode.HALF_UP);
 
     if (total.compareTo(expectedTotal) != 0) {
       throw new AppException(ErrorCode.CONFLICT, "Tổng tiền đơn nhập không khớp chi tiết và thuế");
@@ -1331,13 +1353,15 @@ public class AdminPurchaseOrderService {
         .reduce(BigDecimal.ZERO, BigDecimal::add);
   }
 
-  private BigDecimal applyTax(BigDecimal amount, Boolean appliesTax) {
+  public BigDecimal purchaseBookValue(DonNhapHang order, BigDecimal unitPrice) {
+    return applyTax(unitPrice, order);
+  }
 
-    if (!Boolean.TRUE.equals(appliesTax)) {
-      return amount.setScale(2, RoundingMode.HALF_UP);
-    }
-
-    return amount.multiply(BigDecimal.ONE.add(VAT_RATE)).setScale(2, RoundingMode.HALF_UP);
+  private BigDecimal applyTax(BigDecimal amount, DonNhapHang order) {
+    var details = chiTietDonNhapRepository.findByDonNhapHangIdOrderByIdAsc(order.getId());
+    return amount
+        .multiply(VatPolicy.purchaseFactor(order, calculateGoodsAmount(details)))
+        .setScale(2, RoundingMode.HALF_UP);
   }
 
   private DonNhapHang requireOrder(Long id) {
@@ -1506,7 +1530,9 @@ public class AdminPurchaseOrderService {
               detail.getGiaNhap().multiply(BigDecimal.valueOf(financiallyReturnedQuantity)));
     }
 
-    return applyTax(financiallyReturnedGoods, order.getApDungThue());
+    return financiallyReturnedGoods
+        .multiply(VatPolicy.purchaseFactor(order, calculateGoodsAmount(details)))
+        .setScale(2, RoundingMode.HALF_UP);
   }
 
   private int sumMovement(Long orderId, Long variantId, LoaiGiaoDichKho type) {

@@ -26,7 +26,6 @@ public class AdminPurchaseOrderSaveRequest {
   private Long khoHangId;
 
   @JsonProperty("ap_dung_thue")
-  @NotNull(message = "Thông tin áp dụng thuế không được để trống")
   private Boolean apDungThue;
 
   @Valid

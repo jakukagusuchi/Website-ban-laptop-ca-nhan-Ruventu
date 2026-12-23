@@ -1,0 +1,459 @@
+{
+  "baseline": {
+    "tests": 886,
+    "failures": 44,
+    "errors": 18,
+    "skipped": 0
+  },
+  "after": {
+    "tests": 943,
+    "failures": 44,
+    "errors": 18,
+    "skipped": 0
+  },
+  "new_failing_cases": [],
+  "resolved_failing_cases": [],
+  "same_failure_identities": true,
+  "baseline_failures": [
+    {
+      "class": "com.example.dantruventu.Services.PcBuilderCompatibilityTest",
+      "test": "productsKeepFullTechnicalSpecificationsAndRemainSelectableWithoutSupportLine",
+      "kind": "error",
+      "type": "com.example.dantruventu.Error.AppException",
+      "message": "Giá hoặc số tiền trong dữ liệu không hợp lệ"
+    },
+    {
+      "class": "com.example.dantruventu.Services.PcBuilderCpuSupportTest",
+      "test": "productsUseDirectionalDatabaseFiltersBeforePaginationAndReportCandidateStatus",
+      "kind": "error",
+      "type": "com.example.dantruventu.Error.AppException",
+      "message": "Giá hoặc số tiền trong dữ liệu không hợp lệ"
+    },
+    {
+      "class": "com.example.dantruventu.Services.PcBuilderExportHttpTest",
+      "test": "productsAcceptNewFilterAndLegacyAliasAndRejectConflictingFlags",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <200> but was: <409>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminDeliveryPaymentTest",
+      "test": "deliveryDetailReturnsTheSameCatalogImageAsOrderDetail",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Repository.order.PhieuTraHangRepository.findByMaTraHang(String)\" because \"this.returnRepository\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminDeliveryPaymentTest",
+      "test": "successfulCodRequiresAcknowledgmentAndRecordsCustomerPaymentOnly(boolean)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminDeliveryPaymentTest",
+      "test": "successfulCodRequiresAcknowledgmentAndRecordsCustomerPaymentOnly(boolean)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"jakarta.persistence.EntityManager.refresh(Object)\" because \"this.entityManager\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "cancellationBeforeExportReleasesReservationAndCancelsWaitingDelivery",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderSaleSnapshotService.lockPromotionForOrder(java.lang.Long)\" because \"this.saleSnapshots\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffCreatesDeliveryWithCorrectCodAndRepeatedRequestsDoNotDuplicate(boolean)[1]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderSaleSnapshotService.lockPromotionForOrder(java.lang.Long)\" because \"this.saleSnapshots\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffCreatesDeliveryWithCorrectCodAndRepeatedRequestsDoNotDuplicate(boolean)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderSaleSnapshotService.lockPromotionForOrder(java.lang.Long)\" because \"this.saleSnapshots\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffRejectsMissingConfirmationInvalidFeesAndInactivePartners",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffRejectsPickupOrInvalidPackingAndExportStagesBeforeCreatingDelivery",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffReusesAndUpdatesWaitingLegacyDelivery",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderSaleSnapshotService.lockPromotionForOrder(java.lang.Long)\" because \"this.saleSnapshots\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "packingAndExportDeferDeliveryUntilHandoff(boolean)[1]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderSaleSnapshotService.lockPromotionForOrder(java.lang.Long)\" because \"this.saleSnapshots\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "packingAndExportDeferDeliveryUntilHandoff(boolean)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderSaleSnapshotService.lockPromotionForOrder(java.lang.Long)\" because \"this.saleSnapshots\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[4]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[5]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[6]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[7]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "rejectsEveryPackingChangeAfterExportEvenForLegacyReversedOrders(TrangThaiXuatKho)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "rejectsEveryPackingChangeAfterExportEvenForLegacyReversedOrders(TrangThaiXuatKho)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "rejectsPrepaidApprovalUnderMainTestPaymentRules",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "unpaidOrderCannotBeApprovedWithoutAvailableStock",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "acceptsCodRemittanceOnlyAfterSuccessfulDeliveryAndKeepsCustomerPaymentMethod",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "blocksDirectCollectionAfterHandoff(TrangThaiGiaoHangEnum)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "blocksDirectCollectionAfterHandoff(TrangThaiGiaoHangEnum)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "blocksDirectCollectionAfterHandoff(TrangThaiGiaoHangEnum)[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "blocksDirectCollectionAfterHandoff(TrangThaiGiaoHangEnum)[4]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "customerReceiptMovesWaitingPaymentOrderToPacking",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderSaleSnapshotService.lockPromotionForOrder(java.lang.Long)\" because \"this.saleSnapshots\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "receiptFailureDoesNotMarkPaid",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <java.lang.IllegalStateException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "recordsActualReceiptAndClearsWaitingCodWithoutChangingOrderOrStock",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderSaleSnapshotService.lockPromotionForOrder(java.lang.Long)\" because \"this.saleSnapshots\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "rejectsDuplicateConfirmationAndMissingReceiptAcknowledgment",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "rejectsUnapprovedOrCancelled(TrangThaiDonHang)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "rejectsUnapprovedOrCancelled(TrangThaiDonHang)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "requiresExactPositiveAmount(int)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "requiresExactPositiveAmount(int)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "requiresExactPositiveAmount(int)[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "storedLineMismatchBlocksCollection",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "zeroTotalDoesNotCreateReceiptOrMarkPaidThroughPaymentApi",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception type thrown, expected: <com.example.dantruventu.Error.AppException> but was: <java.lang.NullPointerException>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]> but was: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tao, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]> but was: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tao, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]> but was: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tao, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[4]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]> but was: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tao, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[5]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]> but was: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tao, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[6]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]> but was: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tao, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[7]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]> but was: <[id, ma_tra_hang, don_hang, khach_hang_id, ten_nguoi_lien_he, sdt_nguoi_lien_he, ly_do_tra, trang_thai_tra_hang, chi_tiet_tra, tong_tien_hoan, hinh_thuc_hoan_tien, ngay_tao, ngay_tiep_nhan_thuc_te, ngay_nhan_hang, ngay_ket_thuc, ly_do_ket_thuc, muc_dich_ket_thuc, ket_qua_kiem_tra, hang_dang_giu, hang_da_nhan, ban_giao_lai, phe_duyet_ngoai_le, phieu_chi, thao_tac_duoc_phep]>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "codReceiptStatusSurvivesReload(boolean)[1]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderIntakePolicy.describe(com.example.dantruventu.Entity.DonHang)\" because \"this.intakePolicy\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "codReceiptStatusSurvivesReload(boolean)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderIntakePolicy.describe(com.example.dantruventu.Entity.DonHang)\" because \"this.intakePolicy\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "orderDetailUsesCatalogImagesForAllLinesInOneLookup(LoaiDonHang)[1]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderIntakePolicy.describe(com.example.dantruventu.Entity.DonHang)\" because \"this.intakePolicy\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "orderDetailUsesCatalogImagesForAllLinesInOneLookup(LoaiDonHang)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderIntakePolicy.describe(com.example.dantruventu.Entity.DonHang)\" because \"this.intakePolicy\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "posDetailReadsThePersistedReceiptWithoutInventingTenderedCashOrChange",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderIntakePolicy.describe(com.example.dantruventu.Entity.DonHang)\" because \"this.intakePolicy\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.CustomerOrderDetailTest",
+      "test": "detailLoadsImagesInOneBatchPreferringPrimaryAndKeepingMissingImagesNull",
+      "kind": "error",
+      "type": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"com.example.dantruventu.Services.order.sales.OrderSaleSnapshotService.product(com.example.dantruventu.Entity.ChiTietDonHang)\" because \"this.saleSnapshots\" is null"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.WarrantyReservationInventoryTest",
+      "test": "releasingSaleReservationDoesNotReleaseWarrantyUnit",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <6> but was: <5>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.WarrantyReservationInventoryTest",
+      "test": "salesReservationExcludesWarrantyHeldUnits",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "Unexpected exception thrown: com.example.dantruventu.Error.AppException: Tồn giữ hàng không nhất quán tại phiên bản 101"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e01F01F02CollectDepositAndRemainderUsingCurrentInvoice",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <PT-BH-10000> but was: <null>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e03E06F06F07F08ProviderExpenseIndependentOfCustomer()[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <PC-BH-10000> but was: <null>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e03E06F06F07F08ProviderExpenseIndependentOfCustomer()[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <PC-BH-10000> but was: <null>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e03E06F06F07F08ProviderExpenseIndependentOfCustomer()[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <PC-BH-10000> but was: <null>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e03E06F06F07F08ProviderExpenseIndependentOfCustomer()[4]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "expected: <PC-BH-10000> but was: <null>"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyQuoteEventServiceTest",
+      "test": "auditEveryFixedWarrantySuccessAndErrorMessageWithoutAddingAProjectFile",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError",
+      "message": "[Bàn giao hàng hãng cấp riêng, không xuất tồn cửa hàng, Bàn giao hàng kho đổi không serial, còn nghĩa vụ nhà cung cấp, Bàn giao hàng kho đổi, chốt chuỗi quyền bảo hành, Bàn giao hàng kho đổi, chốt chuỗi quyền và còn đối soát, Bàn giao sản phẩm đổi không serial, Bàn giao thiết bị cũ đã sửa thành công, Bàn giao thiết bị không serial đã sửa, Bàn giao thiết bị không sửa được, Bàn giao thiết bị không thực hiện sửa, Bàn giao với ngoại lệ công nợ hợp lệ, Bàn giao xong, cửa hàng vẫn còn phải hoàn tiền, Bù hàng đủ nhưng còn nghĩa vụ gửi thiết bị cũ, Bắt đầu công việc có phí đã được duyệt ở đơn vị, Bắt đầu hạng mục miễn phí tại cửa hàng, Bắt đầu hạng mục miễn phí tại đơn vị, Bắt đầu kiểm tra thiết bị, Bắt đầu sửa có phí tại cửa hàng, Chuyển nghĩa vụ hàng sang bù tiền, chưa ghi thu, Chốt phương án cửa hàng chịu khi nhà cung cấp từ chối bù, Duyệt miễn giảm hóa đơn thành công, Duyệt ngoại lệ công nợ, giữ nguyên khoản phải thu, Dùng thiết bị cũ đã nhận làm khoản bù có phê duyệt, Ghi hạn sau đổi theo chính sách đã xác nhận, Ghi nghĩa vụ bù hàng chưa thực nhận, Ghi nhận chi tiền đơn vị bảo hành thành công, Ghi nhận dừng khi thiết bị đang tại cửa hàng, Ghi nhận gửi thiết bị ra đơn vị, Ghi nhận hoàn tiền khách bảo hành thành công, Ghi nhận thu tiền khách bảo hành thành công, Ghi nhận thu đối soát đơn vị bảo hành thành công, Ghi nhận tiền đơn vị hoàn chi thành công, Ghi nhận yêu cầu dừng khi thiết bị ở đơn vị, Ghi thực nhận hàng đơn vị cấp, còn sai lệch cần xử lý, Ghi thực nhận sai phiên bản, chưa cấp cho phương án, Ghi thực nhận sai thiết bị, chưa hoàn xuất tồn, Giảm chi phí sau đã chi, phát sinh cần NCC hoàn, Giữ hàng không serial cho phương án đã duyệt, Giữ serial cửa hàng cho phương án đã duyệt, Gửi báo giá mới, giữ nguyên khoản phải thu đã được duyệt, Gửi báo giá, chờ khách phản hồi, Gửi thiết bị cũ sau khách đã nhận hàng đổi, Hoàn tất riêng nghĩa vụ gửi thiết bị cũ theo nguồn hãng, Hoàn xuất hàng đổi vào nhóm cần xử lý, Hoàn xuất đúng hàng đổi đã thực nhận và kiểm tra, Hóa đơn đã áp dụng báo giá, không điều chỉnh lại, Hủy hóa đơn không còn tiền phải hoàn, Hủy hóa đơn, theo dõi khoản tiền còn phải hoàn, Hủy phương án trước giữ hoặc cấp hàng, Hủy phương án đã nhận hàng hãng, chờ trả nguồn, Hủy sau giữ chỗ, giải phóng hàng kho, Hủy sau xuất, chờ thực nhận và kiểm tra trước hoàn xuất, Khách từ chối báo giá sửa, Khách từ chối phương án, tiếp tục theo dõi thiết bị, Khách đồng ý báo giá mới, điều chỉnh hóa đơn đang hiệu lực, Khách đồng ý báo giá, lập hóa đơn bảo hành thành công, Khách đồng ý phương án đã duyệt, chờ hàng, Khách đồng ý phạm vi miễn phí, không tạo hóa đơn thu khách, Lưu báo giá không thu tiền khách thành công, Lưu báo phí chưa xác nhận nghĩa vụ, Lưu kết luận kiểm tra theo hạng mục, Lưu kết luận miễn phí và có phí trên cùng thiết bị, Lưu nhận hàng bù lỗi đang chờ xác minh, chưa nhập/chốt, Lưu quyết định từ chối của yêu cầu tiếp nhận, Lưu tiến độ công việc đang xử lý, Lưu từ chối trước tiếp nhận, Lưu yêu cầu chờ xác minh, Lấy chi tiết phiếu bảo hành thành công, Lấy chi tiết thao tác bảo hành thành công, Lấy danh sách phiếu bảo hành thành công, Lập phương án nguồn đơn vị cấp riêng, Lập phương án đổi mới, giữ quyết định cũ và chờ xác nhận lại, Lập phương án đổi, chờ phê duyệt và khách, Nhận hàng bù không serial, Nhận hàng không serial do đơn vị cấp riêng, Nhận lại đúng thiết bị, chờ kiểm tra sau nhận, Nhận sản phẩm do đơn vị bảo hành cấp riêng, Nhận thiết bị cũ, chưa xác định sở hữu nên chưa nhập tồn, Nhận đủ hàng bù thuộc cửa hàng, nhập tồn bán, Phê duyệt phương án đổi, chờ quyết định của khách, Quay lại kiểm tra trước bàn giao, Sẵn sàng giao sản phẩm đổi, Sẵn sàng trả thiết bị không sửa, Sẵn sàng trả thiết bị đã sửa, Thay báo giá đang chờ chưa có quyết định, Thu hồi báo giá đang chờ, giữ nguyên hóa đơn đã được duyệt, Thu hồi bản đang chờ, ghi hết hiệu lực, Tiếp nhận bảo hành thành công, Tra cứu bảo hành thành công, Trả hàng cấp riêng về đơn vị, không nhập tồn bán, Tạo báo giá có cả miễn phí và có phí, Tạo báo giá mới, giữ nguyên chấp thuận và hóa đơn đã duyệt, Tạo báo giá nháp thành công, Từ chối sửa nhưng phí kiểm tra đã duyệt vẫn còn, Xuất hàng không serial cho phương án đổi, Xuất hàng đổi từ nguồn cửa hàng, Xác nhận chi phí còn phải trả sau bàn giao, Xác nhận chi phí đơn vị thành công, Yêu cầu thu hồi, chưa nhận lại thiết bị, Áp dụng báo giá đã được khách duyệt thành công, Đã lưu lần nhận sai thiết bị, tiếp tục bị chặn bàn giao, Đã nhận đúng thiết bị nhưng thiếu phụ kiện, Đơn vị xác nhận đã nhận thiết bị, Đơn vị đã nhận thiết bị cũ, chưa bù hàng] ==> expected: <102> but was: <103>"
+    }
+  ],
+  "baseline_constructor_repairs": [
+    "PcBuilderCategoryMappingTest: supply existing CatalogSupport mock",
+    "PcBuilderExportServiceTest: supply CatalogSupport mock"
+  ],
+  "excluded_context_test": "DantRuventuApplicationTests",
+  "same_failure_kinds_and_types": true
+}

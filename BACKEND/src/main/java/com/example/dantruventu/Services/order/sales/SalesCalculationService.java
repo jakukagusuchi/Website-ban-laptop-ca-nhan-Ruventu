@@ -17,6 +17,7 @@ import com.example.dantruventu.Repository.warehouse.SoSerialSanPhamRepository;
 import com.example.dantruventu.Repository.warehouse.ThanhPhanComboRepository;
 import com.example.dantruventu.Repository.warehouse.TonKhoRepository;
 import com.example.dantruventu.Services.catalog.CatalogSupport;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import com.example.dantruventu.Services.warehouse.RecallSafety;
 import com.example.dantruventu.Services.warehouse.WarehouseSupport;
 import jakarta.persistence.EntityManager;
@@ -34,6 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(propagation = Propagation.MANDATORY)
 public class SalesCalculationService {
+
+  public static final String PROMOTION_PRICE_BASIS = "GIA_DA_BAO_GOM_VAT";
 
   private final SalesContext context;
   private final SalesProperties properties;
@@ -61,7 +64,12 @@ public class SalesCalculationService {
       BigDecimal amount,
       BigDecimal vatRate,
       BigDecimal includedVat,
-      boolean gift) {}
+      boolean gift) {
+
+    public BigDecimal grossAmount() {
+      return amount.add(includedVat == null ? BigDecimal.ZERO : includedVat);
+    }
+  }
 
   public record Plan(
       List<SaleLine> lines,
@@ -500,21 +508,13 @@ public class SalesCalculationService {
       Map<Long, Integer> physical =
           physicalLineDemand(catalog, input.variantId(), input.quantity());
 
-      BigDecimal rate = vatRate(variant, request.getThue().getApDung());
-      BigDecimal price = input.gift() ? BigDecimal.ZERO : money(variant.getGiaBanLe());
-      BigDecimal includedVat = null;
-
-      if (Boolean.TRUE.equals(request.getThue().getApDung())
-          && "DA_BAO_GOM".equals(request.getThue().getCheDoGia())) {
-
-        BigDecimal grossLine = price.multiply(BigDecimal.valueOf(input.quantity()));
-
-        price = price.divide(BigDecimal.ONE.add(rate.movePointLeft(2)), 0, RoundingMode.HALF_UP);
-
-        includedVat = grossLine.subtract(price.multiply(BigDecimal.valueOf(input.quantity())));
-      }
-
-      BigDecimal amount = money(price.multiply(BigDecimal.valueOf(input.quantity())));
+      BigDecimal rate = VatPolicy.RATE;
+      BigDecimal grossUnit = input.gift() ? BigDecimal.ZERO : money(variant.getGiaBanLe());
+      BigDecimal grossLine = money(grossUnit.multiply(BigDecimal.valueOf(input.quantity())));
+      BigDecimal price = VatPolicy.beforeVat(grossUnit, 0);
+      // Tách VAT trên tổng dòng, tránh sai số nhân dồn do làm tròn từng đơn vị.
+      BigDecimal amount = VatPolicy.beforeVat(grossLine, 0);
+      BigDecimal includedVat = grossLine.subtract(amount);
 
       lines.add(
           new SaleLine(
@@ -574,23 +574,13 @@ public class SalesCalculationService {
 
     for (SaleLine line : lines) {
 
-      BigDecimal discount = discounts.getOrDefault(line.key(), BigDecimal.ZERO);
-      BigDecimal taxable = line.amount().subtract(discount);
-
-      BigDecimal vat;
-
-      if (line.includedVat() != null) {
-        // Giữ đúng giá đã gồm thuế; phân bổ phần VAT còn lại sau giảm.
-        vat =
-            line.amount().signum() == 0
-                ? BigDecimal.ZERO
-                : line.includedVat()
-                    .multiply(taxable)
-                    .divide(line.amount(), 0, RoundingMode.HALF_UP);
-      } else {
-        vat =
-            taxable.multiply(line.vatRate()).divide(new BigDecimal("100"), 0, RoundingMode.HALF_UP);
-      }
+      // Voucher giảm trực tiếp trên giá đã gồm VAT, không nhân thêm thuế.
+      BigDecimal grossDiscount = discounts.getOrDefault(line.key(), BigDecimal.ZERO);
+      BigDecimal payable = line.grossAmount().subtract(grossDiscount);
+      BigDecimal taxable = VatPolicy.beforeVat(payable, 0);
+      BigDecimal vat = payable.subtract(taxable);
+      // Các cột kế toán hiện có vẫn lưu phần giảm chưa VAT để khớp hoàn tiền/báo cáo.
+      BigDecimal discount = line.amount().subtract(taxable);
 
       List<AdminSalesResponse.SerialRequirement> requirements = new ArrayList<>();
 
@@ -620,10 +610,11 @@ public class SalesCalculationService {
               line.vatRate(),
               discount,
               vat,
-              taxable.add(vat),
+              payable,
               line.amount(),
               line.gift(),
-              requirements));
+              requirements,
+              line.gift() ? BigDecimal.ZERO : money(line.variant().getGiaBanLe())));
 
       subtotal = subtotal.add(line.amount());
       discountTotal = discountTotal.add(discount);
@@ -695,7 +686,7 @@ public class SalesCalculationService {
     }
 
     BigDecimal eligibleAmount =
-        eligibleLines.stream().map(SaleLine::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        eligibleLines.stream().map(SaleLine::grossAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
 
     long eligibleQuantity = eligibleLines.stream().mapToLong(SaleLine::quantity).sum();
 
@@ -712,7 +703,7 @@ public class SalesCalculationService {
     }
 
     // Chỉ xét tiền và lượng hàng thuộc phạm vi chương trình.
-    // Không cộng phí giao hàng, VAT hoặc hàng tặng.
+    // Dùng giá đã gồm VAT; không cộng phí giao hàng hoặc hàng tặng.
     if (eligibleAmount.compareTo(minimumAmount) < 0 || eligibleQuantity < minimumQuantity) {
 
       throw conflict("Chưa đạt giá trị hoặc số lượng mua tối thiểu của chương trình");
@@ -778,7 +769,7 @@ public class SalesCalculationService {
       discountTotal = discountTotal.min(eligibleAmount);
 
       for (SaleLine line : eligibleLines) {
-        weights.put(line.key(), line.amount());
+        weights.put(line.key(), line.grossAmount());
       }
 
     } else if (promotion.getDoiTuongKhuyenMai() == DoiTuongKhuyenMai.TONG_DON) {
@@ -787,7 +778,7 @@ public class SalesCalculationService {
       discountTotal = money(value).min(eligibleAmount);
 
       for (SaleLine line : eligibleLines) {
-        weights.put(line.key(), line.amount());
+        weights.put(line.key(), line.grossAmount());
       }
 
     } else {
@@ -800,7 +791,7 @@ public class SalesCalculationService {
 
       for (SaleLine line : eligibleLines) {
         BigDecimal lineDiscount =
-            unitDiscount.multiply(BigDecimal.valueOf(line.quantity())).min(line.amount());
+            unitDiscount.multiply(BigDecimal.valueOf(line.quantity())).min(line.grossAmount());
 
         weights.put(line.key(), lineDiscount);
 
@@ -942,7 +933,7 @@ public class SalesCalculationService {
               ? BigDecimal.ZERO
               : remainingDiscount.multiply(weight).divide(remainingWeight, 0, RoundingMode.DOWN);
 
-      if (allocated.signum() < 0 || allocated.compareTo(line.amount()) > 0) {
+      if (allocated.signum() < 0 || allocated.compareTo(line.grossAmount()) > 0) {
 
         throw conflict("Không thể phân bổ chiết khấu hợp lệ cho dòng " + line.key());
       }
@@ -959,25 +950,6 @@ public class SalesCalculationService {
     }
 
     return result;
-  }
-
-  private BigDecimal vatRate(PhienBanSanPham variant, Boolean enabled) {
-
-    if (!Boolean.TRUE.equals(enabled)) {
-      return BigDecimal.ZERO;
-    }
-
-    BigDecimal value = variant.getSanPham().getThueVat();
-
-    if (value == null) {
-      return BigDecimal.ZERO;
-    }
-
-    if (value.signum() < 0 || value.compareTo(new BigDecimal("100")) > 0) {
-      throw conflict("Thuế VAT của sản phẩm không hợp lệ");
-    }
-
-    return value;
   }
 
   private void requireActive(PhienBanSanPham variant) {

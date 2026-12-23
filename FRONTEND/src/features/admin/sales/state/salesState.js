@@ -30,8 +30,8 @@ export function createOrder(sequence, employee = null) {
     customer: null,
     cart: [],
     serialSelections: {},
-    tax: false,
-    taxMode: "CHUA_BAO_GOM",
+    tax: true,
+    taxMode: "DA_BAO_GOM",
     priceList: "retail",
     employee,
     discount: 0,
@@ -95,9 +95,9 @@ export function orderTotals(order) {
     const data = order.preview.data;
 
     return {
-      subtotal: Number(data.tong_tien_hang),
+      subtotal: data.tong_tien_hang_da_gom_vat ?? null,
       vat: Number(data.tong_tien_vat),
-      discountAmount: Number(data.tien_chiet_khau),
+      discountAmount: data.tien_giam_da_gom_vat ?? null,
       total: Number(data.tong_thanh_toan),
     };
   }

@@ -59,6 +59,7 @@ export function normalizePurchaseOrder(item) {
     paymentStatusLabel: PAYMENT_STATUS[item.trang_thai_thanh_toan] || item.trang_thai_thanh_toan,
 
     applyTax: Boolean(item.ap_dung_thue),
+    vatIncluded: item.gia_da_bao_gom_vat ?? null,
     taxRate: number(item.thue_vat),
     goodsTotal: number(item.tien_hang),
     taxTotal: number(item.tien_thue),
@@ -214,10 +215,10 @@ export async function getPurchaseOptions(signal) {
   };
 }
 
-export const saveBody = ({ supplierId, warehouseId, applyTax, items }) => ({
+export const saveBody = ({ supplierId, warehouseId, items }) => ({
   nha_cung_cap_id: number(supplierId),
   kho_hang_id: number(warehouseId),
-  ap_dung_thue: Boolean(applyTax),
+  ap_dung_thue: true,
   items: items.map((item) => ({
     phien_ban_id: number(item.versionId),
     so_luong: number(item.qty),

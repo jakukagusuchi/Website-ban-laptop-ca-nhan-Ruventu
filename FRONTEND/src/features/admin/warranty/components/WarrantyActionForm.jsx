@@ -242,7 +242,7 @@ function InputField({
         {operation.stringList?.includes(name) && ' (mỗi dòng một mã)'}
       </span>
       {options ? (
-        <select required={!optional} value={value} onChange={(event) => change(event.target.value)}>
+        <select disabled={name === 'ket_luan_lich_su_id' && !references?.length} required={!optional} value={value} onChange={(event) => change(event.target.value)}>
           <option value="">Chọn {label.toLowerCase()}</option>
           {Object.entries(options).map(([key, text]) => (
             <option key={key} value={key}>
@@ -286,7 +286,9 @@ function InputField({
       {fieldHelp[name] && <small className="w-field-help">{fieldHelp[name]}</small>}
       {references && !references.length && (
         <small className="w-field-help">
-          {optional
+          {name === 'ket_luan_lich_su_id' && !optional
+            ? 'Quay lại phiếu bảo hành, hoàn tất kiểm tra và lưu kết luận trước khi tiếp tục.'
+            : optional
             ? 'Chưa có bản ghi để chọn; có thể để trống nếu không dùng.'
             : 'Chưa có lựa chọn. Kiểm tra bước trước.'}
         </small>
@@ -339,7 +341,9 @@ export default function WarrantyActionForm({
 
   const dialogBlocked = busy || (uncertain && canWrite);
   const inputsLocked = !canWrite || disabled || dialogBlocked || referencesLoading;
-  const cannotSubmit = inputsLocked || Boolean(referenceError);
+  const missingConclusion = operation.fields.includes('ket_luan_lich_su_id')
+    && !referenceOptions('ket_luan_lich_su_id', detail)?.length;
+  const cannotSubmit = inputsLocked || Boolean(referenceError) || missingConclusion;
 
   useEffect(() => {
     onLockChange?.(dialogBlocked);

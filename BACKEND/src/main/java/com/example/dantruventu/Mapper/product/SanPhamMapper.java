@@ -38,6 +38,9 @@ public interface SanPhamMapper {
   @Mapping(source = "thuongHieu.tenThuongHieu", target = "thuongHieu.tenThuongHieu")
   @Mapping(target = "anhSanPham", ignore = true)
   @Mapping(target = "danhSachPhienBan", ignore = true)
+  @Mapping(
+      target = "thueVat",
+      expression = "java(com.example.dantruventu.Services.pricing.VatPolicy.RATE)")
   AdminProductDetailResponse toDetailResponse(SanPham sanPham);
 
   @Mapping(target = "id", ignore = true)

@@ -14,6 +14,7 @@ import com.example.dantruventu.Enum.*;
 import com.example.dantruventu.Error.AppException;
 import com.example.dantruventu.Error.ErrorCode;
 import com.example.dantruventu.Services.catalog.CatalogSupport;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.EntityManager;
@@ -52,7 +53,8 @@ public class OrderSaleSnapshotService {
       @JsonProperty("ap_dung_vat") Boolean taxEnabled,
       @JsonProperty("che_do_gia") String taxMode,
       @JsonProperty("thue_vat") BigDecimal vatRate,
-      @JsonProperty("thanh_phan") List<CatalogFields.ComboPart> parts) {}
+      @JsonProperty("thanh_phan") List<CatalogFields.ComboPart> parts,
+      @JsonProperty("don_gia_da_gom_vat") BigDecimal grossUnitPrice) {}
 
   public record PurchasedLine(
       @JsonProperty("phien_ban_id") Long variantId, @JsonProperty("so_luong") Integer quantity) {}
@@ -358,7 +360,8 @@ public class OrderSaleSnapshotService {
               request.getThue().getApDung(),
               request.getThue().getCheDoGia(),
               priced.thueVat(),
-              List.copyOf(parts));
+              List.copyOf(parts),
+              priced.donGiaDaGomVat());
 
       var entity =
           ChiTietDonHang.builder()
@@ -478,6 +481,9 @@ public class OrderSaleSnapshotService {
     snapshot.put("san_pham", plan.data().getSanPham());
     snapshot.put("tong_tien_hang", plan.data().getTongTienHang());
     snapshot.put("tien_chiet_khau", plan.data().getTienChietKhau());
+    snapshot.put("co_so_tinh_khuyen_mai", SalesCalculationService.PROMOTION_PRICE_BASIS);
+    snapshot.put("tong_tien_hang_da_gom_vat", plan.data().getTongTienHangDaGomVat());
+    snapshot.put("tien_giam_da_gom_vat", plan.data().getTienGiamDaGomVat());
     snapshot.put("tong_tien_vat", plan.data().getTongTienVat());
     snapshot.put("phi_giao_hang", plan.data().getPhiGiaoHang());
     snapshot.put("tong_thanh_toan", plan.data().getTongThanhToan());
@@ -767,6 +773,15 @@ public class OrderSaleSnapshotService {
       result.setLoaiSanPham(snapshot.productType());
       result.setQuanLySerial(snapshot.serialManaged());
       result.setThueVat(snapshot.vatRate());
+      if (Objects.equals(snapshot.version(), 1) && snapshot.grossUnitPrice() != null) {
+        result.setDonGiaDaGomVat(snapshot.grossUnitPrice());
+        result.setThanhTienDaGomVat(
+            snapshot.grossUnitPrice().multiply(BigDecimal.valueOf(line.getSoLuong())));
+        if (line.getThanhToanDong() != null) {
+          result.setTienGiamDaGomVat(
+              result.getThanhTienDaGomVat().subtract(line.getThanhToanDong()));
+        }
+      }
 
       // so_luong_tong đã được chốt theo số bộ bán. Không nhân lần nữa.
       result.setThanhPhan(snapshot.parts());
@@ -861,6 +876,9 @@ public class OrderSaleSnapshotService {
         return null;
       }
 
+      if (snapshot.grossUnitPrice() != null && !VatPolicy.validIncludedLine(line)) {
+        return null;
+      }
       return snapshot;
     } catch (Exception exception) {
       return null;

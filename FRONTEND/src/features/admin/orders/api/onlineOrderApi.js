@@ -80,6 +80,8 @@ export async function searchSalesProducts(keyword, options, signal) {
   return (data?.items || []).map(normalizeSalesProduct);
 }
 
+const includedVat = { ap_dung: true, che_do_gia: 'DA_BAO_GOM' };
+
 const lines = (items) =>
   items.map((item) => ({
     ma_dong: `d${item.id}`,
@@ -94,10 +96,7 @@ export function buildPreviewBody(form) {
         khach_hang_id: form.customerId || null,
         kho_hang_id: form.options.kho_mac_dinh_id,
         bang_gia: form.options.bang_gia[0],
-        thue: {
-          ap_dung: form.applyVat,
-          che_do_gia: form.vatMode,
-        },
+        thue: includedVat,
         ma_chuong_trinh: form.promotion?.trim() || null,
         phi_giao_hang: form.shippingFee,
         cho_phep_cho_hang: !form.editId && Boolean(form.allowWaitingStock),
@@ -122,10 +121,7 @@ const posBody = (order, options) => ({
   khach_hang_id: order.customer?.id || null,
   kho_hang_id: options.kho_mac_dinh_id,
   bang_gia: options.bang_gia[0],
-  thue: {
-    ap_dung: order.tax,
-    che_do_gia: order.taxMode || 'CHUA_BAO_GOM',
-  },
+  thue: includedVat,
   ma_chuong_trinh: order.promotion?.trim() || null,
   phi_giao_hang: 0,
   ghi_chu: order.note || null,

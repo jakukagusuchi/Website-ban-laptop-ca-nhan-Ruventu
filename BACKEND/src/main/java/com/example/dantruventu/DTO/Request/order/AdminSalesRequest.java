@@ -1,6 +1,7 @@
 package com.example.dantruventu.DTO.Request.order;
 
 import com.example.dantruventu.Enum.LoaiDonHang;
+import com.example.dantruventu.Services.pricing.VatPolicy;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -46,12 +47,28 @@ public final class AdminSalesRequest {
 
     @NotNull
     @JsonProperty("ap_dung")
-    private Boolean apDung;
+    private Boolean apDung = true;
+
+    public Boolean getApDung() {
+      return true;
+    }
+
+    public void setApDung(Boolean ignored) {
+      this.apDung = true;
+    }
 
     @NotBlank
     @Pattern(regexp = "CHUA_BAO_GOM|DA_BAO_GOM")
     @JsonProperty("che_do_gia")
-    private String cheDoGia;
+    private String cheDoGia = VatPolicy.INCLUDED;
+
+    public String getCheDoGia() {
+      return VatPolicy.INCLUDED;
+    }
+
+    public void setCheDoGia(String ignored) {
+      this.cheDoGia = VatPolicy.INCLUDED;
+    }
   }
 
   @Getter
@@ -91,7 +108,15 @@ public final class AdminSalesRequest {
     @JsonProperty("bang_gia")
     private String bangGia = "BAN_LE";
 
-    @NotNull @Valid private Tax thue;
+    @NotNull @Valid private Tax thue = new Tax();
+
+    public Tax getThue() {
+      return thue == null ? new Tax() : thue;
+    }
+
+    public void setThue(Tax ignored) {
+      this.thue = new Tax();
+    }
 
     @Size(max = 50)
     @JsonProperty("ma_chuong_trinh")

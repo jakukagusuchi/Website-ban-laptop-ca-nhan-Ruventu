@@ -14,7 +14,7 @@ import "./Header.css";
 import logo from "../assets/reventu.png";
 import CartDrawer from "./CartDrawer";
 import NavMenu from "./NavMenu";
-import { CatalogNavGroup } from "./CatalogNavigation";
+import CatalogNavigation from "./CatalogNavigation";
 import {
   loadStaticNavItems,
   STATIC_NAV_ITEMS_EVENT,
@@ -504,18 +504,10 @@ const Header = () => {
         <nav className="navbar">
           <div className="container nav-container">
             <ul className="nav-links">
+              <CatalogNavigation />
               {navItems
-                .filter((item) => item.visible !== false)
+                .filter((item) => item.visible !== false && item.type !== "catalog")
                 .map((item) => {
-                  if (item.type === "catalog") {
-                    return (
-                      <CatalogNavGroup
-                        key={item.id}
-                        slug={item.slug}
-                        title={item.label}
-                      />
-                    );
-                  }
                   if (item.type === "builtin" && item.key === "build-pc") {
                     return (
                       <NavMenu

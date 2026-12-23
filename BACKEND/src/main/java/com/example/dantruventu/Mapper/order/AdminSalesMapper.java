@@ -18,7 +18,9 @@ public interface AdminSalesMapper {
   @Mapping(target = "maSanPham", source = "sanPham.maSanPham")
   @Mapping(target = "tenSanPham", source = "sanPham.tenSanPham")
   @Mapping(target = "loaiSanPham", source = "sanPham.loaiSanPham")
-  @Mapping(target = "thueVat", source = "sanPham.thueVat")
+  @Mapping(
+      target = "thueVat",
+      expression = "java(com.example.dantruventu.Services.pricing.VatPolicy.RATE)")
   @Mapping(target = "donGia", source = "giaBanLe")
   AdminSalesResponse.Product toProduct(PhienBanSanPham entity);
 

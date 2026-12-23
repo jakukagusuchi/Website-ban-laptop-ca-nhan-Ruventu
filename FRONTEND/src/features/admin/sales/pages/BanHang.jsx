@@ -40,7 +40,8 @@ import PaymentSuccessModal from "../components/PaymentSuccessModal";
 import { QrCode } from "lucide-react";
 import { sameQuotedPrice } from "../../../../shared/services/saleQuote";
 
-import './BanHang.css';
+import { createRequestKey } from "../../../../shared/services/mutationUtils";
+import "./BanHang.css";
 import { FormDropdown } from '../../../../shared/components/ui/FilterDropdown';
 
 import { readCurrentUser } from '../../../../auth/backendAuth';
@@ -1018,32 +1019,7 @@ export default function BanHang() {
               )}
             </section>
             <section className="pos-block pos-tax">
-              <div>
-                <span>Áp dụng VAT</span>
-                {order.tax && (
-                  <label className="pos-vat-mode">
-                    <span>Chế độ giá</span>
-                    <FormDropdown
-                      aria-label="Chế độ giá"
-                      value={order.taxMode || 'CHUA_BAO_GOM'}
-                      onChange={(event) => patch({ taxMode: event.target.value })}
-                    >
-                      <option value="CHUA_BAO_GOM">CHƯA BAO GỒM THUẾ</option>
-                      <option value="DA_BAO_GOM">ĐÃ BAO GỒM THUẾ</option>
-                    </FormDropdown>
-                  </label>
-                )}
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-label="Áp dụng VAT"
-                aria-checked={order.tax}
-                className={`pos-switch ${order.tax ? 'is-on' : ''}`}
-                onClick={() => patch({ tax: !order.tax })}
-              >
-                <span />
-              </button>
+              <span>Giá đã bao gồm VAT 8%</span>
             </section>
             <div className="pos-block pos-readonly">
               <span>Bảng giá</span>
@@ -1153,10 +1129,11 @@ export default function BanHang() {
                       (line) => line.ma_dong === `d${product.id}`
                     );
                     const price = previewLine
-                      ? Number(previewLine.don_gia)
+                      ? previewLine.don_gia_da_gom_vat
                       : productPrice(product, order.priceList);
-                    const subtotal = price * quantity;
-                    const lineTotal = previewLine ? Number(previewLine.thanh_toan_dong) : null;
+                    const lineTotal = previewLine
+                      ? Number(previewLine.thanh_toan_dong)
+                      : null;
                     return (
                       <tr key={product.id}>
                         <td>{index + 1}</td>
@@ -1199,13 +1176,11 @@ export default function BanHang() {
                           </div>
                         </td>
                         <td className="pos-price">{money(price)}</td>
+                        <td><span className="pos-vat-badge">8%</span></td>
                         <td>
-                          {order.tax && <span className="pos-vat-badge">{product.vatRate}%</span>}
-                        </td>
-                        <td>
-                          {previewLine?.tien_chiet_khau > 0
-                            ? `−${money(previewLine.tien_chiet_khau)}`
-                            : '—'}
+                          {previewLine?.tien_giam_da_gom_vat > 0
+                            ? `−${money(previewLine.tien_giam_da_gom_vat)}`
+                            : "—"}
                         </td>
                         <td className="pos-line-total">{money(lineTotal)}</td>
                         <td>
@@ -1269,7 +1244,7 @@ export default function BanHang() {
                           <small>Phiên bản #{line.phien_ban_id}</small>
                         </td>
                         <td>{line.so_luong}</td>
-                        <td>{money(line.don_gia)}</td>
+                        <td>{money(line.don_gia_da_gom_vat)}</td>
                         <td>—</td>
                         <td>—</td>
                         <td className="pos-line-total">{money(line.thanh_toan_dong)}</td>
@@ -1321,13 +1296,7 @@ export default function BanHang() {
               </div>
 
               <div>
-                <span>
-                  {!order.tax
-                    ? 'VAT · không áp dụng trong đơn'
-                    : order.taxMode === 'DA_BAO_GOM'
-                      ? 'VAT · đã nằm trong giá'
-                      : 'VAT · cộng thêm'}
-                </span>
+                <span>VAT đã nằm trong giá</span>
                 <strong>{money(totals.vat)}</strong>
               </div>
 

@@ -106,7 +106,7 @@ function newManualVariant(label = '') {
     cost: '',
     weight: '',
     status: 1,
-    serialMode: '',
+    serialMode: "true",
     serialModeLocked: false,
     attributes: [],
   };
@@ -369,9 +369,22 @@ export default function ThemSanPham() {
     categoryId: '',
     brandId: '',
     status: 1,
-    vat: '10',
-    warrantyMonths: '',
+    warrantyMonths: "",
   });
+
+  const requiresSerial = useMemo(() => {
+    const byId = new Map(categories.map((category) => [Number(category.id), category]));
+    const visited = new Set();
+    let category = byId.get(Number(form.categoryId));
+    while (category && !visited.has(category.id)) {
+      if (category.slug === "laptop") return true;
+      visited.add(category.id);
+      category = byId.get(category.parentId);
+    }
+    return false;
+  }, [categories, form.categoryId]);
+
+  const serialRequired = requiresSerial || (!isEditing && !form.categoryId);
 
   const [specs, setSpecs] = useState([]);
   const [specDraft, setSpecDraft] = useState({ name: '', value: '' });
@@ -444,8 +457,7 @@ export default function ThemSanPham() {
             categoryId: '',
             brandId: '',
             status: 1,
-            vat: '10',
-            warrantyMonths: '',
+            warrantyMonths: "",
           });
           setManualRows([newManualVariant()]);
           setSpecs([]);
@@ -468,7 +480,6 @@ export default function ThemSanPham() {
           categoryId: String(product.danh_muc?.id ?? combo?.danh_muc_id ?? ''),
           brandId: String(product.thuong_hieu?.id ?? combo?.thuong_hieu_id ?? ''),
           status: Number(product.trang_thai),
-          vat: String(product.thue_vat ?? 0),
           warrantyMonths:
             product.thoi_han_bao_hanh_thang == null ? '' : String(product.thoi_han_bao_hanh_thang),
         });
@@ -607,15 +618,19 @@ export default function ThemSanPham() {
           cost: '',
           weight: '',
           status: 1,
-          serialMode: '',
           serialModeLocked: false,
           ...row,
           ...draft,
-          name: draft.name ?? defaultName ?? '',
-          attributes: row.generated ? row.attributes : (draft.attributes ?? row.attributes ?? []),
+          serialMode: serialRequired && !row.serialModeLocked
+            ? "true"
+            : (draft.serialMode ?? row.serialMode ?? "true"),
+          name: draft.name ?? defaultName ?? "",
+          attributes: row.generated
+            ? row.attributes
+            : (draft.attributes ?? row.attributes ?? []),
         };
       }),
-    [plan, variantDrafts, form.name]
+    [plan, variantDrafts, form.name, serialRequired],
   );
 
   const updateForm = (field, value) => {
@@ -725,12 +740,6 @@ export default function ThemSanPham() {
         throw new Error(images.find((item) => item.error).error);
       }
 
-      const vat = Number(form.vat);
-
-      if (!Number.isFinite(vat) || vat < 0 || vat > 100) {
-        throw new Error('VAT phải nằm trong khoảng 0–100.');
-      }
-
       if (
         !isCombo &&
         (!/^\d+$/u.test(form.warrantyMonths) || Number(form.warrantyMonths) > MAX_QUANTITY)
@@ -767,7 +776,7 @@ export default function ThemSanPham() {
         thong_so_ky_thuat: Object.fromEntries(
           specifications.map((item) => [normalizeText(item.name), item.value])
         ),
-        thue_vat: vat,
+        thue_vat: 8,
         trang_thai: Number(form.status),
         anh_san_pham: images.map((item, index) => ({
           duong_dan_anh: item.url,
@@ -832,7 +841,7 @@ export default function ThemSanPham() {
           }
           variantNames.add(key);
 
-          if (!['true', 'false'].includes(variant.serialMode)) {
+          if (!requiresSerial && !["true", "false"].includes(variant.serialMode)) {
             throw new Error(`Chọn chế độ quản lý serial cho "${variantName}".`);
           }
 
@@ -1503,8 +1512,12 @@ export default function ThemSanPham() {
                               <td>
                                 <FormDropdown
                                   aria-label={`Quản lý serial ${variant.name}`}
-                                  disabled={variant.serialModeLocked}
-                                  title={variant.serialModeLocked ? 'Chế độ serial đã bị khóa' : ''}
+                                  disabled={serialRequired || variant.serialModeLocked}
+                                  title={
+                                    variant.serialModeLocked
+                                      ? "Chế độ serial đã bị khóa"
+                                      : serialRequired ? "Laptop bắt buộc quản lý serial" : ""
+                                  }
                                   value={variant.serialMode}
                                   onChange={(event) =>
                                     updateVariant(variant.key, {
@@ -1512,9 +1525,11 @@ export default function ThemSanPham() {
                                     })
                                   }
                                 >
-                                  <option value="">Chọn chế độ</option>
+                                  {!serialRequired && <option value="">Chọn chế độ</option>}
                                   <option value="true">Có serial</option>
-                                  <option value="false">Không serial</option>
+                                  {(!serialRequired || variant.serialModeLocked) && (
+                                    <option value="false">Không serial</option>
+                                  )}
                                 </FormDropdown>
                               </td>
 
@@ -1845,19 +1860,7 @@ export default function ThemSanPham() {
             </FormCard>
 
             <FormCard title="Thuế VAT">
-              <div className="product-editor__vat">
-                {[...new Set(['0', '5', '10', form.vat])].map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={form.vat === value ? 'is-selected' : ''}
-                    aria-pressed={form.vat === value}
-                    onClick={() => updateForm('vat', value)}
-                  >
-                    {value}%
-                  </button>
-                ))}
-              </div>
+              <p>Giá đã bao gồm VAT 8%</p>
             </FormCard>
 
             <FormCard title="Chính sách bảo hành">

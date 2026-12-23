@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
+import "./HomeScrollbar.css";
+
 import Header from "../components/Header";
 import HeroBanner from "../components/HeroBanner";
 import InfoBar from "../components/InfoBar";
@@ -30,6 +32,58 @@ const isOfficeLaptop = product =>
     .test(`${product.category || ''} ${product.title || ''}`);
 
 export default function Home({ selectedTabs = {}, onSelectTab }) {
+  useEffect(() => {
+    const root = document.documentElement;
+    let timer;
+    let nearEdge = false;
+    let dragging = false;
+    root.classList.add('home-scrollbar');
+
+    function showScrollbar() {
+      root.classList.add('home-scrollbar-visible');
+      window.clearTimeout(timer);
+      if (!nearEdge && !dragging) {
+        timer = window.setTimeout(() => root.classList.remove('home-scrollbar-visible'), 1000);
+      }
+    }
+
+    function onPointerMove(event) {
+      if (event.pointerType !== 'mouse') return;
+      const atEdge = event.clientX >= root.clientWidth - 10;
+      if (atEdge === nearEdge) return;
+      nearEdge = atEdge;
+      showScrollbar();
+    }
+
+    function onPointerDown(event) {
+      if (event.pointerType === 'mouse' && event.clientX >= root.clientWidth) {
+        dragging = true;
+        showScrollbar();
+      }
+    }
+
+    function releasePointer() {
+      dragging = false;
+      nearEdge = false;
+      showScrollbar();
+    }
+
+    window.addEventListener('scroll', showScrollbar, { passive: true });
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', releasePointer);
+    window.addEventListener('blur', releasePointer);
+    return () => {
+      window.clearTimeout(timer);
+      root.classList.remove('home-scrollbar', 'home-scrollbar-visible');
+      window.removeEventListener('scroll', showScrollbar);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', releasePointer);
+      window.removeEventListener('blur', releasePointer);
+    };
+  }, []);
+
   const catalogRevision = useCatalogRevision();
   const catalogOptions = useCatalogOptions();
   const [laptopSpecs, setLaptopSpecs] = useState({});

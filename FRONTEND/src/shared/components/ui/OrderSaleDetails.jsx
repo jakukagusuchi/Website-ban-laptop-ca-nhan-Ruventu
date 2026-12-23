@@ -26,7 +26,8 @@ export function OrderLineNotice({ item }) {
   );
 }
 
-export function OrderLineAmount({ item }) {
+export function OrderLineAmount({ item, showVat = true }) {
+  const discount = item.tien_giam_da_gom_vat ?? item.tien_chiet_khau;
   return (
     <div className="sale-history-amount">
       <strong>
@@ -35,11 +36,13 @@ export function OrderLineAmount({ item }) {
           : money(item.thanh_toan_dong)}
       </strong>
 
-      {Number(item.tien_chiet_khau) > 0 && (
-        <small>Giảm {money(item.tien_chiet_khau)}</small>
+      {Number(discount) > 0 && (
+        <small>
+          {item.tien_giam_da_gom_vat == null ? "Giảm trước VAT" : "Giảm"} {money(discount)}
+        </small>
       )}
 
-      {item.tien_vat != null && <small>VAT {money(item.tien_vat)}</small>}
+      {showVat && item.tien_vat != null && <small>VAT {money(item.tien_vat)}</small>}
     </div>
   );
 }
@@ -62,7 +65,10 @@ export function OrderPromotionSummary({ order, showUsage = false }) {
       <strong>{promotion.ten_chuong_trinh}</strong>
       <span>{promotion.ma_chuong_trinh}</span>
 
-      <p>Giảm trên đơn: {money(promotion.so_tien_giam)}</p>
+      <p>
+        {order.tien_giam_da_gom_vat == null ? "Giảm trước VAT" : "Giảm trên đơn"}{" "}
+        {money(order.tien_giam_da_gom_vat ?? promotion.so_tien_giam)}
+      </p>
 
       {showUsage && (
         <small>

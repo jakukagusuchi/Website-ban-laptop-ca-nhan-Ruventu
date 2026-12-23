@@ -196,11 +196,11 @@
   height: 100%;
 }
 
-.nav-links li {
+.nav-links > li {
   height: 100%;
 }
 
-.nav-links a {
+.nav-links > li > a {
   display: flex;
   align-items: center;
   height: 100%;
@@ -215,11 +215,11 @@
   color: var(--primary-red);
 }
 
-.nav-links li:first-child a {
+.nav-links > li:first-child > a {
   border-left: 1px solid #333;
 }
 
-.nav-links a:hover {
+.nav-links > li > a:hover {
   background-color: #222;
 }
 

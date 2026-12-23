@@ -791,7 +791,7 @@ function WarrantyDetail({ id }) {
       <header className="w-shell-hero">
         <div>
           <p className="w-shell-breadcrumb">
-            <Link to="/admin/bao-hanh/danh-sach">BẢO HÀNH</Link> <ChevronRight size={12} />{' '}
+            <AdminLink to="/admin/bao-hanh/danh-sach">BẢO HÀNH</AdminLink> <ChevronRight size={12} />{' '}
             <span>CHI TIẾT PHIẾU</span>
           </p>
 

@@ -5,6 +5,7 @@ import com.example.dantruventu.DTO.Request.order.AdminDeliveryReturnRequest;
 import com.example.dantruventu.DTO.Request.order.AdminDeliveryStatusRequest;
 import com.example.dantruventu.DTO.Request.order.AdminDeliveryUpdateRequest;
 import com.example.dantruventu.DTO.Response.PaginationResponse;
+import com.example.dantruventu.DTO.Response.order.AdminDeliveryResponse;
 import com.example.dantruventu.DTO.Response.order.AdminDeliveryResponse.*;
 import com.example.dantruventu.Entity.*;
 import com.example.dantruventu.Enum.*;
@@ -240,6 +241,23 @@ public class AdminDeliveryService {
                   return item;
                 })
             .toList());
+
+    if (response.getTongTien() != null
+        && response.getSanPham() != null
+        && !response.getSanPham().isEmpty()
+        && response.getSanPham().stream().allMatch(p -> p.getThanhTienDaGomVat() != null)
+        && order.getTongThanhToan() != null
+        && order.getPhiGiaoHang() != null) {
+      BigDecimal gross =
+          response.getSanPham().stream()
+              .map(AdminDeliveryResponse.ProductData::getThanhTienDaGomVat)
+              .reduce(BigDecimal.ZERO, BigDecimal::add);
+      response.getTongTien().setTongTienHangDaGomVat(gross);
+      response
+          .getTongTien()
+          .setTienGiamDaGomVat(
+              gross.subtract(order.getTongThanhToan().subtract(order.getPhiGiaoHang())));
+    }
 
     if (response.getTongTien() != null
         && order.getTongThanhToan() != null

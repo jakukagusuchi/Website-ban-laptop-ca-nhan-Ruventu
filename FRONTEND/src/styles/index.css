@@ -196,7 +196,7 @@ html:has(.storefront-app) {
   @supports not selector(::-webkit-scrollbar) {
     :where(.admin-app .app-layout__main, .admin-app .app-layout__main *),
     .admin-app .app-layout__main .admin-table-scroll,
-    .storefront-app .catalog-nav-item > .mega-menu {
+    .storefront-app .catalog-navigation :is(.catalog-panel, .catalog-groups, .catalog-group-detail) {
       scrollbar-width: thin;
       scrollbar-color: #111 #f3f4f6;
     }
@@ -204,7 +204,7 @@ html:has(.storefront-app) {
 
   @supports selector(::-webkit-scrollbar) {
     .admin-app .app-layout__main :is(.admin-table-scroll, .waiting-products, [class*='-tabs']),
-    .storefront-app .catalog-nav-item > .mega-menu {
+    .storefront-app .catalog-navigation :is(.catalog-panel, .catalog-groups, .catalog-group-detail) {
       /* Standard scrollbar properties otherwise suppress the WebKit design. */
       scrollbar-width: auto !important;
       scrollbar-color: auto !important;
@@ -212,7 +212,7 @@ html:has(.storefront-app) {
 
     :is(
       .admin-app :is(.app-layout__main, .app-layout__main *),
-      .storefront-app :where(.catalog-nav-item) > .mega-menu
+      .storefront-app :where(.catalog-navigation) :is(.catalog-panel, .catalog-groups, .catalog-group-detail)
     ) {
       &::-webkit-scrollbar {
         width: 10px;

@@ -791,7 +791,7 @@ export default function ChiTietNhapHang() {
               <div className="purchase-finance">
                 <dl className="purchase-finance__rows">
                   <div>
-                    <dt>GIÁ TRỊ ĐƠN BAN ĐẦU</dt>
+                    <dt>{order.vatIncluded ? "GIÁ TRỊ ĐƠN BAN ĐẦU (ĐÃ GỒM VAT)" : "GIÁ TRỊ ĐƠN BAN ĐẦU"}</dt>
                     <dd>{order.total == null ? 'Chưa xác định' : money(order.total)}</dd>
                   </div>
 

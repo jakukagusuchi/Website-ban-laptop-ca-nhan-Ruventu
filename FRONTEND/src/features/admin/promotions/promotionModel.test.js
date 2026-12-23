@@ -64,3 +64,18 @@ test('computed status filter paginates the whole result, including matches beyon
     assert.equal(page.pagination.total_pages, 2);
     assert.equal(paginateDisplayStatus(items, 'TAM_DUNG', 0, 10).pagination.total_elements, 0);
 });
+
+test('does not publish a different offer when the admin form uses unsupported settings', () => {
+    assert.throws(() => createPromotionBody({ ...form, discountKind: 'PERCENT' }), /số tiền cố định/);
+    assert.throws(() => createPromotionBody({ ...form, scope: 'DANH_MUC' }), /tổng đơn hoặc phiên bản/);
+    assert.throws(() => createPromotionBody({ ...form, minOrderValue: '200000' }), /ngưỡng tối thiểu/);
+});
+
+test('an unlimited promotion remains unlimited after editing', () => {
+    const item = createPromotionBody({ ...form, unlimited: true });
+    assert.equal(editPromotionBody(item, { name: item.ten_chuong_trinh, description: '', limit: null, endDate: form.toDate }).so_luong_ap_dung, null);
+});
+
+test('a whole-order gift cannot silently become a variant offer', () => {
+    assert.throws(() => createPromotionBody({ ...form, method: 'TẶNG SẢN PHẨM', scope: 'TOAN_DON' }), /phiên bản/);
+});
