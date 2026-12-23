@@ -99,6 +99,18 @@ function positiveInteger(value, message) {
 
 export function createPromotionBody(form) {
     const gift = form.method === 'TẶNG SẢN PHẨM';
+    if (gift && form.scope === 'TOAN_DON') {
+        throw new Error('Quà tặng cần chọn phiên bản mua và phiên bản tặng.');
+    }
+    if (form.scope === 'DANH_MUC' || form.scope === 'THUONG_HIEU') {
+        throw new Error('Hiện chỉ hỗ trợ khuyến mại theo tổng đơn hoặc phiên bản.');
+    }
+    if (!gift && (form.discountKind === 'PERCENT' || Number(form.maxDiscount) > 0)) {
+        throw new Error('Hiện chỉ hỗ trợ chiết khấu theo số tiền cố định.');
+    }
+    if (Number(form.minOrderValue) > 0 || Number(form.minQuantity) > 0) {
+        throw new Error('Cấu hình ngưỡng tối thiểu này chưa được hỗ trợ khi lưu chương trình.');
+    }
     const product = gift || form.discountType === 'PRODUCT';
     const lines = (ids, type, quantities = {}) => ids.map(id => ({
         phien_ban_id: id,
@@ -128,7 +140,7 @@ export function editPromotionBody(item, form) {
         ten_chuong_trinh: form.name.trim(),
         phuong_thuc_khuyen_mai: item.phuong_thuc_khuyen_mai,
         doi_tuong_khuyen_mai: item.doi_tuong_khuyen_mai,
-        so_luong_ap_dung: form.limit === '' ? null : positiveInteger(form.limit, 'Số lượng áp dụng phải là số nguyên dương'),
+        so_luong_ap_dung: form.limit == null || form.limit === '' ? null : positiveInteger(form.limit, 'Số lượng áp dụng phải là số nguyên dương'),
         gia_tri_khuyen_mai: item.gia_tri_khuyen_mai,
         mo_ta: form.description.trim(),
         ngay_bat_dau: item.ngay_bat_dau,

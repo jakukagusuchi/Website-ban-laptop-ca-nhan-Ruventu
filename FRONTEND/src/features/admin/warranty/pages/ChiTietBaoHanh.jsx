@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import LoadingSpinner from '../../../../shared/components/ui/LoadingSpinner';
 import AdminLink from '../../../../shared/components/ui/AdminLink';
 import {
   ArrowLeft,
@@ -743,7 +744,7 @@ function WarrantyDetail({ id }) {
       <header className="w-shell-hero">
         <div>
           <p className="w-shell-breadcrumb">
-            <Link to="/admin/bao-hanh/danh-sach">BẢO HÀNH</Link> <ChevronRight size={12} />{' '}
+            <AdminLink to="/admin/bao-hanh/danh-sach">BẢO HÀNH</AdminLink> <ChevronRight size={12} />{' '}
             <span>CHI TIẾT PHIẾU</span>
           </p>
 

@@ -3,7 +3,6 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
 import { getPromotions, getPromotion } from '../api/promotionApi.js';
 import { normalizePromotion, computePromotionStatus } from '../promotionModel.js';
-import { getDemoPromotions, getDeletedPromotionKeys } from '../demoPromotions.js';
 import TablePagination from '../../../../shared/components/ui/TablePagination';
 import LoadingSpinner from '../../../../shared/components/ui/LoadingSpinner';
 import './DanhSachKhuyenMai.css';
@@ -66,36 +65,16 @@ export default function DanhSachKhuyenMai() {
 
         const fetchData = async () => {
             try {
-                let beItems = [];
-                try {
-                    const data = await getPromotions(
-                        { keyword: searchQuery, method: methodFilter, status: statusFilter, page: 0, limit: 100 },
-                        controller.signal
-                    );
-                    if (data?.items) {
-                        beItems = data.items.map(normalizePromotion);
-                    }
-                } catch {
-                    // Fallback to empty if BE fails/unreachable
-                    beItems = [];
-                }
-
+                const data = await getPromotions(
+                    { keyword: searchQuery, method: methodFilter, status: statusFilter, page: 0, limit: 100 },
+                    controller.signal
+                );
                 if (controller.signal.aborted) return;
-
-                // Merge backend items with demo items (ensuring DEMO items from the prototype design are available)
-                const currentDemoList = getDemoPromotions();
-                const existingCodes = new Set(beItems.map(p => (p.code || '').toUpperCase()));
-                const missingDemos = currentDemoList.filter(d => !existingCodes.has(d.code.toUpperCase()));
-                const deletedKeys = getDeletedPromotionKeys();
-                const combined = [...beItems, ...missingDemos].filter(p => {
-                    const idKey = String(p.id || '').toUpperCase().trim();
-                    const codeKey = String(p.code || '').toUpperCase().trim();
-                    return !deletedKeys.has(idKey) && !deletedKeys.has(codeKey);
-                });
+                const promotions = data.items.map(normalizePromotion);
 
                 // Fetch extra details for BE items if missing offer / details
                 const enriched = await Promise.all(
-                    combined.map(async (promo) => {
+                    promotions.map(async (promo) => {
                         if (promo.offer || promo.raw?.chi_tiet_khuyen_mai) return promo;
                         try {
                             const detail = await getPromotion(promo.id, controller.signal);

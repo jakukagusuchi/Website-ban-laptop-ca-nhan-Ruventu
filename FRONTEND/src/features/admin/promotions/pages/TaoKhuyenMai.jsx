@@ -3,8 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { createPromotion, getPromotionVariants } from '../api/promotionApi.js';
-import { createPromotionBody, computePromotionStatus } from '../promotionModel.js';
-import { DEMO_VARIANTS, addStoredPromotion } from '../demoPromotions.js';
+import { createPromotionBody } from '../promotionModel.js';
 import { getAllCategories } from '../../catalog/categories/api/categoryApi.js';
 import { getAllBrands } from '../../catalog/brands/api/brandApi.js';
 import { seedProductCategories } from '../../../../data/productCategories.js';
@@ -107,8 +106,8 @@ export default function TaoKhuyenMai() {
 
     // 03 / PHẠM VI & ĐIỀU KIỆN
     const [scope, setScope] = useState('TOAN_DON'); // 'TOAN_DON' | 'PHIEN_BAN' | 'DANH_MUC' | 'THUONG_HIEU'
-    const [minOrderValue, setMinOrderValue] = useState('0');
-    const [minQuantity, setMinQuantity] = useState('0');
+    const minOrderValue = '0';
+    const minQuantity = '0';
 
     // Variants for BUY (SẢN PHẨM CẦN MUA / PHIÊN BẢN ÁP DỤNG)
     const [selectedBuyVariantIds, setSelectedBuyVariantIds] = useState([]);
@@ -127,7 +126,7 @@ export default function TaoKhuyenMai() {
     const [giftFilterBrand, setGiftFilterBrand] = useState('');
 
     // General variants list and cache
-    const [variantsList, setVariantsList] = useState(DEMO_VARIANTS);
+    const [variantsList, setVariantsList] = useState([]);
     const [variantsCache, setVariantsCache] = useState({});
 
     // Categories & Brands for 'DANH_MUC' & 'THUONG_HIEU'
@@ -180,29 +179,20 @@ export default function TaoKhuyenMai() {
         return () => { active = false; };
     }, []);
 
-    // Fetch or supplement variants
     useEffect(() => {
-        const fetchVariants = async () => {
-            let list = [];
-            try {
-                const apiItems = await getPromotionVariants('');
-                if (apiItems && apiItems.length > 0) {
-                    list = apiItems;
-                } else {
-                    list = DEMO_VARIANTS;
+        const controller = new AbortController();
+        getPromotionVariants('', controller.signal)
+            .then(list => {
+                if (controller.signal.aborted) return;
+                setVariantsList(list);
+                setVariantsCache(Object.fromEntries(list.map(item => [item.id, item])));
+            })
+            .catch(error => {
+                if (!controller.signal.aborted) {
+                    setErrors(previous => ({ ...previous, save: error.message || 'Không tải được phiên bản sản phẩm.' }));
                 }
-            } catch {
-                list = DEMO_VARIANTS;
-            }
-            setVariantsList(list);
-            setVariantsCache(prev => {
-                const map = { ...prev };
-                list.forEach(item => { map[item.id] = item; });
-                DEMO_VARIANTS.forEach(item => { if (!map[item.id]) map[item.id] = item; });
-                return map;
             });
-        };
-        fetchVariants();
+        return () => controller.abort();
     }, []);
 
     const generateCode = () => {
@@ -215,14 +205,12 @@ export default function TaoKhuyenMai() {
         setMethod(newMethod);
         setErrors(prev => ({ ...prev, method: null, gift: null, buy: null }));
         if (newMethod === 'TẶNG SẢN PHẨM') {
-            if (scope === 'DANH_MUC' || scope === 'THUONG_HIEU') {
-                setScope('TOAN_DON');
-            }
+            setScope('PHIEN_BAN');
         }
     };
 
     const getVariantById = (vId) => {
-        return variantsCache[vId] || variantsList.find(v => String(v.id) === String(vId)) || DEMO_VARIANTS.find(v => String(v.id) === String(vId));
+        return variantsCache[vId] || variantsList.find(v => String(v.id) === String(vId));
     };
 
     // Handlers for Buy Variants
@@ -399,100 +387,20 @@ export default function TaoKhuyenMai() {
         setErrors({});
 
         try {
-            const finalLimit = unlimited ? null : Number(limit);
-            const calculatedOffer = method === 'TẶNG SẢN PHẨM'
-                ? 'TẶNG BỘ QUÀ'
-                : (discountKind === 'PERCENT' ? `GIẢM ${discountPercent}%` : `GIẢM ${Number(discountValue).toLocaleString('vi-VN')} đ`);
-
-            const selectedBuyVariants = selectedBuyVariantIds.map(vId => getVariantById(vId)).filter(Boolean);
-            const selectedGiftVariants = selectedGiftVariantIds.map(vId => getVariantById(vId)).filter(Boolean);
-
-            const catObj = categoriesList.find(c => String(c.id) === String(selectedCategory));
-            const brandObj = brandsList.find(b => String(b.id) === String(selectedBrand));
-            const targetText = scope === 'TOAN_DON' 
-                ? 'TỔNG ĐƠN HÀNG' 
-                : scope === 'PHIEN_BAN' 
-                    ? 'PHIÊN BẢN SẢN PHẨM' 
-                    : scope === 'DANH_MUC' 
-                        ? `DANH MỤC (${catObj?.name || selectedCategory})` 
-                        : `THƯƠNG HIỆU (${brandObj?.name || selectedBrand})`;
-
-            const newPromotion = {
-                id: code.trim().toUpperCase(),
-                code: code.trim().toUpperCase(),
-                name: name.trim(),
-                method: method,
-                target: targetText,
-                offer: calculatedOffer,
-                discountValue: discountKind === 'PERCENT' ? Number(discountPercent) : (discountValue ? Number(discountValue) : 0),
-                discountType: discountKind === 'PERCENT' ? 'Giảm theo phần trăm' : 'Giảm tiền trực tiếp',
-                maxDiscount: maxDiscount ? Number(maxDiscount) : null,
-                minOrderValue: minOrderValue ? Number(minOrderValue) : 0,
-                minQuantity: minQuantity ? Number(minQuantity) : 0,
-                startDate: fromDate || '2026-11-01T00:00:00',
-                endDate: toDate || '2026-11-30T23:59:00',
-                maxUsage: finalLimit,
-                usedUsage: 0,
-                holdingCount: 0,
-                releasedCount: 0,
-                remainingUsage: finalLimit,
-                status: computePromotionStatus({
-                    startDate: fromDate || '2026-11-01T00:00:00',
-                    endDate: toDate || '2026-11-30T23:59:00',
-                    savedStatus: 1,
-                    maxUsage: finalLimit,
-                    remainingUsage: finalLimit,
-                }),
-                savedStatus: 1,
-                configVersion: 1,
-                description: description.trim() || 'Chương trình khuyến mại mới tạo',
-                categoryName: catObj?.name || null,
-                categoryId: selectedCategory || null,
-                brandName: brandObj?.name || null,
-                brandId: selectedBrand || null,
-                buyProducts: selectedBuyVariants.map(v => ({
-                    name: v.ten_san_pham,
-                    version: v.ten_phien_ban,
-                    sku: v.ma_vach || v.ma_san_pham,
-                    reqQuantity: buyVariantQuantities[v.id] || 1,
-                })),
-                giftProducts: selectedGiftVariants.map(v => ({
-                    name: v.ten_san_pham,
-                    version: v.ten_phien_ban,
-                    sku: v.ma_vach || v.ma_san_pham,
-                    giftQuantity: giftVariantQuantities[v.id] || 1,
-                })),
-                orders: []
-            };
-
-            // Store in session storage so list page updates immediately
-            addStoredPromotion(newPromotion);
-
-            // Also try POST to backend in background if supported
-            try {
-                await createPromotion(createPromotionBody({
-                    name: name.trim(),
-                    code: code.trim().toUpperCase(),
-                    limit: finalLimit,
-                    unlimited,
-                    fromDate,
-                    toDate,
-                    description: description.trim(),
-                    method,
-                    discountType: scope === 'TOAN_DON' ? 'TOTAL' : 'PRODUCT',
-                    discountValue: discountKind === 'PERCENT' ? Number(discountPercent) : Number(discountValue),
-                    selectedDiscountProducts: selectedBuyVariantIds,
-                    selectedGiftBuyProducts: selectedBuyVariantIds,
-                    giftBuyQuantities: buyVariantQuantities,
-                    selectedGiftReceiveProducts: selectedGiftVariantIds,
-                    giftReceiveQuantities: giftVariantQuantities,
-                }));
-            } catch {
-                // Ignore BE errors in prototype mode
-            }
+            const body = createPromotionBody({
+                name, code, limit, unlimited, fromDate, toDate, description, method,
+                scope, discountKind, discountValue, minOrderValue, minQuantity, maxDiscount,
+                discountType: scope === 'TOAN_DON' ? 'TOTAL' : 'PRODUCT',
+                selectedDiscountProducts: selectedBuyVariantIds,
+                giftBuyQuantities: buyVariantQuantities,
+                selectedGiftBuyProducts: selectedBuyVariantIds,
+                selectedGiftReceiveProducts: selectedGiftVariantIds,
+                giftReceiveQuantities: giftVariantQuantities,
+            });
+            const saved = await createPromotion(body);
 
             navigate('/admin/khuyen-mai/danh-sach-khuyen-mai', {
-                state: { successMessage: `Đã tạo thành công chương trình ${newPromotion.code}!` },
+                state: { successMessage: `Đã tạo thành công chương trình ${saved.ma_chuong_trinh}!` },
             });
         } catch (err) {
             setErrors({ save: err.message || 'Lỗi khi lưu chương trình' });
@@ -794,7 +702,8 @@ export default function TaoKhuyenMai() {
                                         <button
                                             type="button"
                                             className={`btn-toggle-large ${discountKind === 'PERCENT' ? 'active' : ''}`}
-                                            onClick={() => setDiscountKind('PERCENT')}
+                                            disabled
+                                            title="Chưa hỗ trợ khi lưu chương trình"
                                         >
                                             PHẦN TRĂM
                                         </button>
@@ -870,28 +779,11 @@ export default function TaoKhuyenMai() {
                     {/* Scope row: When TẶNG SẢN PHẨM, only show TOÀN ĐƠN and PHIÊN BẢN SẢN PHẨM (Image 1) */}
                     <div className="create-form-field">
                         <label>PHẠM VI ÁP DỤNG <span>*</span></label>
-                        {method === 'TẶNG SẢN PHẨM' ? (
-                            <div className="scope-btn-row" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
-                                <button
-                                    type="button"
-                                    className={`btn-scope-item ${scope === 'TOAN_DON' ? 'active' : ''}`}
-                                    onClick={() => setScope('TOAN_DON')}
-                                >
-                                    TOÀN ĐƠN
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`btn-scope-item ${scope === 'PHIEN_BAN' ? 'active' : ''}`}
-                                    onClick={() => setScope('PHIEN_BAN')}
-                                >
-                                    PHIÊN BẢN SẢN PHẨM
-                                </button>
-                            </div>
-                        ) : (
                             <div className="scope-btn-row">
                                 <button
                                     type="button"
                                     className={`btn-scope-item ${scope === 'TOAN_DON' ? 'active' : ''}`}
+                                    disabled={method === 'TẶNG SẢN PHẨM'}
                                     onClick={() => setScope('TOAN_DON')}
                                 >
                                     TOÀN ĐƠN
@@ -906,19 +798,20 @@ export default function TaoKhuyenMai() {
                                 <button
                                     type="button"
                                     className={`btn-scope-item ${scope === 'DANH_MUC' ? 'active' : ''}`}
-                                    onClick={() => setScope('DANH_MUC')}
+                                    disabled
+                                    title="Chưa hỗ trợ khi lưu chương trình"
                                 >
                                     DANH MỤC
                                 </button>
                                 <button
                                     type="button"
                                     className={`btn-scope-item ${scope === 'THUONG_HIEU' ? 'active' : ''}`}
-                                    onClick={() => setScope('THUONG_HIEU')}
+                                    disabled
+                                    title="Chưa hỗ trợ khi lưu chương trình"
                                 >
                                     THƯƠNG HIỆU
                                 </button>
                             </div>
-                        )}
                     </div>
 
                     {/* Scope === 'DANH_MUC' (Only when CHIẾT KHẤU) */}
@@ -988,7 +881,7 @@ export default function TaoKhuyenMai() {
                             <input
                                 type="number"
                                 value={minOrderValue}
-                                onChange={(e) => setMinOrderValue(e.target.value)}
+                                disabled
                             />
                         </div>
                         <div className="create-form-field">
@@ -996,13 +889,13 @@ export default function TaoKhuyenMai() {
                             <input
                                 type="number"
                                 value={minQuantity}
-                                onChange={(e) => setMinQuantity(e.target.value)}
+                                disabled
                             />
                         </div>
                     </div>
 
                     <div className="create-left-quote">
-                        Ngưỡng tính trên hàng mua đủ điều kiện; không gồm phí giao hàng hoặc dòng quà tặng. Để trống tương đương 0.
+                        API quản trị hiện chưa hỗ trợ lưu ngưỡng tối thiểu tại đây.
                     </div>
 
                     {/* CASE 1: CHIẾT KHẤU + PHIÊN BẢN SẢN PHẨM */}
@@ -1102,37 +995,6 @@ export default function TaoKhuyenMai() {
                         </>
                     )}
 
-                    {/* CASE 3: TẶNG SẢN PHẨM + TOÀN ĐƠN (Only Gift Section) */}
-                    {method === 'TẶNG SẢN PHẨM' && scope === 'TOAN_DON' && (
-                        <div className="sub-section-box">
-                            <div className="sub-section-title">SẢN PHẨM ĐƯỢC TẶNG</div>
-                            <div className="sub-section-label">CHỌN PHIÊN BẢN TẶNG <span>*</span></div>
-
-                            <div className="selected-variants-list">
-                                {selectedGiftVariantIds.map(vId => {
-                                    const variant = getVariantById(vId);
-                                    if (!variant) return null;
-                                    return renderVariantCard(variant, true);
-                                })}
-                            </div>
-
-                            <button
-                                type="button"
-                                className="btn-add-variant-toggle"
-                                onClick={() => setIsGiftPickerOpen(!isGiftPickerOpen)}
-                            >
-                                {isGiftPickerOpen ? '− ĐÓNG BỘ CHỌN' : '+ THÊM PHIÊN BẢN'}
-                            </button>
-
-                            {isGiftPickerOpen && renderInlinePicker(true)}
-
-                            {errors.gift && <div className="error-tip" style={{ marginTop: '10px' }}>{errors.gift}</div>}
-
-                            <div className="sub-section-footnote">
-                                Nhận toàn bộ các dòng quà đã cấu hình.
-                            </div>
-                        </div>
-                    )}
                 </div>
             </div>
 
