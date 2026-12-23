@@ -42,14 +42,14 @@ const NotFoundPage = () => {
   }, []);
 
   const searchKeywords = [
-    'RTX 4090',
-    'Ryzen 9 7950X',
-    'DDR5 RAM',
-    'SSD PCIe 5.0',
-    'Bàn phím cơ',
-    'Chuột gaming',
-    'Mainboard Z790',
-    'PC Build Sẵn',
+    'MacBook Air',
+    'Laptop Gaming',
+    'Laptop Dell',
+    'Laptop Asus',
+    'Laptop Lenovo',
+    'Laptop HP',
+    'Laptop Acer',
+    'Laptop MSI',
   ];
 
   return (
@@ -131,7 +131,7 @@ const NotFoundPage = () => {
           <h2 className="section-title">
             <span>|</span> SẢN PHẨM NỔI BẬT
           </h2>
-          <Link to="/category/linh-kien" className="view-all-link">
+          <Link to="/category/laptop" className="view-all-link">
             XEM TẤT CẢ &rarr;
           </Link>
         </div>

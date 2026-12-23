@@ -354,25 +354,6 @@ export default function TaoKhuyenMai() {
       errs.limit = 'Vui lòng nhập số lượt áp dụng hoặc chọn Không giới hạn';
     }
 
-    if (
-      scope === 'DANH_MUC' ||
-      scope === 'THUONG_HIEU' ||
-      (method === 'CHIẾT KHẤU' && discountKind === 'PERCENT') ||
-      Number(minOrderValue) > 0 ||
-      Number(minQuantity) > 0 ||
-      Number(maxDiscount) > 0
-    ) {
-      errs.save =
-        'API hiện hỗ trợ giảm tiền cố định theo tổng đơn hoặc phiên bản và tặng theo phiên bản. Hãy kiểm tra lại phạm vi và các điều kiện đã chọn.';
-    }
-
-    if (method === 'TẶNG SẢN PHẨM' && !selectedBuyVariantIds.length) {
-      errs.buy = 'Vui lòng chọn phiên bản cần mua.';
-      if (scope !== 'PHIEN_BAN') {
-        errs.save = 'Chọn phạm vi Phiên bản để thiết lập sản phẩm cần mua.';
-      }
-    }
-
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -393,8 +374,15 @@ export default function TaoKhuyenMai() {
           toDate,
           description: description.trim(),
           method,
+          scope,
+          discountKind,
           discountType: scope === 'TOAN_DON' ? 'TOTAL' : 'PRODUCT',
-          discountValue: Number(discountValue),
+          discountValue: discountKind === 'PERCENT' ? Number(discountPercent) : Number(discountValue),
+          maxDiscount: discountKind === 'PERCENT' && maxDiscount !== '' ? Number(maxDiscount) : null,
+          minOrderValue: minOrderValue !== '' ? Number(minOrderValue) : 0,
+          minQuantity: minQuantity !== '' ? Number(minQuantity) : 0,
+          categoryId: scope === 'DANH_MUC' && selectedCategory ? Number(selectedCategory) : null,
+          brandId: scope === 'THUONG_HIEU' && selectedBrand ? Number(selectedBrand) : null,
           selectedDiscountProducts: selectedBuyVariantIds,
           selectedGiftBuyProducts: selectedBuyVariantIds,
           giftBuyQuantities: buyVariantQuantities,
@@ -428,6 +416,9 @@ export default function TaoKhuyenMai() {
     const onQtyChange = isGift ? handleGiftQtyChange : handleBuyQtyChange;
     const onRemove = isGift ? handleRemoveGiftVariant : handleRemoveBuyVariant;
 
+    const stock = variant.ton_co_the_ban ?? variant.so_luong_ton ?? 0;
+    const isSerial = variant.co_quan_ly_serial ?? variant.serial;
+
     return (
       <div key={variant.id} className="selected-variant-card">
         <div className="variant-info-main">
@@ -441,12 +432,12 @@ export default function TaoKhuyenMai() {
             Giá bán lẻ hiện tại: {formatMoney(variant.gia_ban_le)}
           </div>
           <div className="variant-stock-line">
-            {variant.so_luong_ton > 0
-              ? `Tồn có thể bán: ${variant.so_luong_ton}`
+            {stock > 0
+              ? `Tồn có thể bán: ${stock}`
               : 'HẾT HÀNG - CÓ THỂ CẤU HÌNH'}
           </div>
           <div className="variant-tags-line">
-            {variant.serial ? 'Quản lý serial' : 'Không quản lý serial'}
+            {isSerial ? 'Quản lý serial' : 'Không quản lý serial'}
             {variant.extra ? ` · ${variant.extra}` : ''}
           </div>
         </div>
@@ -561,8 +552,8 @@ export default function TaoKhuyenMai() {
                           {item.ma_san_pham} · {item.ma_vach}
                         </div>
                         <div className="picker-item-status">
-                          {item.so_luong_ton > 0
-                            ? `Tồn có thể bán: ${item.so_luong_ton}`
+                          {(item.ton_co_the_ban ?? item.so_luong_ton ?? 0) > 0
+                            ? `Tồn có thể bán: ${item.ton_co_the_ban ?? item.so_luong_ton}`
                             : 'HẾT HÀNG - CÓ THỂ CẤU HÌNH'}
                         </div>
                       </td>

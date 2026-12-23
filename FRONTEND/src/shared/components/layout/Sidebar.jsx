@@ -30,6 +30,23 @@ const IconTongQuat = ({ size }) => (
   </svg>
 );
 
+const IconTrangTinh = ({ size }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="square"
+    strokeLinejoin="miter"
+  >
+    <rect x="3" y="4" width="18" height="16" />
+    <line x1="3" y1="9" x2="21" y2="9" />
+    <line x1="9" y1="9" x2="9" y2="20" />
+  </svg>
+);
+
 const IconBanHang = ({ size }) => (
   <svg
     width={size}
@@ -237,7 +254,7 @@ const menuItems = [
             path: '/kho-hang/quan-ly-phien-ban',
           },
           { id: 'danh-sach-serial', label: 'Danh sách Serial', path: '/kho-hang/danh-sach-serial' },
-          { id: 'thu-hoi-hang', label: 'Thu hồi hàng', path: '/kho-hang/thu-hoi' },
+          // Tạm thời ẩn theo yêu cầu: { id: 'thu-hoi-hang', label: 'Thu hồi hàng', path: '/kho-hang/thu-hoi' },
           { id: 'combo-san-pham', label: 'Combo sản phẩm', path: '/kho-hang/combo-san-pham' },
           { id: 'nhap-hang', label: 'Nhập hàng', path: '/kho-hang/nhap-hang' },
           { id: 'kiem-hang', label: 'Kiểm hàng', path: '/kho-hang/kiem-hang' },
@@ -337,17 +354,18 @@ const menuItems = [
       { id: 'so-quy', label: 'Sổ quỹ', path: '/admin/so-quy-tien-mat/so-quy' },
     ],
   },
-  {
-    id: 'chung-tu',
-    label: 'Quản lý chứng từ',
-    icon: IconDonHang,
-    path: '/admin/chung-tu',
-    expandable: true,
-    subItems: [
-      { id: 'hoa-don', label: 'Quản lý hóa đơn', path: '/admin/chung-tu/hoa-don' },
-      { id: 'phieu', label: 'Quản lý phiếu', path: '/admin/chung-tu/phieu' },
-    ],
-  },
+  // Tạm thời ẩn Quản lý chứng từ theo yêu cầu
+  // {
+  //   id: 'chung-tu',
+  //   label: 'Quản lý chứng từ',
+  //   icon: IconDonHang,
+  //   path: '/admin/chung-tu',
+  //   expandable: true,
+  //   subItems: [
+  //     { id: 'hoa-don', label: 'Quản lý hóa đơn', path: '/admin/chung-tu/hoa-don' },
+  //     { id: 'phieu', label: 'Quản lý phiếu', path: '/admin/chung-tu/phieu' },
+  //   ],
+  // },
   {
     id: 'bao-cao',
     label: 'Báo cáo',
@@ -396,6 +414,13 @@ const menuItems = [
       },
       { id: 'thuong-hieu', label: 'Thương hiệu', path: '/admin/danh-muc/thuong-hieu' },
     ],
+  },
+  {
+    id: 'quan-ly-trang-tinh',
+    label: 'Quản lý trang tĩnh',
+    icon: IconTrangTinh,
+    path: '/admin/quan-ly-trang-tinh',
+    expandable: false,
   },
 ];
 
@@ -451,6 +476,20 @@ export default function Sidebar({ collapsed, mobileOpen = false, onToggle, onNav
   const showDetails = !collapsed || mobileOpen;
 
   const access = useAdminPermissions()?.access;
+  const roleLabel = String(
+    access?.vai_tro?.ten_vai_tro ||
+      access?.vai_tro?.tenVaiTro ||
+      access?.vai_tro?.ma_vai_tro ||
+      currentAccount?.vai_tro?.ten_vai_tro ||
+      currentAccount?.ten_vai_tro ||
+      currentAccount?.tenVaiTro ||
+      (currentAccount?.vaiTro && currentAccount.vaiTro !== 'admin_toan_quyen'
+        ? currentAccount.vaiTro
+        : '') ||
+      'ADMIN'
+  )
+    .trim()
+    .toUpperCase();
   const visibleMenuItems = filterMenuByPermission(menuItems, (path) =>
     canOpenAdminPath(access, path)
   );
@@ -520,7 +559,9 @@ export default function Sidebar({ collapsed, mobileOpen = false, onToggle, onNav
         {showDetails && (
           <div className="sidebar__brand">
             <span className="sidebar__logo">RUVENTU</span>
-            <span className="sidebar__admin-badge">ADMIN</span>
+            <span className="sidebar__admin-badge" title={roleLabel}>
+              {roleLabel}
+            </span>
           </div>
         )}
       </div>

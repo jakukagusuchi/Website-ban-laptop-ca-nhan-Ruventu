@@ -395,6 +395,7 @@
 .returns-table-scroll {
   width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   border: 1px solid #111;
   background: #fff;
 }
@@ -738,6 +739,7 @@
 .returns-modal-table-wrap {
   width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   border: 1px solid #000;
 }
 

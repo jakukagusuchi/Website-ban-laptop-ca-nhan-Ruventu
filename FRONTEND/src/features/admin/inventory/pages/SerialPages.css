@@ -703,6 +703,7 @@
   .serial-stats {
     width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
   }
   .serial-toolbar {
     flex-wrap: wrap;

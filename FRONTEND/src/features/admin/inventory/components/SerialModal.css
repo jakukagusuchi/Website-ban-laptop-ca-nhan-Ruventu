@@ -114,8 +114,9 @@ body.serial-modal-open .add-product-page {
   border-bottom: 1px solid #e5e7eb;
   padding: 10px 20px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 10px 16px;
   font-size: 12.5px;
   flex-shrink: 0;
 }
@@ -239,6 +240,7 @@ body.serial-modal-open .add-product-page {
 
 .serial-input-row__input {
   flex: 1;
+  min-width: 0;
   height: 36px;
   border: none;
   outline: none;
@@ -390,8 +392,10 @@ body.serial-modal-open .add-product-page {
   border-top: 1px solid #e5e7eb;
   padding: 12px 20px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   background: #ffffff;
   flex-shrink: 0;
 }
@@ -461,4 +465,43 @@ body.serial-modal-open .add-product-page {
   border-color: #d1d5db;
   color: #9ca3af;
   cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .serial-modal-overlay {
+    padding: 10px;
+  }
+
+  .serial-modal-header,
+  .serial-modal-statusbar,
+  .serial-modal-footer {
+    padding: 10px 14px;
+  }
+
+  .serial-progress-wrap {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .serial-progress-bar {
+    flex: 1;
+    width: auto;
+  }
+
+  .serial-modal-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+    max-height: none;
+    gap: 16px;
+  }
+
+  .serial-footer-actions {
+    width: 100%;
+  }
+
+  .btn-modal-cancel,
+  .btn-modal-confirm {
+    flex: 1;
+    text-align: center;
+  }
 }

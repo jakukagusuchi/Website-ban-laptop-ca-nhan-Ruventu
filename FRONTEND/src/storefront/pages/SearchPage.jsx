@@ -129,11 +129,11 @@ const SearchPage = ({ categorySlug } = {}) => {
   const categories = facets(catalogOptions.categories, 'tenDanhMuc', 'categoryId');
 
   const suggestedKeywords = [
-    "RTX 4090",
-    "Ryzen 9",
-    "Mainboard Z790",
-    "Chuột gaming",
-    "Bàn phím cơ",
+    "MacBook",
+    "Laptop Gaming",
+    "Laptop Dell",
+    "Laptop Asus",
+    "Laptop Lenovo",
   ];
 
   const handleBrandChange = (brandName) => {

@@ -43,6 +43,7 @@
 
 .sold-devices-scroll {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .sold-devices-table {

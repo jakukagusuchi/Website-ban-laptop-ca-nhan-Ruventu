@@ -231,12 +231,14 @@ export default function DanhSachSerial() {
           </FilterDropdown>
 
           <div className="serial-toolbar-actions admin-page-actions admin-toolbar-actions">
+            {/* Tạm thời ẩn Thu hồi hàng theo yêu cầu
             <AdminPageAction
               icon="return"
               onClick={() => navigate('/kho-hang/thu-hoi')}
             >
               Thu hồi hàng
             </AdminPageAction>
+            */}
 
             <AdminPageAction variant="utility" icon="download" onClick={exportExcel}>Xuất Excel</AdminPageAction>
           </div>

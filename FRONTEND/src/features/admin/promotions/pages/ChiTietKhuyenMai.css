@@ -21,6 +21,7 @@
 
 .promo-detail-shell .w-shell-tabs {
     overflow-x: auto;
+    overflow-y: hidden;
 }
 
 .promo-detail-grid--full {

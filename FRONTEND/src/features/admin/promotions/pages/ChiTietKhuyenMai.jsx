@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import {
   getPromotion,
+  getPromotionOrders,
+  getPromotionStatistics,
   updatePromotion,
   deletePromotion,
   setPromotionStatus,
@@ -99,11 +101,20 @@ export default function ChiTietKhuyenMai() {
   const [orderStatusFilter, setOrderStatusFilter] = useState('ALL');
   const [orderFromDate, setOrderFromDate] = useState('');
   const [orderToDate, setOrderToDate] = useState('');
+  const [apiOrders, setApiOrders] = useState(null);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState('');
 
   // Tab 4: Statistics Report states
-  const [statFromDate, setStatFromDate] = useState('2026-11-01');
-  const [statToDate, setStatToDate] = useState('2026-11-02');
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const monthStartStr = `${todayStr.slice(0, 7)}-01`;
+  const [statFromDate, setStatFromDate] = useState(monthStartStr);
+  const [statToDate, setStatToDate] = useState(todayStr);
   const [hasCalculatedStats, setHasCalculatedStats] = useState(true);
+  const [statsQueryTick, setStatsQueryTick] = useState(0);
+  const [apiStats, setApiStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [statsError, setStatsError] = useState('');
 
   const resetEditForm = (item) => {
     if (!item) return;
@@ -150,6 +161,100 @@ export default function ChiTietKhuyenMai() {
     fetchPromoData(controller.signal);
     return () => controller.abort();
   }, [id, reloadTick]);
+
+  useEffect(() => {
+    if (activeTab !== 'DON_HANG' || !promo?.raw?.id) return;
+    const controller = new AbortController();
+    const usageStatusParam =
+      orderStatusFilter === 'Đã sử dụng'
+        ? 'DA_SU_DUNG'
+        : orderStatusFilter === 'Đang giữ'
+          ? 'GIU_CHO'
+          : orderStatusFilter === 'Đã giải phóng'
+            ? 'DA_GIAI_PHONG'
+            : 'ALL';
+
+    setOrdersLoading(true);
+    setOrdersError('');
+    const timer = setTimeout(() => {
+      getPromotionOrders(
+        promo.raw.id,
+        {
+          keyword: orderSearch,
+          status: usageStatusParam,
+          fromDate: orderFromDate,
+          toDate: orderToDate,
+          page: 0,
+          limit: 50,
+        },
+        controller.signal
+      )
+        .then((res) => {
+          if (controller.signal.aborted) return;
+          const mapped = (res?.items || []).map((item) => ({
+            code: item.ma_don_hang,
+            snapshotText: `Snapshot: ${item.ma_chuong_trinh || promo.code} v${item.phien_ban_cau_hinh ?? 1}`,
+            channel: item.loai_don_hang === 'ONLINE' ? 'Online' : 'Tại quầy',
+            customer: item.ten_nguoi_nhan || 'Khách vãng lai',
+            phone: item.sdt_nguoi_nhan || '',
+            createdAt: item.ngay_tao_don
+              ? new Date(item.ngay_tao_don).toLocaleString('vi-VN')
+              : '—',
+            orderStatus: item.trang_thai_don_hang,
+            usageStatus:
+              item.trang_thai_ap_dung === 'DA_SU_DUNG'
+                ? 'Đã sử dụng'
+                : item.trang_thai_ap_dung === 'GIU_CHO'
+                  ? 'Đang giữ'
+                  : 'Đã giải phóng',
+            discountAmount: `${Number(item.so_tien_giam || 0).toLocaleString('vi-VN')} đ`,
+            giftName:
+              (item.qua_tang || [])
+                .map((g) => `PB #${g.phien_ban_id} x${g.so_luong}`)
+                .join(', ') || '—',
+          }));
+          setApiOrders(mapped);
+        })
+        .catch((err) => {
+          if (!controller.signal.aborted) {
+            setOrdersError(err.message || 'Không tải được danh sách đơn hàng áp dụng.');
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setOrdersLoading(false);
+        });
+    }, 200);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [activeTab, promo?.raw?.id, promo?.code, orderSearch, orderStatusFilter, orderFromDate, orderToDate]);
+
+  useEffect(() => {
+    if (activeTab !== 'THONG_KE' || !promo?.raw?.id || !hasCalculatedStats) return;
+    if (!statFromDate || !statToDate) return;
+    const controller = new AbortController();
+    setStatsLoading(true);
+    setStatsError('');
+    getPromotionStatistics(
+      promo.raw.id,
+      { fromDate: statFromDate, toDate: statToDate },
+      controller.signal
+    )
+      .then((res) => {
+        if (!controller.signal.aborted) setApiStats(res);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setStatsError(err.message || 'Không tải được thống kê khuyến mại.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setStatsLoading(false);
+      });
+    return () => controller.abort();
+  }, [activeTab, promo?.raw?.id, hasCalculatedStats, statsQueryTick, statFromDate, statToDate]);
 
   const handleToggleStatus = async () => {
     if (!canEditPromotion || busy) return;
@@ -410,7 +515,7 @@ export default function ChiTietKhuyenMai() {
           })) || [];
 
   // Filter applied orders for Tab 3
-  const rawOrders = promo.orders || [];
+  const rawOrders = promo.raw?.id && apiOrders !== null ? apiOrders : promo.orders || [];
   const filteredOrders = rawOrders.filter((order) => {
     if (orderSearch.trim()) {
       const q = orderSearch.trim().toLowerCase();
@@ -987,7 +1092,13 @@ export default function ChiTietKhuyenMai() {
 
                 <WarrantyPanel
                   title="DANH SÁCH ĐƠN HÀNG ÁP DỤNG"
-                  note={`Tìm thấy ${filteredOrders.length} đơn hàng khớp với bộ lọc hiện tại.`}
+                  note={
+                    ordersLoading
+                      ? 'Đang tải danh sách đơn hàng áp dụng...'
+                      : ordersError
+                        ? ordersError
+                        : `Tìm thấy ${filteredOrders.length} đơn hàng khớp với bộ lọc hiện tại.`
+                  }
                 >
                   <WarrantyTable
                     columns={[
@@ -1082,11 +1193,16 @@ export default function ChiTietKhuyenMai() {
                     <button
                       type="button"
                       className="w-shell-button w-shell-button--black"
-                      onClick={() => setHasCalculatedStats(true)}
+                      disabled={statsLoading}
+                      onClick={() => {
+                        setHasCalculatedStats(true);
+                        setStatsQueryTick((v) => v + 1);
+                      }}
                     >
-                      XEM THỐNG KÊ
+                      {statsLoading ? 'ĐANG TẢI...' : 'XEM THỐNG KÊ'}
                     </button>
                   </div>
+                  {statsError && <p className="w-shell-note" style={{ color: '#dc2626', marginTop: 8 }}>{statsError}</p>}
                 </WarrantyPanel>
 
                 {!hasCalculatedStats ? (
@@ -1106,15 +1222,15 @@ export default function ChiTietKhuyenMai() {
                       <div className="promo-stat-grid-3">
                         <div className="promo-stat-card-highlight">
                           <span>ĐANG GIỮ</span>
-                          <strong>{promo.holdingCount || 0}</strong>
+                          <strong>{apiStats?.luot_toan_bo_hien_tai?.GIU_CHO ?? promo.holdingCount ?? 0}</strong>
                         </div>
                         <div className="promo-stat-card-highlight">
                           <span>ĐÃ SỬ DỤNG</span>
-                          <strong>{promo.usedUsage || 0}</strong>
+                          <strong>{apiStats?.luot_toan_bo_hien_tai?.DA_SU_DUNG ?? promo.usedUsage ?? 0}</strong>
                         </div>
                         <div className="promo-stat-card-highlight">
                           <span>ĐÃ GIẢI PHÓNG</span>
-                          <strong>{promo.releasedCount || 0}</strong>
+                          <strong>{apiStats?.luot_toan_bo_hien_tai?.DA_GIAI_PHONG ?? promo.releasedCount ?? 0}</strong>
                         </div>
                       </div>
                     </WarrantyPanel>
@@ -1126,26 +1242,28 @@ export default function ChiTietKhuyenMai() {
                       <div className="promo-stat-grid-3" style={{ marginBottom: '16px' }}>
                         <div className="promo-stat-card-highlight">
                           <span>ĐANG GIỮ</span>
-                          <strong>0</strong>
+                          <strong>{apiStats?.don_chot_uu_dai_trong_ky?.GIU_CHO ?? 0}</strong>
                         </div>
                         <div className="promo-stat-card-highlight">
                           <span>ĐÃ SỬ DỤNG</span>
-                          <strong>0</strong>
+                          <strong>{apiStats?.don_chot_uu_dai_trong_ky?.DA_SU_DUNG ?? 0}</strong>
                         </div>
                         <div className="promo-stat-card-highlight">
                           <span>ĐÃ GIẢI PHÓNG</span>
-                          <strong>0</strong>
+                          <strong>{apiStats?.don_chot_uu_dai_trong_ky?.DA_GIAI_PHONG ?? 0}</strong>
                         </div>
                       </div>
 
                       <div className="promo-stat-grid-2">
                         <div className="promo-stat-card-highlight">
                           <span>TIỀN GIẢM LÚC GIAO · ĐƠN ĐÃ SỬ DỤNG</span>
-                          <strong>0 đ</strong>
+                          <strong>
+                            {`${Number(apiStats?.don_chot_uu_dai_trong_ky?.tien_giam_luc_ban_cua_don_da_su_dung || 0).toLocaleString('vi-VN')} đ`}
+                          </strong>
                         </div>
                         <div className="promo-stat-card-highlight">
                           <span>SỐ QUÀ ĐÃ GIAO · ĐƠN ĐÃ SỬ DỤNG</span>
-                          <strong>0</strong>
+                          <strong>{apiStats?.don_chot_uu_dai_trong_ky?.so_luong_qua_da_giao_cua_don_da_su_dung ?? 0}</strong>
                         </div>
                       </div>
                     </WarrantyPanel>
@@ -1154,12 +1272,22 @@ export default function ChiTietKhuyenMai() {
                       title="QUÀ ĐÃ GIAO THEO CHỨNG TỪ"
                       note="Chi tiết các chứng từ xuất kho quà tặng phát sinh từ chương trình."
                     >
-                      <p
-                        className="w-shell-note"
-                        style={{ textAlign: 'center', padding: '20px 0' }}
-                      >
-                        Không có dòng quà giao đã được ghi nhận trong nguồn báo cáo.
-                      </p>
+                      {apiStats?.don_chot_uu_dai_trong_ky?.qua_da_giao?.length > 0 ? (
+                        <WarrantyTable
+                          columns={['PHIÊN BẢN QUÀ TẶNG', 'SỐ LƯỢNG ĐÃ GIAO']}
+                          rows={apiStats.don_chot_uu_dai_trong_ky.qua_da_giao.map((gift) => [
+                            `Phiên bản #${gift.phien_ban_id}`,
+                            gift.so_luong,
+                          ])}
+                        />
+                      ) : (
+                        <p
+                          className="w-shell-note"
+                          style={{ textAlign: 'center', padding: '20px 0' }}
+                        >
+                          Không có dòng quà giao đã được ghi nhận trong nguồn báo cáo.
+                        </p>
+                      )}
                     </WarrantyPanel>
 
                     {/* Audit Footnotes */}

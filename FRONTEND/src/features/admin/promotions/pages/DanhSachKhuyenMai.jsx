@@ -82,7 +82,10 @@ export default function DanhSachKhuyenMai() {
             {
               keyword: searchQuery,
               method: methodFilter,
+              target: scopeFilter,
               status: statusFilter,
+              fromDate: fromDateFilter,
+              toDate: toDateFilter,
               page: 0,
               limit: 100,
             },
@@ -149,7 +152,7 @@ export default function DanhSachKhuyenMai() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery, methodFilter, statusFilter]);
+  }, [searchQuery, methodFilter, scopeFilter, statusFilter, fromDateFilter, toDateFilter]);
 
   // Apply Client-Side Filtering for scope, fromDate, toDate & search query
   const filteredPromotions = useMemo(() => {
@@ -406,10 +409,7 @@ export default function DanhSachKhuyenMai() {
             <thead>
               <tr>
                 <th>MÃ / TÊN CHƯƠNG TRÌNH</th>
-                <th>PHƯƠNG THỨC</th>
-                <th>PHẠM VI ÁP DỤNG</th>
                 <th>ƯU ĐÃI</th>
-                <th>THỜI GIAN</th>
                 <th>LƯỢT CÒN LẠI</th>
                 <th>TRẠNG THÁI</th>
                 <th>THAO TÁC</th>
@@ -418,13 +418,13 @@ export default function DanhSachKhuyenMai() {
             <tbody>
               {loading && !promotions.length ? (
                 <tr>
-                  <td colSpan="8" className="promo-table-notice">
+                  <td colSpan="5" className="promo-table-notice">
                     <LoadingSpinner text="Đang tải danh sách khuyến mại..." size="md" />
                   </td>
                 </tr>
               ) : error ? (
                 <tr>
-                  <td colSpan="8" className="promo-table-notice error-notice">
+                  <td colSpan="5" className="promo-table-notice error-notice">
                     {error}
                   </td>
                 </tr>
@@ -436,21 +436,8 @@ export default function DanhSachKhuyenMai() {
                       <div className="promo-name-sub">{promo.name}</div>
                     </td>
 
-                    <td className="promo-col-method">
-                      <div className="promo-cell-bold">{promo.method}</div>
-                    </td>
-
-                    <td className="promo-col-scope">
-                      <div className="promo-cell-bold">{promo.target}</div>
-                    </td>
-
                     <td className="promo-col-offer">
                       <div className="promo-cell-bold">{getOfferText(promo)}</div>
-                    </td>
-
-                    <td className="promo-col-time">
-                      <div className="promo-time-row">Từ {formatDateTime(promo.startDate)}</div>
-                      <div className="promo-time-row">Đến {formatDateTime(promo.endDate)}</div>
                     </td>
 
                     <td className="promo-col-usage">
@@ -490,7 +477,7 @@ export default function DanhSachKhuyenMai() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="8">
+                  <td colSpan="5">
                     <div className="promo-empty-state">
                       <p>KHÔNG TÌM THẤY CHƯƠNG TRÌNH KHUYẾN MẠI PHÙ HỢP</p>
                       <button

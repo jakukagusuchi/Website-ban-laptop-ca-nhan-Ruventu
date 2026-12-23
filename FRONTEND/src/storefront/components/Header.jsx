@@ -14,7 +14,12 @@ import "./Header.css";
 import logo from "../assets/reventu.png";
 import CartDrawer from "./CartDrawer";
 import NavMenu from "./NavMenu";
-import CatalogNavigation from "./CatalogNavigation";
+import { CatalogNavGroup } from "./CatalogNavigation";
+import {
+  loadStaticNavItems,
+  STATIC_NAV_ITEMS_EVENT,
+  STATIC_NAV_ITEMS_STORAGE_KEY,
+} from "../../shared/staticNavItems";
 import FontSwitcher from "../../shared/components/ui/FontSwitcher";
 import { productService, toProductCard } from "../../shared/services/productService";
 import { cartService } from "../../shared/services/cartService";
@@ -35,8 +40,22 @@ const Header = () => {
   const [headerVisible, setHeaderVisible] = useState(true);
   const [isCompact, setIsCompact] = useState(false);
   const [spacerHeight, setSpacerHeight] = useState(0);
+  const [navItems, setNavItems] = useState(loadStaticNavItems);
   const lastScrollY = useRef(0);
   const isCompactRef = useRef(false);
+
+  useEffect(() => {
+    const syncNav = () => setNavItems(loadStaticNavItems());
+    const handleStorage = (event) => {
+      if (event.key === STATIC_NAV_ITEMS_STORAGE_KEY) syncNav();
+    };
+    window.addEventListener(STATIC_NAV_ITEMS_EVENT, syncNav);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener(STATIC_NAV_ITEMS_EVENT, syncNav);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
 
   const [user, setUser] = useState(() => {
     try {
@@ -276,7 +295,7 @@ const Header = () => {
               >
                 <input
                   type="text"
-                  placeholder="Tìm kiếm sản phẩm..."
+                  placeholder="Tìm kiếm laptop theo hãng, dòng máy..."
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -485,55 +504,84 @@ const Header = () => {
         <nav className="navbar">
           <div className="container nav-container">
             <ul className="nav-links">
-              <CatalogNavigation />
-
-              {/* ================= BUILD PC ================= */}
-              <NavMenu label="Build PC" to="/build-pc">
-                  <div className="mega-menu-content">
-                    <div className="mega-col">
-                      <ul>
-                        <li>
-                          <span aria-disabled="true" title="Chưa có chế độ gợi ý theo ngân sách">Build PC theo Ngân sách</span>
-                        </li>
-
-                        <li>
-                          <span aria-disabled="true" title="Chưa có chế độ gợi ý theo nhu cầu">Build PC theo Nhu cầu</span>
-                        </li>
-
-                        <li>
-                          <Link to="/category/pc-build">
-                            PC build sẵn
-                          </Link>
-                        </li>
-
-                        <li>
-                          <span aria-disabled="true" title="Chưa có danh mục PC văn phòng riêng">PC Văn phòng lắp ráp sẵn</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-              </NavMenu>
-
-              {/* ================= KHÁC ================= */}
-              <li>
-                <NavLink
-                  to="/promotions"
-                  className={({ isActive }) =>
-                    isActive ? "highlight active" : "highlight"
+              {navItems
+                .filter((item) => item.visible !== false)
+                .map((item) => {
+                  if (item.type === "catalog") {
+                    return (
+                      <CatalogNavGroup
+                        key={item.id}
+                        slug={item.slug}
+                        title={item.label}
+                      />
+                    );
                   }
-                >
-                  Khuyến Mãi
-                </NavLink>
-              </li>
+                  if (item.type === "builtin" && item.key === "build-pc") {
+                    return (
+                      <NavMenu
+                        key={item.id}
+                        label={item.label || "Build PC"}
+                        to={item.to || "/build-pc"}
+                      >
+                        <div className="mega-menu-content">
+                          <div className="mega-col">
+                            <ul>
+                              <li>
+                                <span
+                                  aria-disabled="true"
+                                  title="Chưa có chế độ gợi ý theo ngân sách"
+                                >
+                                  Build PC theo Ngân sách
+                                </span>
+                              </li>
 
-              <li>
-                <NavLink
-                  to="/warranty-lookup"
-                  className={({ isActive }) => (isActive ? "active" : "")}
-                >
-                  Tra Cứu Bảo Hành
-                </NavLink>
-              </li>
+                              <li>
+                                <span
+                                  aria-disabled="true"
+                                  title="Chưa có chế độ gợi ý theo nhu cầu"
+                                >
+                                  Build PC theo Nhu cầu
+                                </span>
+                              </li>
+
+                              <li>
+                                <Link to="/category/pc-build">
+                                  PC build sẵn
+                                </Link>
+                              </li>
+
+                              <li>
+                                <span
+                                  aria-disabled="true"
+                                  title="Chưa có danh mục PC văn phòng riêng"
+                                >
+                                  PC Văn phòng lắp ráp sẵn
+                                </span>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </NavMenu>
+                    );
+                  }
+                  return (
+                    <li key={item.id}>
+                      <NavLink
+                        to={item.to || "/"}
+                        className={({ isActive }) =>
+                          [
+                            item.highlight ? "highlight" : "",
+                            isActive ? "active" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                    </li>
+                  );
+                })}
             </ul>
 
             <div className="hotline">

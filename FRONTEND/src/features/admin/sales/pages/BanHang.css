@@ -78,6 +78,7 @@
   border-bottom: 2px solid #111;
   background: #fafafa;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .pos-tabs button {
   min-height: 36px;
@@ -611,13 +612,20 @@
   padding: 0;
 }
 .pos-promotion-card {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   width: 100%;
   border: 1px solid #e5e7eb;
   background: white;
   text-align: left;
-  padding: 6px 8px;
+  padding: 8px 10px;
   margin-top: 4px;
+}
+.pos-promotion-card__info {
+  min-width: 0;
+  flex: 1;
 }
 .pos-promotion-card strong {
   display: block;
@@ -629,6 +637,26 @@
   font-size: 10px;
   color: #6b7280;
   margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.pos-promotion-card__badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 7px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pos-promotion-card__badge--discount {
+  color: var(--color-brand-red, #e31e24);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+.pos-promotion-card__badge--gift {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  text-transform: uppercase;
 }
 .pos-promotion-card.is-selected {
   background: #0a0a0a;
@@ -637,6 +665,16 @@
 }
 .pos-promotion-card.is-selected small {
   color: #ccc;
+}
+.pos-promotion-card.is-selected .pos-promotion-card__badge--discount {
+  background: var(--color-brand-red, #e31e24);
+  border-color: var(--color-brand-red, #e31e24);
+  color: #fff;
+}
+.pos-promotion-card.is-selected .pos-promotion-card__badge--gift {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
 }
 .pos-promotion-note {
   font-size: 10px;

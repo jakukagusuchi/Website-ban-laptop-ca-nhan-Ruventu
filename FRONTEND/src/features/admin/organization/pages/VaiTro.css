@@ -213,6 +213,7 @@
 .role-matrix-scroll {
   width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .role-matrix {
   width: 100%;

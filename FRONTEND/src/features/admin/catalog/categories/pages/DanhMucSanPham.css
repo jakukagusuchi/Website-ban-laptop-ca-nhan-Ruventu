@@ -144,6 +144,7 @@
 .category-table-wrap {
   border: 2px solid #111;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .admin-app .category-page .admin-table-scroll > .category-table {
   min-width: 1145px;
@@ -727,6 +728,7 @@
 }
 .category-detail-table-wrap {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .category-detail-table-wrap table {
   width: 100%;

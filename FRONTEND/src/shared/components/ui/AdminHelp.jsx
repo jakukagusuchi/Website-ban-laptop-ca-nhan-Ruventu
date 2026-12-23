@@ -59,7 +59,11 @@ export default function AdminHelp({ children }) {
         aria-describedby={position ? id : undefined}
         onFocus={show}
         onBlur={() => setPosition(null)}
-        onClick={show}
+        onClick={event => {
+          event.preventDefault();
+          event.stopPropagation();
+          show();
+        }}
         onPointerEnter={event => { if (event.pointerType === 'mouse') show(); }}
         onPointerLeave={event => {
           if (event.pointerType === 'mouse' && !tooltip.current?.contains(event.relatedTarget)) setPosition(null);

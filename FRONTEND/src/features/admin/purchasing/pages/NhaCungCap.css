@@ -125,6 +125,7 @@
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   border: 2px solid #0a0a0a;
 }
 .supplier-table,
@@ -346,6 +347,7 @@
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .supplier-history thead {
   color: #777e87;

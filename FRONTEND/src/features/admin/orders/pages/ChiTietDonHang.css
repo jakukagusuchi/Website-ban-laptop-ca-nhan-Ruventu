@@ -79,18 +79,47 @@
 
 .admin-order-detail .order-detail-tabs {
   --w-red: var(--color-brand-red, #e31e24);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  padding: 0 24px;
   border-top: 0;
-  padding-inline: 24px;
+  border-bottom: 2px solid #111;
+  background: #fff;
 }
 
 .admin-order-detail .order-detail-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   min-height: 42px;
-  cursor: pointer;
+  padding: 12px 18px;
+  border: 0;
+  border-right: 1px solid #ddd;
+  border-bottom: 3px solid transparent;
+  background: #fff;
   color: #555;
+  font-size: calc(11px * var(--project-font-scale, 1));
+  font-weight: var(--admin-weight-semibold, 600);
+  line-height: 1.35;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.admin-order-detail .order-detail-tabs button > svg {
+  flex-shrink: 0;
+}
+
+.admin-order-detail .order-detail-tabs button:hover:not([aria-current='page']) {
+  color: #111;
+  background: #f8f8f8;
 }
 
 .admin-order-detail .order-detail-tabs button[aria-current='page'] {
   color: #fff;
+  border-bottom-color: var(--w-red);
+  background: #111;
 }
 
 .admin-order-detail .order-detail-tabs button:focus-visible {
@@ -102,11 +131,14 @@
   .admin-order-detail .order-detail-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
+    overflow-y: hidden;
     padding-inline: 10px;
   }
 
   .admin-order-detail .order-detail-tabs button {
     flex-shrink: 0;
+    padding: 12px 12px;
+    font-size: calc(10px * var(--project-font-scale, 1));
   }
 }
 
@@ -1846,6 +1878,7 @@
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .admin-app .admin-order-detail :is(.order-record-scroll, .order-collapsible-summary):focus-visible {

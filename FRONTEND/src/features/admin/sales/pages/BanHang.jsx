@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   HiOutlineCheck,
+  HiOutlineGift,
   HiOutlinePlus,
   HiOutlineSearch,
   HiOutlineShoppingCart,
@@ -43,12 +44,56 @@ import './BanHang.css';
 import { FormDropdown } from '../../../../shared/components/ui/FilterDropdown';
 
 import { readCurrentUser } from '../../../../auth/backendAuth';
+import { getPromotions } from '../../promotions/api/promotionApi';
 
 import { hasAdminPermission } from '../../../../auth/roleModel';
 import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
 import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
 
 const money = (value) => (value == null ? '—' : `${Number(value).toLocaleString('vi-VN')}đ`);
+
+function getPromotionBadgeInfo(
+  promotion,
+  { selectedCode, discountAmount, subtotal, hasGiftLine, detailsByCode }
+) {
+  const code = promotion?.ma_chuong_trinh || '';
+  const detail =
+    promotion?.phuong_thuc_khuyen_mai
+      ? promotion
+      : detailsByCode?.[code] || detailsByCode?.[code.toUpperCase()];
+
+  if (detail?.phuong_thuc_khuyen_mai === 'TANG_SAN_PHAM') {
+    return { text: 'Tặng', kind: 'gift' };
+  }
+
+  if (selectedCode && selectedCode === code) {
+    if (Number(discountAmount) > 0) {
+      return { text: `-${money(discountAmount)}`, kind: 'discount' };
+    }
+    if (hasGiftLine) {
+      return { text: 'Tặng', kind: 'gift' };
+    }
+  }
+
+  const value = Number(detail?.gia_tri_khuyen_mai);
+  if (!Number.isFinite(value) || value <= 0) return null;
+
+  if (detail?.loai_chiet_khau === 'SO_TIEN') {
+    return { text: `-${money(value)}`, kind: 'discount' };
+  }
+
+  if (detail?.loai_chiet_khau === 'PHAN_TRAM') {
+    if (detail?.doi_tuong_khuyen_mai === 'TONG_DON' && Number(subtotal) > 0) {
+      const raw = Math.round((Number(subtotal) * value) / 100);
+      const maxCap = Number(detail?.muc_giam_toi_da);
+      const amount = Number.isFinite(maxCap) && maxCap > 0 ? Math.min(raw, maxCap) : raw;
+      return { text: `-${money(amount)}`, kind: 'discount' };
+    }
+    return { text: `-${value}%`, kind: 'discount' };
+  }
+
+  return null;
+}
 const productName = (product) => product.name || product.tenSanPham;
 const productCode = (product) =>
   [product.code || product.maSanPham, product.variant].filter(Boolean).join(' · ');
@@ -180,6 +225,35 @@ export default function BanHang() {
   const order = orders.find((item) => item.id === activeId) || orders[0] || createOrder(1);
   const [previewState, setPreviewState] = useState({});
   const [previewRevision, setPreviewRevision] = useState(0);
+  const [promotionDetailsByCode, setPromotionDetailsByCode] = useState({});
+
+  useEffect(() => {
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const map = {};
+        for (let page = 0, pages = 1; page < pages && page < 10; page += 1) {
+          const data = await getPromotions(
+            { status: 'DANG_AP_DUNG', page, limit: 100 },
+            controller.signal
+          );
+          for (const item of data?.items || []) {
+            if (item?.ma_chuong_trinh) {
+              map[item.ma_chuong_trinh] = item;
+              map[String(item.ma_chuong_trinh).toUpperCase()] = item;
+            }
+          }
+          pages = Number(data?.pagination?.total_pages) || 1;
+        }
+        if (!controller.signal.aborted) {
+          setPromotionDetailsByCode(map);
+        }
+      } catch {
+        // Optional metadata lookup; ignore errors so POS remains uninterrupted.
+      }
+    })();
+    return () => controller.abort();
+  }, []);
   const previewSignature =
     salesOptions && order.cart.length
       ? JSON.stringify(buildPosPreviewBody(order, salesOptions))
@@ -1189,7 +1263,7 @@ export default function BanHang() {
                     .filter((line) => line.la_qua_tang)
                     .map((line) => (
                       <tr key={line.ma_dong} className="pos-gift-row">
-                        <td>🎁</td>
+                        <td><HiOutlineGift size={16} aria-hidden="true" /></td>
                         <td>
                           <strong>Quà tặng khuyến mại</strong>
                           <small>Phiên bản #{line.phien_ban_id}</small>
@@ -1307,24 +1381,45 @@ export default function BanHang() {
                     {previewState.error}
                   </p>
                 )}
-                {(order.promotions || []).map((promotion) => (
-                  <button
-                    key={promotion.ma_chuong_trinh}
-                    type="button"
-                    aria-pressed={order.promotion === promotion.ma_chuong_trinh}
-                    className={`pos-promotion-card ${order.promotion === promotion.ma_chuong_trinh ? 'is-selected' : ''}`}
-                    onClick={() => {
-                      patch({
-                        promotion: promotion.ma_chuong_trinh,
-                        discount: 0,
-                      });
-                      setCheckoutError('');
-                    }}
-                  >
-                    <strong>{promotion.ma_chuong_trinh}</strong>
-                    <small>{promotion.ten_chuong_trinh}</small>
-                  </button>
-                ))}
+                {(order.promotions || []).map((promotion) => {
+                  const badge = getPromotionBadgeInfo(promotion, {
+                    selectedCode: order.promotion,
+                    discountAmount: totals.discountAmount,
+                    subtotal: totals.subtotal,
+                    hasGiftLine: Boolean(
+                      previewReady &&
+                        order.preview?.data?.san_pham?.some((line) => line.la_qua_tang)
+                    ),
+                    detailsByCode: promotionDetailsByCode,
+                  });
+                  return (
+                    <button
+                      key={promotion.ma_chuong_trinh}
+                      type="button"
+                      aria-pressed={order.promotion === promotion.ma_chuong_trinh}
+                      className={`pos-promotion-card ${order.promotion === promotion.ma_chuong_trinh ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        patch({
+                          promotion: promotion.ma_chuong_trinh,
+                          discount: 0,
+                        });
+                        setCheckoutError('');
+                      }}
+                    >
+                      <span className="pos-promotion-card__info">
+                        <strong>{promotion.ma_chuong_trinh}</strong>
+                        <small>{promotion.ten_chuong_trinh}</small>
+                      </span>
+                      {badge && (
+                        <span
+                          className={`pos-promotion-card__badge pos-promotion-card__badge--${badge.kind}`}
+                        >
+                          {badge.text}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
                 {previewReady && !order.promotions?.length && (
                   <p className="pos-promotion-note">Không có chương trình khả dụng cho giỏ hàng.</p>
                 )}

@@ -925,6 +925,7 @@
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .return-table {
   width: 100%;
@@ -1073,6 +1074,7 @@
 }
 .purchase-card .form-card__body {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .purchase-form-table,
 .purchase-detail-table,
@@ -1242,6 +1244,7 @@
 .purchase-form-table-wrap {
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .purchase-create-page .purchase-autocomplete {
   min-width: 0;
@@ -1291,6 +1294,7 @@
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .purchase-detail-page :is(.purchase-detail-table-scroll, .purchase-received-serials):focus-visible {

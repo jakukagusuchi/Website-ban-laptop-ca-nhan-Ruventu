@@ -407,6 +407,9 @@ export function canOpenAdminPath(access, pathname, search = '') {
 
   const path = normalizeAdminPath(pathname);
   if (path === '/admin/tai-khoan') return true;
+  if (path === '/admin/quan-ly-trang-tinh' || path.startsWith('/admin/quan-ly-trang-tinh/')) {
+    return access.loai_tai_khoan === 'QUAN_TRI';
+  }
 
   if (
     path === '/admin/so-quy-tien-mat/loai-phieu-thu' ||

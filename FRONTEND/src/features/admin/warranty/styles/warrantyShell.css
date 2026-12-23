@@ -699,6 +699,7 @@
 }
 .w-shell-table-scroll {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .w-shell .w-shell-list-table,
 .w-shell .w-shell-detail-table {
@@ -1828,6 +1829,7 @@
   padding: 8px 12px;
   list-style: none;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .w-warranty-detail .w-ticket-steps:focus-visible {
   outline: 2px solid var(--w-red);

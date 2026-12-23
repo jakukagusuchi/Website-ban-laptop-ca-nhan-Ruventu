@@ -550,3 +550,40 @@
     transform: translateY(0);
   }
 }
+
+@media (max-width: 640px) {
+  .auth-left-title {
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+
+  .auth-left-desc {
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+
+  .auth-title {
+    font-size: 24px;
+  }
+
+  .auth-subtitle {
+    margin-bottom: 24px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .register-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-item {
+    padding: 16px;
+  }
+
+  .login-account-info {
+    padding: 16px;
+  }
+}

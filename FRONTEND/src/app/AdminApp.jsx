@@ -37,8 +37,9 @@ const TaoKhuyenMai = lazy(() => import('../features/admin/promotions/pages/TaoKh
 const ChiTietKhuyenMai = lazy(() => import('../features/admin/promotions/pages/ChiTietKhuyenMai'));
 const BanHang = lazy(() => import('../features/admin/sales/pages/BanHang'));
 const TongQuat = lazy(() => import('../features/admin/overview/pages/TongQuat'));
-const QuanLyHoaDon = lazy(() => import('../features/admin/documents/InvoiceDirectory'));
-const QuanLyPhieu = lazy(() => import('../features/admin/documents/VoucherDirectory'));
+// Tạm thời ẩn Quản lý chứng từ theo yêu cầu:
+// const QuanLyHoaDon = lazy(() => import('../features/admin/documents/InvoiceDirectory'));
+// const QuanLyPhieu = lazy(() => import('../features/admin/documents/VoucherDirectory'));
 const TongQuanQuy = lazy(() => import('../features/admin/cashbook/pages/TongQuanQuy'));
 const SoQuy = lazy(() => import('../features/admin/cashbook/pages/SoQuy'));
 const DanhSachPhieuThu = lazy(() => import('../features/admin/cashbook/pages/DanhSachPhieuThu'));
@@ -61,6 +62,9 @@ const ChiTietLoaiPhieuChi = lazy(
 const ChiTietPhieuThu = lazy(() => import('../features/admin/cashbook/pages/ChiTietPhieuThu'));
 const ChiTietPhieuChi = lazy(() => import('../features/admin/cashbook/pages/ChiTietPhieuChi'));
 const PlaceholderPage = lazy(() => import('../features/admin/shared/pages/PlaceholderPage'));
+const QuanLyTrangTinh = lazy(
+  () => import('../features/admin/static-pages/pages/QuanLyTrangTinh')
+);
 const MockDanhSachBaoHanh = lazy(() => import('../features/admin/warranty/pages/DanhSachBaoHanh'));
 const MockLapPhieuBaoHanh = lazy(() => import('../features/admin/warranty/pages/LapPhieuBaoHanh'));
 const MockChiTietBaoHanh = lazy(() => import('../features/admin/warranty/pages/ChiTietBaoHanh'));
@@ -70,7 +74,8 @@ const QuanLyPhienBan = lazy(
 const ChiTietTonKho = lazy(() => import('../features/admin/inventory/pages/ChiTietTonKho'));
 const DanhSachSerial = lazy(() => import('../features/admin/inventory/pages/DanhSachSerial'));
 const ChiTietSerial = lazy(() => import('../features/admin/inventory/pages/ChiTietSerial'));
-const ThuHoiHang = lazy(() => import('../features/admin/inventory/recall/ThuHoiHang'));
+// Tạm thời ẩn Thu hồi hàng theo yêu cầu:
+// const ThuHoiHang = lazy(() => import('../features/admin/inventory/recall/ThuHoiHang'));
 const ComboSanPham = lazy(() => import('../features/admin/catalog/combos/pages/ComboSanPham'));
 const ThemComboSanPham = lazy(
   () => import('../features/admin/catalog/combos/pages/ThemComboSanPham')
@@ -217,8 +222,10 @@ function AdminShell() {
                         element={<ChiTietSerial />}
                       />
 
+                      {/* Tạm thời ẩn Thu hồi hàng theo yêu cầu
                       <Route path="/kho-hang/thu-hoi" element={<ThuHoiHang />} />
                       <Route path="/kho-hang/thu-hoi/:recallId" element={<ThuHoiHang />} />
+                      */}
 
                       <Route path="/kho-hang/combo-san-pham" element={<ComboSanPham />} />
 
@@ -364,6 +371,7 @@ function AdminShell() {
                         element={<PlaceholderPage title="Tính năng đang phát triển" />}
                       />
 
+                      {/* Tạm thời ẩn Quản lý chứng từ theo yêu cầu
                       <Route
                         path="/admin/chung-tu"
                         element={<Navigate to="/admin/chung-tu/hoa-don" replace />}
@@ -371,6 +379,7 @@ function AdminShell() {
                       <Route path="/admin/chung-tu/hoa-don" element={<QuanLyHoaDon />} />
                       <Route path="/admin/chung-tu/hoa-don/:kind/:id" element={<QuanLyHoaDon />} />
                       <Route path="/admin/chung-tu/phieu" element={<QuanLyPhieu />} />
+                      */}
                       <Route path="/admin/bao-cao" element={<PlaceholderPage title="Báo cáo" />} />
                       <Route
                         path="/admin/bao-hanh/danh-sach"
@@ -406,6 +415,7 @@ function AdminShell() {
                         path="/admin/danh-muc/thuong-hieu/:brandId"
                         element={<ChiTietThuongHieu />}
                       />
+                      <Route path="/admin/quan-ly-trang-tinh" element={<QuanLyTrangTinh />} />
 
                       {/* Đơn hàng section — shared layout with 4 tabs */}
                       <Route path="/admin/don-hang" element={<OrderLayout />}>

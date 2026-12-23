@@ -31,7 +31,7 @@ const entryPaths = [
   '/admin/khuyen-mai/danh-sach-khuyen-mai',
   '/admin/bao-hanh/danh-sach',
   '/admin/so-quy-tien-mat/tong-quan',
-  '/admin/chung-tu/hoa-don',
+  // Tạm thời ẩn Quản lý chứng từ theo yêu cầu: '/admin/chung-tu/hoa-don',
   '/admin/bao-cao',
   '/admin/danh-muc/danh-muc-san-pham',
   '/admin/nhan-vien/danh-sach',

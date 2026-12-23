@@ -552,6 +552,7 @@
   margin-top: 8px;
   padding-bottom: 4px;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: thin;
 }
 

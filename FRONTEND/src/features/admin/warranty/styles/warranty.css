@@ -16,6 +16,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   border-bottom: 2px solid #000;
   padding-bottom: 15px;
   margin-bottom: 15px;
@@ -49,7 +51,8 @@
 
 .warranty-filters {
   display: flex;
-  gap: 15px;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 20px;
   align-items: center;
 }
@@ -62,6 +65,8 @@
   font-size: 12px;
   font-family: inherit;
   outline: none;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .w-filter-input {
@@ -75,6 +80,8 @@
 .date-filter-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .date-label {
@@ -85,6 +92,7 @@
 
 .warranty-table-container {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .warranty-table {
@@ -479,8 +487,12 @@
 
 .w-modal-content {
   background-color: #fff;
-  width: 500px;
+  width: min(500px, calc(100vw - 24px));
+  max-width: 100%;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   padding: 30px;
+  box-sizing: border-box;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
@@ -905,4 +917,74 @@
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .w-detail-grid,
+  .w-create-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .w-detail-left {
+    padding-right: 0;
+  }
+
+  .w-detail-right {
+    border-left: none;
+    border-top: 1px solid #ddd;
+    padding-left: 0;
+    margin-top: 24px;
+  }
+
+  .w-create-left {
+    padding: 20px 0;
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .w-create-right {
+    padding: 20px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .warranty-page {
+    padding: 12px;
+  }
+
+  .w-filter-input,
+  .w-filter-select {
+    width: 100%;
+  }
+
+  .date-filter-group {
+    width: 100%;
+  }
+
+  .w-filter-date {
+    flex: 1 1 120px;
+  }
+
+  .w-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .w-search-box-container {
+    flex-wrap: wrap;
+  }
+
+  .w-search-input-group {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .w-modal-content {
+    padding: 18px;
+  }
+
+  .w-modal-title {
+    margin: -18px -18px 16px -18px;
+    padding: 12px 18px;
+  }
 }

@@ -22,9 +22,7 @@ import { OrderDeliveryBadge, OrderStateBadge } from '../../orders/pages/DanhSach
 import TablePagination from '../../../../shared/components/ui/TablePagination';
 import TableStatusFilters from '../../../../shared/components/ui/TableStatusFilters';
 import FilterDropdown, { FormDropdown } from '../../../../shared/components/ui/FilterDropdown';
-import DetailTablePagination from '../../../../shared/components/ui/DetailTablePagination';
 
-import useDetailTablePagination from '../../../../hooks/useDetailTablePagination';
 import ImageUploader from '../../../../shared/components/ui/ImageUploader';
 
 import {
@@ -567,7 +565,6 @@ function ShipmentDetail({ id }) {
   const [revision, setRevision] = useState(0);
 
   const products = delivery?.san_pham || [];
-  const productPages = useDetailTablePagination(products);
 
   useEffect(() => {
     mounted.current = true;
@@ -962,7 +959,7 @@ function ShipmentDetail({ id }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {productPages.visibleItems.map((item) => (
+                      {products.map((item) => (
                         <tr key={item.chi_tiet_don_hang_id}>
                           <td>
                             <strong>{item.ten_san_pham}</strong>
@@ -986,15 +983,6 @@ function ShipmentDetail({ id }) {
                   </table>
                 </div>
               </div>
-
-              <DetailTablePagination
-                totalItems={products.length}
-                currentPage={productPages.currentPage}
-                onPageChange={productPages.onPageChange}
-                pageSize={productPages.pageSize}
-                onPageSizeChange={productPages.onPageSizeChange}
-                idPrefix={`delivery-${id}-products`}
-              />
 
               <dl className="delivery-summary">
                 <ShipmentInfo title="Tổng tiền hàng">{money(totals.tong_tien_hang)}</ShipmentInfo>

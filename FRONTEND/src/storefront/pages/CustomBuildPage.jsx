@@ -535,20 +535,18 @@ const CustomBuildPage = () => {
                     <div className="compat-title">
                       KIỂM TRA SOCKET CPU / MAIN
                     </div>
-                    <div
-                      className={
-                        preview?.kiem_tra_cpu_main.trang_thai === "KHOP_SOCKET"
-                          ? "status-ok"
-                          : "build-warning"
-                      }
-                    >
-                      {preview
-                        ? socketLabels[preview.kiem_tra_cpu_main.trang_thai]
-                        : "Đang kiểm tra"}
-                    </div>
-                    <p className="total-note">
-                      Chỉ kiểm tra socket CPU và Mainboard.
-                    </p>
+                    {preview?.kiem_tra_cpu_main?.trang_thai &&
+                      preview.kiem_tra_cpu_main.trang_thai !== "CHUA_CHON_DU" && (
+                        <div
+                          className={
+                            preview.kiem_tra_cpu_main.trang_thai === "KHOP_SOCKET"
+                              ? "status-ok"
+                              : "build-warning"
+                          }
+                        >
+                          {socketLabels[preview.kiem_tra_cpu_main.trang_thai]}
+                        </div>
+                      )}
                     {preview?.loi.map((error, index) => (
                       <p className="build-error" key={index}>
                         {error}

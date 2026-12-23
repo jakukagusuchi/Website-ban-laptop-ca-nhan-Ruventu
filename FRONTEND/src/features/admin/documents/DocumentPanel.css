@@ -160,6 +160,7 @@
 .rv-doc-scroll {
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .rv-doc table,
@@ -425,6 +426,7 @@
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   border: 1px solid #dedede;
 }
 

@@ -371,6 +371,7 @@
   .order-summary-stats {
     justify-content: flex-start;
     overflow-x: auto;
+    overflow-y: hidden;
     flex-wrap: nowrap;
   }
   .order-summary-stats .stat-badge {

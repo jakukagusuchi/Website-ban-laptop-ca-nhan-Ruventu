@@ -8,6 +8,7 @@
 }
 .detail-card .form-card__body {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .detail-table {
   min-width: 700px;
@@ -231,6 +232,7 @@
   }
   .detail-card .form-card__body {
     overflow-x: auto;
+    overflow-y: hidden;
   }
 }
 

@@ -2,7 +2,7 @@
    Header Styles
    ======================================== */
 
-:where(.admin-app) .header {
+.admin-app .header {
   min-height: var(--header-height);
   height: auto;
   background: var(--color-header-bg);
@@ -204,7 +204,7 @@ a.header__breadcrumb-item--muted:hover {
 }
 
 @media (max-width: 1024px) {
-  :where(.admin-app) .header {
+  .admin-app .header {
     padding: 0 14px;
   }
   .header__mobile-menu {
@@ -232,7 +232,7 @@ a.header__breadcrumb-item--muted:hover {
 }
 
 @media (max-width: 640px) {
-  :where(.admin-app) .header {
+  .admin-app .header {
     height: 56px;
     min-height: 56px;
     padding: 0 10px;

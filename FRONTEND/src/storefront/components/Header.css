@@ -1,4 +1,4 @@
-.header {
+.storefront-app .header {
   position: fixed;
   top: 0;
   left: 0;
@@ -10,7 +10,7 @@
   will-change: transform;
 }
 
-.header.header--hidden {
+.storefront-app .header.header--hidden {
   transform: translateY(-100%);
   box-shadow: none;
 }
