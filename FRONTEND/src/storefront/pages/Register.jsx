@@ -217,7 +217,7 @@ const Register = () => {
         NGAY HÔM NAY
       </h1>
       <p className="auth-left-desc">
-        Tạo tài khoản để theo dõi đơn hàng, nhận ưu đãi thành viên và tư vấn build PC miễn phí.
+        Tạo tài khoản để theo dõi đơn hàng, nhận ưu đãi thành viên và tư vấn chọn laptop miễn phí.
       </p>
       <div style={{ marginTop: 'auto' }}></div>
     </>

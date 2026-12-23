@@ -26,8 +26,13 @@ import {
   recordRecallEvent,
   splitCodes,
 } from './recallApi';
+
+import { hasSystemAdminPermission } from '../../../../auth/roleModel';
+import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
+
 import '../pages/SerialPages.css';
 import './Recall.css';
+import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
 
 const localTime = (value) => (value ? `${value}:00+07:00` : null);
 
@@ -281,6 +286,9 @@ export default function ThuHoiHang() {
   const { recallId } = useParams();
   const navigate = useNavigate();
 
+  const access = useAdminPermissions()?.access;
+  const canOperateRecall = hasSystemAdminPermission(access, 'kho_hang', 'sua');
+
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -470,7 +478,7 @@ export default function ThuHoiHang() {
     return () => controller.abort();
   }, [dialog?.kind, form.purchaseId]);
 
-  const frozen = busy || Boolean(attempt.current);
+  const frozen = busy || (canOperateRecall && Boolean(attempt.current));
 
   const change = (name, value) =>
     setForm((current) => {
@@ -510,7 +518,7 @@ export default function ThuHoiHang() {
   const selectedLine = sourceLines.find((line) => Number(line.id) === Number(form.receiptLineId));
 
   const openCreate = () => {
-    if (frozen || (recallId && !detail)) return;
+    if (!canOperateRecall || frozen || (recallId && !detail)) return;
 
     const source = recallId ? detail : null;
 
@@ -550,7 +558,7 @@ export default function ThuHoiHang() {
   };
 
   const openAction = (action, item = null) => {
-    if (frozen || !detail) return;
+    if (!canOperateRecall || frozen || !detail) return;
 
     setError('');
     setFieldErrors({});
@@ -566,7 +574,7 @@ export default function ThuHoiHang() {
   };
 
   const perform = async (scope, body) => {
-    if (writing.current) return;
+    if (!canOperateRecall || writing.current) return;
 
     writing.current = true;
     setBusy(true);
@@ -704,49 +712,48 @@ export default function ThuHoiHang() {
               </div>
             </div>
 
-            <div className="recall-actions">
+            <div className="recall-actions admin-page-actions">
               {detail &&
                 (detail.status === 'DANG_XU_LY' ? (
-                  <button
-                    type="button"
-                    className="recall-button is-dark"
-                    disabled={frozen || !flag(detail.can_close)}
+                  <AdminPageAction
+                    variant="danger"
+                    icon="stop"
+                    disabled={!canOperateRecall || frozen || !flag(detail.can_close)}
                     onClick={() => openAction('KET_THUC')}
                   >
                     Kết thúc đợt thu hồi
-                  </button>
+                  </AdminPageAction>
                 ) : (
-                  <button
-                    type="button"
-                    className="recall-button is-dark"
-                    disabled={frozen}
+                  <AdminPageAction
+                    variant="operation"
+                    icon="restore"
+                    disabled={!canOperateRecall || frozen}
                     onClick={() => openAction('MO_LAI')}
                   >
                     Mở lại đợt thu hồi
-                  </button>
+                  </AdminPageAction>
                 ))}
-              <button
-                type="button"
-                className="recall-button"
+              <AdminPageAction
+                icon="back"
                 disabled={frozen}
                 onClick={() => navigate('/kho-hang/thu-hoi')}
               >
-                ‹ Danh sách
-              </button>
+                Danh sách
+              </AdminPageAction>
 
-              <button
-                type="button"
-                className="recall-button is-dark"
-                disabled={frozen || !detail}
+              <AdminPageAction
+                variant="primary"
+                icon="add"
+                disabled={!canOperateRecall || frozen || !detail}
                 onClick={openCreate}
               >
                 Tạo đợt thu hồi mới
-              </button>
+              </AdminPageAction>
             </div>
           </header>
         ) : (
           <nav className="admin-list-breadcrumb" aria-label="Breadcrumb nội dung">
-            <Link to="/kho-hang/ton-kho">Kho hàng</Link>
+            <Link to="/kho-hang/quan-ly-phien-ban">Kho hàng</Link>
             <span aria-hidden="true">›</span>
             <strong aria-current="page">Thu hồi hàng</strong>
           </nav>
@@ -765,8 +772,8 @@ export default function ThuHoiHang() {
 
         {!recallId && (
           <>
-            <section className="admin-list-toolbar" aria-label="Bộ lọc thu hồi hàng">
-              <label className="admin-list-search">
+            <section className="admin-list-toolbar admin-toolbar" aria-label="Bộ lọc thu hồi hàng">
+              <label className="admin-list-search admin-toolbar-search">
                 <HiOutlineSearch size={18} aria-hidden="true" />
                 <input
                   type="search"
@@ -793,15 +800,14 @@ export default function ThuHoiHang() {
                 <option value="DANG_XU_LY">Đang xử lý</option>
                 <option value="HOAN_TAT">Hoàn tất</option>
               </FilterDropdown>
-              <button
-                type="button"
-                className="admin-list-primary-action"
-                disabled={frozen}
+              <AdminPageAction
+                variant="primary"
+                icon="add"
+                disabled={!canOperateRecall || frozen}
                 onClick={openCreate}
               >
-                <HiOutlinePlus size={17} aria-hidden="true" />
                 TẠO ĐỢT THU HỒI
-              </button>
+              </AdminPageAction>
             </section>
 
             <section className="admin-list-frame" aria-label="Danh sách đợt thu hồi">
@@ -1010,7 +1016,9 @@ export default function ThuHoiHang() {
                           <td>
                             {item.order_id ? (
                               <>
-                                <AdminLink to={`/admin/don-hang/danh-sach-don-hang/${item.order_id}`}>
+                                <AdminLink
+                                  to={`/admin/don-hang/danh-sach-don-hang/${item.order_id}`}
+                                >
                                   {item.ma_don_hang}
                                 </AdminLink>
                                 <small>
@@ -1038,7 +1046,7 @@ export default function ThuHoiHang() {
                               <button
                                 type="button"
                                 className="recall-button is-dark recall-button--sm"
-                                disabled={frozen}
+                                disabled={!canOperateRecall || frozen}
                                 onClick={() => openAction(recallDefaultAction(item), item)}
                               >
                                 CẬP NHẬT
@@ -1085,7 +1093,7 @@ export default function ThuHoiHang() {
           </>
         )}
 
-        {dialog && (
+        {canOperateRecall && dialog && (
           <OrderModal
             title={dialog.kind === 'create' ? 'TẠO ĐỢT THU HỒI' : RECALL_ACTIONS[form.action]}
             subtitle={

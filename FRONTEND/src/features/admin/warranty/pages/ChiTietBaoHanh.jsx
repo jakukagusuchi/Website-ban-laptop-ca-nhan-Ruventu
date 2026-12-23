@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import LoadingSpinner from '../../../../shared/components/ui/LoadingSpinner';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import AdminLink from '../../../../shared/components/ui/AdminLink';
+import LoadingSpinner from '../../../../shared/components/ui/LoadingSpinner';
 import {
-  ArrowLeft,
   SquareCheck as CheckCircle2,
   ChevronRight,
   ClipboardCheck,
@@ -11,7 +10,6 @@ import {
   History,
   Package,
   Phone,
-  RefreshCw,
   Truck,
   Wallet,
 } from 'lucide-react';
@@ -23,6 +21,7 @@ import {
   quoteLabels,
   paymentLabels,
   refundLabels,
+  warrantyAccessoriesLabel,
 } from '../data/warrantyContract';
 import { actions, fieldOptions } from '../data/warrantyActions';
 import {
@@ -47,7 +46,23 @@ import WarrantyHistoryDetail, {
 import { printWarrantyDocument } from '../components/warrantyPrint';
 import WarrantySnapshot, { displayValue } from '../components/WarrantySnapshot';
 import TablePagination from '../../../../shared/components/ui/TablePagination';
+
+import { hasAdminPermission, hasSystemAdminPermission } from '../../../../auth/roleModel';
+import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
+
 import '../styles/warrantyShell.css';
+import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
+
+const WARRANTY_STAFF_EVENTS = new Set([
+  'GHI_KET_LUAN',
+  'GUI_DON_VI',
+  'DON_VI_TIEP_NHAN',
+  'YEU_CAU_THU_HOI',
+  'NHAN_LAI',
+  'BAT_DAU_CONG_VIEC',
+  'CAP_NHAT_TIEN_DO',
+  'YEU_CAU_DUNG',
+]);
 
 const tabs = [
   ['Tổng quan', FileText],
@@ -281,17 +296,30 @@ export default function ChiTietBaoHanh() {
 
 function WarrantyDetail({ id }) {
   const navigate = useNavigate();
+
+  const access = useAdminPermissions()?.access;
+  const canEditWarranty =
+    hasAdminPermission(access, 'bao_hanh', 'xem') && hasAdminPermission(access, 'bao_hanh', 'sua');
+
+  const canRunWarrantyAction = (operation) =>
+    hasSystemAdminPermission(access, 'bao_hanh', 'sua') ||
+    (canEditWarranty &&
+      (operation.endpoint === 'status' ||
+        (operation.endpoint === 'events' && WARRANTY_STAFF_EVENTS.has(operation.fixed?.su_kien))));
+
   const [data, setData] = useState(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState('');
-  const [tab, setTab] = useState(0);
+  const [search] = useSearchParams();
+  const openInvoice = search.get('muc') === 'hoa-don';
+  const [tab, setTab] = useState(() => (openInvoice ? 2 : 0));
   const [locked, setLocked] = useState(false);
   const [page, setPage] = useState(1),
     [reload, setReload] = useState(0);
   const [quoteVersion, setQuoteVersion] = useState(null),
-    [form, setForm] = useState(null),
+    [chosenForm, setForm] = useState(),
     [drafts, setDrafts] = useState({});
-  const [recordGroupKey, setRecordGroupKey] = useState(null);
+  const [recordGroupKey, setRecordGroupKey] = useState(() => (openInvoice ? 'invoice' : null));
   const [message, setMessage] = useState(''),
     [lastResult, setLastResult] = useState(null);
 
@@ -398,6 +426,8 @@ function WarrantyDetail({ id }) {
   };
 
   const unavailable = (operation, selectedQuote = quote) => {
+    if (!canRunWarrantyAction(operation)) return 'Tài khoản không có quyền ghi thao tác bảo hành.';
+
     if (loading || error) return 'Tải lại dữ liệu trước khi ghi nhận.';
     if (data.trang_thai_xu_ly === 'HOAN_TAT' && !operation.afterComplete)
       return 'Phiếu đã hoàn tất, không mở lại xử lý thiết bị.';
@@ -523,7 +553,7 @@ function WarrantyDetail({ id }) {
     <button
       key={item.key}
       type="button"
-      disabled={workDisabled}
+      disabled={workDisabled || !canRunWarrantyAction(item)}
       className={`w-shell-button${main ? ' w-shell-button--black' : ''}`}
       onClick={() => open(item, selectedQuote)}
     >
@@ -531,6 +561,11 @@ function WarrantyDetail({ id }) {
     </button>
   );
 
+  const cancelInvoice = actions.find((item) => item.key === 'INVOICE_HUY');
+  const requestedCancel = openInvoice && invoice && search.get('huyHoaDon') === String(invoice.id);
+  const form = chosenForm === undefined && requestedCancel && !unavailable(cancelInvoice)
+    ? formEntry(cancelInvoice, quote)
+    : chosenForm;
   const formQuote = form
     ? data.bao_gia.find((item) => item.phien_ban === Number(form.version))
     : null;
@@ -540,7 +575,7 @@ function WarrantyDetail({ id }) {
 
   const recordGroup = (name, children) => {
     if (group !== name) return null;
-    const operations = actions.filter((item) => item.group === name);
+    const operations = actions.filter((item) => item.group === name && canRunWarrantyAction(item));
     const ready = operations.filter((item) => !unavailable(item));
     const blocked = operations.filter((item) => unavailable(item));
     return (
@@ -575,12 +610,23 @@ function WarrantyDetail({ id }) {
   const historyTable = (
     <>
       <WarrantyTable
-        columns={['Thời điểm', 'Hoạt động', 'Nội dung', 'Người ghi nhận', 'Chi tiết']}
+        columns={[
+          'Thời điểm',
+          'Hoạt động',
+          'Nội dung',
+          'Người ghi nhận',
+          'Tham chiếu',
+          'Chi tiết',
+        ]}
         rows={(data.lich_su?.items || []).map((event) => [
           displayDate(event.ngay_tao),
           warrantyHistoryEventName(event.loai_su_kien),
           event.noi_dung,
-          event.ten_nguoi_thuc_hien || 'Chưa có tên người ghi nhận',
+          event.ten_nguoi_thuc_hien ||
+            (event.nguoi_thuc_hien_id != null
+              ? `Nhân viên #${event.nguoi_thuc_hien_id}`
+              : 'Chưa có tên người ghi nhận'),
+          event.id != null ? `#${event.id}` : '—',
           <button
             key={`history-${event.id}`}
             type="button"
@@ -620,7 +666,7 @@ function WarrantyDetail({ id }) {
         'Bản in',
       ]}
       rows={invoices.map((item) => [
-        `${item.ma_hoa_don} / #${item.id}`,
+        item.ma_hoa_don || 'Chưa có mã hóa đơn',
         item.trang_thai === 'HUY' ? 'Đã hủy' : displayValue(item.trang_thai),
         item.phien_ban_bao_gia,
         money(item.tong_tien),
@@ -721,6 +767,7 @@ function WarrantyDetail({ id }) {
                     </WarrantyBadge>
                   )}
                   {item.so_serial_thuc_nhan && <p>Serial thực nhận: {item.so_serial_thuc_nhan}</p>}
+                  {item.phu_kien != null && <p>Phụ kiện: {warrantyAccessoriesLabel(item.phu_kien)}</p>}
                 </div>
                 <button
                   type="button"
@@ -762,29 +809,26 @@ function WarrantyDetail({ id }) {
           </p>
         </div>
 
-        <div className="w-shell-actions">
-          <button
-            type="button"
-            className="w-shell-button"
+        <div className="w-shell-actions admin-page-actions">
+          <AdminPageAction
+            icon="print"
             disabled={printing || locked || loading || Boolean(error)}
             onClick={() => handlePrint('receipt')}
           >
             In phiếu bảo hành
-          </button>
+          </AdminPageAction>
 
-          <button
-            type="button"
-            className="w-shell-button"
+          <AdminPageAction
+            icon="print"
             disabled={!invoice || printing || locked || loading || Boolean(error)}
             onClick={() => handlePrint('invoice', invoice.id)}
             title={!invoice ? 'Chưa có hóa đơn bảo hành hiệu lực' : undefined}
           >
             In hóa đơn
-          </button>
+          </AdminPageAction>
 
-          <button
-            type="button"
-            className="w-shell-button"
+          <AdminPageAction
+            icon="reload"
             disabled={locked}
             onClick={() => {
               setForm(null);
@@ -793,17 +837,16 @@ function WarrantyDetail({ id }) {
               setReload((value) => value + 1);
             }}
           >
-            <RefreshCw size={15} /> Tải lại
-          </button>
+            Tải lại
+          </AdminPageAction>
 
-          <button
-            type="button"
-            className="w-shell-button"
+          <AdminPageAction
+            icon="back"
             disabled={locked}
             onClick={() => navigate('/admin/bao-hanh/danh-sach')}
           >
-            <ArrowLeft size={15} /> Danh sách phiếu
-          </button>
+            Danh sách phiếu
+          </AdminPageAction>
         </div>
       </header>
 
@@ -893,7 +936,7 @@ function WarrantyDetail({ id }) {
               <WarrantyFields
                 fields={[
                   ['Tình trạng lúc sẵn sàng trả', readyCondition],
-                  ['Phụ kiện sẽ trả', (readyAccessories ?? []).map(item => `${item.ten} × ${item.so_luong}`).join(', ') || 'Không ghi nhận phụ kiện'],
+                  ['Phụ kiện sẽ trả', warrantyAccessoriesLabel(readyAccessories)],
                 ]}
               />
             </div>
@@ -979,9 +1022,7 @@ function WarrantyDetail({ id }) {
                       ['Tình trạng khi nhận', data.tiep_nhan?.tinh_trang],
                       [
                         'Phụ kiện đi kèm',
-                        (data.tiep_nhan?.phu_kien || [])
-                          .map((item) => `${item.ten} × ${item.so_luong}`)
-                          .join(', ') || 'Không ghi nhận phụ kiện',
+                        warrantyAccessoriesLabel(data.tiep_nhan?.phu_kien),
                       ],
                       ['Kết quả hiện tại', displayValue(data.ket_qua_xu_ly)],
                     ]}
@@ -1070,13 +1111,12 @@ function WarrantyDetail({ id }) {
                   'money',
                   <>
                     <WarrantyTable
-                      columns={['Tham chiếu', 'Giao dịch', 'Số tiền', 'Phiếu thu / chi']}
+                      columns={['Giao dịch', 'Số tiền', 'Mã phiếu thu / chi']}
                       rows={(data.giao_dich_tien || []).map((item) => [
-                        '#' + item.id,
                         actions.find((operation) => operation.key === item.loai)?.label ||
                           item.loai,
                         money(item.so_tien),
-                        item.phieu_thu_chi_id,
+                        item.ma_phieu_thu_chi || 'Chưa có mã phiếu',
                       ])}
                       empty="Chưa có giao dịch tiền được ghi nhận."
                     />
@@ -1193,6 +1233,7 @@ function WarrantyDetail({ id }) {
           detail={data}
           quoteVersion={form.version}
           values={drafts[form.key]}
+          canWrite={canRunWarrantyAction(form.operation)}
           disabled={Boolean(formBlocker)}
           blockReason={formBlocker}
           setValues={(values) => setDrafts((current) => ({ ...current, [form.key]: values }))}

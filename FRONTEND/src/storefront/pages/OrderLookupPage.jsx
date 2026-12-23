@@ -1,3 +1,4 @@
+import AdminHelp from '../../shared/components/ui/AdminHelp';
 import { label } from '../../features/admin/orders/api/orderApi.js';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -12,7 +13,7 @@ const MOCK_ORDERS = [
     id: 'RUV-98237',
     status: 'DANG_GIAO_HANG',
     statusClass: 'tag-orange',
-    name: 'RTX 4090 ROG STRIX OC, DDR5 64GB, SAMSUNG 990 PRO 2TB',
+    name: 'Laptop ASUS ROG Strix G16 RTX 4060',
     date: '28/08/2026',
     price: '38.460.000đ',
     isCompleted: false,
@@ -21,25 +22,25 @@ const MOCK_ORDERS = [
     id: 'RV-20240901-003',
     status: 'CHO_DUYET',
     statusClass: 'tag-orange',
-    name: 'Màn hình ASUS TUF Gaming 27 inch 165Hz',
+    name: 'Laptop Dell Inspiron 15 3530 Core i5',
     date: '01/09/2026',
-    price: '6.590.000đ',
+    price: '16.590.000đ',
     isCompleted: false,
   },
   {
     id: 'RV-20240905-004',
     status: 'CHO_DONG_GOI',
     statusClass: 'tag-orange',
-    name: 'Bàn phím cơ AKKO 3098N, Chuột Logitech G102',
+    name: 'Laptop Lenovo IdeaPad Slim 5 14IAH8',
     date: '05/09/2026',
-    price: '2.150.000đ',
+    price: '15.150.000đ',
     isCompleted: false,
   },
   {
     id: 'RV-20240801-001',
     status: 'HOAN_THANH',
     statusClass: 'tag-green',
-    name: 'RTX 4080 SUPER, 32GB DDR5',
+    name: 'MacBook Air M3 13 inch 16GB/512GB',
     date: '01/08/2024',
     price: '34.990.000đ',
     isCompleted: true,
@@ -48,7 +49,7 @@ const MOCK_ORDERS = [
     id: 'RV-20240715-002',
     status: 'HOAN_THANH',
     statusClass: 'tag-green',
-    name: 'RYZEN 9 7900X, B650 MAINBOARD',
+    name: 'Laptop HP Pavilion 15 Core i7-1355U',
     date: '15/07/2024',
     price: '18.450.000đ',
     isCompleted: true,
@@ -57,25 +58,25 @@ const MOCK_ORDERS = [
     id: 'RV-20240610-005',
     status: 'HOAN_THANH',
     statusClass: 'tag-green',
-    name: 'Nguồn Corsair RM850e 850W 80 Plus Gold',
+    name: 'Laptop Acer Aspire 5 A515',
     date: '10/06/2024',
-    price: '3.190.000đ',
+    price: '13.190.000đ',
     isCompleted: true,
   },
   {
     id: 'RV-20240520-006',
     status: 'HUY_HANG',
     statusClass: 'tag-gray',
-    name: 'Tản nhiệt nước AIO Deepcool LT720',
+    name: 'Laptop MSI Modern 14 C13M',
     date: '20/05/2024',
-    price: '3.290.000đ',
+    price: '13.290.000đ',
     isCompleted: true,
   },
   {
     id: 'RV-20240411-007',
     status: 'HOAN_THANH',
     statusClass: 'tag-green',
-    name: 'Vỏ Case NZXT H510 Flow Black',
+    name: 'Laptop ASUS Zenbook 14 OLED',
     date: '11/04/2024',
     price: '1.990.000đ',
     isCompleted: true,
@@ -235,12 +236,11 @@ const OrderLookupPage = () => {
 
           <div className="banner-title-container">
             <div className="red-vertical-line"></div>
-            <h1 className="banner-title">TRA CỨU ĐƠN HÀNG</h1>
+            <div className="admin-heading-with-help">
+              <h1 className="banner-title">TRA CỨU ĐƠN HÀNG</h1>
+              <AdminHelp>Nhập Mã đơn hàng hoặc Số điện thoại để kiểm tra trạng thái đơn hàng của bạn.</AdminHelp>
+            </div>
           </div>
-
-          <p className="banner-subtitle">
-            Nhập Mã đơn hàng hoặc Số điện thoại để kiểm tra trạng thái đơn hàng của bạn.
-          </p>
 
           <form className="search-form" onSubmit={handleSearch}>
             <div className="search-input-wrapper">
@@ -251,12 +251,13 @@ const OrderLookupPage = () => {
                 onChange={(e) => setSearchValue(e.target.value)}
               />
             </div>
-            <button type="submit" className="search-submit-btn">
-              TRA CỨU
-            </button>
+            <div className="admin-heading-with-help">
+              <button type="submit" className="search-submit-btn">
+                TRA CỨU
+              </button>
+              <AdminHelp>Thử nhập: 0901234567 • RUV-98237</AdminHelp>
+            </div>
           </form>
-
-          <p className="search-hint">Thử nhập: 0901234567 • RUV-98237</p>
         </div>
       </div>
 

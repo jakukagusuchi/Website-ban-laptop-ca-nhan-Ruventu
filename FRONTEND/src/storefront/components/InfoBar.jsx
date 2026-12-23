@@ -1,6 +1,6 @@
 import React from 'react';
 import './InfoBar.css';
-import { MonitorDot, Truck, ShieldCheck, CreditCard } from 'lucide-react';
+import { Laptop, Truck, ShieldCheck, CreditCard } from 'lucide-react';
 
 const InfoBar = () => {
   return (
@@ -8,10 +8,10 @@ const InfoBar = () => {
       <div className="container">
         <div className="info-bar-container">
           <div className="info-item">
-            <MonitorDot className="info-icon" size={40} strokeWidth={1.5} />
+            <Laptop className="info-icon" size={40} strokeWidth={1.5} />
             <div className="info-content">
-              <h4>Build PC Miễn Phí</h4>
-              <p>Tư vấn cấu hình & lắp ráp</p>
+              <h4>Laptop Mọi Thương Hiệu</h4>
+              <p>Chính hãng Apple, Asus, Dell, HP, Lenovo...</p>
             </div>
           </div>
 

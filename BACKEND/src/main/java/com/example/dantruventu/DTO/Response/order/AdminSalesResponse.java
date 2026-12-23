@@ -178,9 +178,6 @@ public final class AdminSalesResponse {
       @JsonProperty("ma_chuong_trinh") String maChuongTrinh,
       @JsonProperty("ten_chuong_trinh") String tenChuongTrinh) {}
 
-  public record OrderTax(
-      @JsonProperty("ap_dung") boolean apDung, @JsonProperty("che_do_gia") String cheDoGia) {}
-
   @Getter
   @Setter
   @AllArgsConstructor
@@ -266,6 +263,9 @@ public final class AdminSalesResponse {
       @JsonProperty("trang_thai_giao_hang") TrangThaiGiaoHangEnum trangThaiGiaoHang,
       @JsonProperty("tien_thu_ho_cod") BigDecimal tienThuHoCod,
       @JsonProperty("phi_tra_doi_tac") BigDecimal phiTraDoiTac) {}
+
+  public record OrderTax(
+      @JsonProperty("ap_dung") boolean apDung, @JsonProperty("che_do_gia") String cheDoGia) {}
 
   @Getter
   @Setter
@@ -439,6 +439,9 @@ public final class AdminSalesResponse {
     @JsonProperty("phieu_thu")
     private CashReceipt phieuThu;
   }
+
+  public record CheckoutResolution(
+      @JsonProperty("da_ghi_don") boolean daGhiDon, @JsonProperty("ket_qua") Checkout ketQua) {}
 
   public record AppliedPromotion(
       Long id,

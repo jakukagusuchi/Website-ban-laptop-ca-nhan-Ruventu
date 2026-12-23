@@ -1,24 +1,28 @@
 import { useEffect, useState } from 'react';
+import AdminHelp from '../../../../shared/components/ui/AdminHelp';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, Plus, ArrowRight, RefreshCw } from 'lucide-react';
+import { Search, SlidersHorizontal, ArrowRight, RefreshCw } from 'lucide-react';
 import {
   statusLabels,
   quoteLabels,
   paymentLabels,
   refundLabels,
-  quickFilters,
   displayDate,
 } from '../data/warrantyContract';
 import { getWarrantyList, warrantyError } from '../api/warrantyApi';
 import { WarrantyBadge } from '../components/WarrantyShell';
 import FilterDropdown, { FormDropdown } from '../../../../shared/components/ui/FilterDropdown';
 import TablePagination from '../../../../shared/components/ui/TablePagination';
+
+import { hasAdminPermission } from '../../../../auth/roleModel';
+import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
+
 import '../styles/warrantyShell.css';
+import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
 
 const emptyFilters = {
   search: '',
   status: '',
-  quick: 'TẤT CẢ',
   quoteStatus: '',
   paymentStatus: '',
   refundStatus: '',
@@ -39,6 +43,10 @@ const attention = (item) =>
 
 export default function DanhSachBaoHanh() {
   const navigate = useNavigate();
+
+  const access = useAdminPermissions()?.access;
+  const canCreateWarranty = hasAdminPermission(access, 'bao_hanh', 'them');
+
   const location = useLocation();
   const [params] = useSearchParams();
   const [filters, setFilters] = useState(() => ({
@@ -91,11 +99,7 @@ export default function DanhSachBaoHanh() {
     };
   }, [filters, page, pageSize, invalidDates, reload]);
   const update = (field, value) => {
-    setFilters((current) => ({
-      ...current,
-      [field]: value,
-      ...(field === 'status' ? { quick: 'TẤT CẢ' } : field === 'quick' ? { status: '' } : {}),
-    }));
+    setFilters((current) => ({ ...current, [field]: value }));
     setPage(1);
   };
   const date = displayDate;
@@ -104,18 +108,20 @@ export default function DanhSachBaoHanh() {
     <div className="w-shell warranty-list admin-list-page">
       <header className="w-shell-hero">
         <div>
-          <div className="w-shell-title-row">
+          <div className="w-shell-title-row admin-heading-with-help">
             <h1>DANH SÁCH PHIẾU BẢO HÀNH</h1>
+            <AdminHelp>Tiếp nhận → Kiểm tra → Xử lý → Trả khách</AdminHelp>
           </div>
-          <p>Tiếp nhận → Kiểm tra → Xử lý → Trả khách</p>
         </div>
-        <button
-          type="button"
-          className="w-shell-button w-shell-button--red"
-          onClick={() => navigate('/admin/bao-hanh/tao-moi')}
-        >
-          <Plus size={18} /> Tiếp nhận bảo hành mới
-        </button>
+        {canCreateWarranty && (
+          <AdminPageAction
+            variant="primary"
+            icon="add"
+            onClick={() => navigate('/admin/bao-hanh/tao-moi')}
+          >
+            Tiếp nhận bảo hành mới
+          </AdminPageAction>
+        )}
       </header>
       {location.state?.createdTicketId && (
         <p className="w-intake-message" role="status">
@@ -123,29 +129,8 @@ export default function DanhSachBaoHanh() {
         </p>
       )}
       <section className="w-shell-toolbar" aria-label="Bộ lọc phiếu bảo hành">
-        <div className="w-shell-quick" role="group" aria-label="Lọc nhanh phiếu bảo hành">
-          {Object.keys(quickFilters).map((label) => (
-            <button
-              type="button"
-              className="w-shell-button"
-              key={label}
-              aria-pressed={filters.quick === label}
-              onClick={() => update('quick', label)}
-            >
-              {label.charAt(0) + label.slice(1).toLocaleLowerCase('vi')}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="w-shell-button"
-            onClick={() => setReload((value) => value + 1)}
-          >
-            <RefreshCw size={14} /> Tải lại
-          </button>
-        </div>
-
-        <div className="w-shell-filter-primary">
-          <label className="w-shell-search">
+        <div className="w-shell-filter-primary admin-toolbar">
+          <label className="w-shell-search admin-toolbar-search">
             <Search size={16} aria-hidden="true" />
             <input
               aria-label="Tìm phiếu bảo hành"
@@ -184,7 +169,7 @@ export default function DanhSachBaoHanh() {
           </button>
           <button
             type="button"
-            className="w-shell-button"
+            className="w-shell-button admin-toolbar-button"
             onClick={() => {
               setFilters({ ...emptyFilters });
               setPage(1);
@@ -192,9 +177,16 @@ export default function DanhSachBaoHanh() {
           >
             Xóa lọc
           </button>
+          <button
+            type="button"
+            className="w-shell-button admin-toolbar-button"
+            onClick={() => setReload((value) => value + 1)}
+          >
+            <RefreshCw size={14} /> Tải lại
+          </button>
         </div>
         {advanced && (
-          <div className="w-shell-filter-advanced">
+          <div className="w-shell-filter-advanced admin-toolbar">
             <label className="w-shell-date">
               Từ ngày
               <input
@@ -337,7 +329,7 @@ export default function DanhSachBaoHanh() {
                       <td>
                         <button
                           type="button"
-                          className="w-shell-button"
+                          className="w-shell-button admin-toolbar-button"
                           aria-label={`Xem chi tiết ${item.id}`}
                           onClick={() => navigate(`/admin/bao-hanh/chi-tiet/${item.id}`)}
                         >

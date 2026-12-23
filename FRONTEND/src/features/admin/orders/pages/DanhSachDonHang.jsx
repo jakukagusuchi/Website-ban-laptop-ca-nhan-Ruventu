@@ -8,6 +8,10 @@ import LoadingSpinner from '../../../../shared/components/ui/LoadingSpinner';
 import syncTableHeaderOffset from '../../../../shared/components/ui/syncTableHeaderOffset';
 import { dateTime, getOrders, label, money, orderDisplayStatus } from '../api/orderApi';
 import { subscribeOrderUpdates } from '../api/orderRealtime';
+
+import { hasAdminPermission } from '../../../../auth/roleModel';
+import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
+
 import './DanhSachDonHang.css';
 
 const PAGE_SIZE = 10;
@@ -65,6 +69,10 @@ const selectedLabel = (field, value) =>
 
 export default function DanhSachDonHang() {
   const navigate = useNavigate();
+
+  const access = useAdminPermissions()?.access;
+  const canViewShipment = hasAdminPermission(access, 'giao_hang', 'xem');
+
   const [params] = useSearchParams();
   const { state: locationState } = useLocation();
   const restored = locationState?.orderListReturn;
@@ -232,8 +240,8 @@ export default function DanhSachDonHang() {
           </p>
         )}
 
-        <div className="order-toolbar__primary">
-          <label className="order-search">
+        <div className="order-toolbar__primary admin-toolbar">
+          <label className="order-search admin-toolbar-search">
             <HiOutlineSearch size={17} />
             <input
               type="search"
@@ -268,7 +276,7 @@ export default function DanhSachDonHang() {
           </button>
         </div>
         {showAdvanced && (
-          <div className="order-toolbar__advanced">
+          <div className="order-toolbar__advanced admin-toolbar">
             {['trang_thai_dong_goi', 'trang_thai_xuat_kho'].map((field) => (
               <Advanced
                 key={field}
@@ -314,11 +322,11 @@ export default function DanhSachDonHang() {
                 }
               />
             </Advanced>
-            <div className="order-filter-actions">
-              <button type="button" className="order-filter-clear" onClick={clear}>
+            <div className="order-filter-actions admin-toolbar-actions">
+              <button type="button" className="order-filter-clear admin-toolbar-button" onClick={clear}>
                 XÓA
               </button>
-              <button type="button" className="order-filter-apply" onClick={apply}>
+              <button type="button" className="order-filter-apply admin-toolbar-button" onClick={apply}>
                 ÁP DỤNG
               </button>
             </div>
@@ -428,7 +436,7 @@ export default function DanhSachDonHang() {
                         XEM CHI TIẾT
                       </button>
 
-                      {Number(order.phieu_giao_hang_gan_nhat_id) > 0 && (
+                      {canViewShipment && Number(order.phieu_giao_hang_gan_nhat_id) > 0 && (
                         <button
                           className="order-detail-button order-shipment-button"
                           type="button"

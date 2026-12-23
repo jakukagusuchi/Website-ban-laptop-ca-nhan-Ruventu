@@ -9,7 +9,6 @@ import {
   initialActionValues,
 } from '../data/warrantyActions';
 import {
-  actionHints,
   fieldHelp,
   freeWorkItems,
   referenceOptions,
@@ -17,11 +16,14 @@ import {
   discrepancyLabels,
   pendingWarrantyDifferences,
   warrantyDeviceLabel,
+  activeWarrantyTrip,
 } from '../data/warrantyExperience';
-import { getSupplierOptions } from '../../purchasing/api/purchaseOrderApi';
+import { getWarrantySupplierOptions } from '../../purchasing/api/purchaseOrderApi';
 import { getAllVersions } from '../../catalog/products/api/versionApi';
+import IntakeDescriptionField from './IntakeDescriptionField';
 import { WarrantyDialog } from './WarrantyShell';
-import { displayDate } from '../data/warrantyContract';
+import { displayDate, warrantyAccessoriesLabel } from '../data/warrantyContract';
+import { actionPickerOptions } from '../data/intakeOptions';
 
 function InputField({
   field,
@@ -39,6 +41,21 @@ function InputField({
     type = fieldType(name),
     optional = field.endsWith('?');
   const label = fieldLabels[name] || (arrayFields[name] ? 'Hạng mục' : name);
+
+  const pickerOptions = actionPickerOptions(operation, name);
+  if (pickerOptions) {
+    return (
+      <IntakeDescriptionField
+        options={pickerOptions}
+        title={label}
+        selected={value.selected ?? []}
+        custom={value.custom ?? (typeof value === 'string' && value ? [value] : [])}
+        single={name === 'ma_hang_muc'}
+        optional={optional}
+        onChange={(selected, custom) => change({ selected, custom })}
+      />
+    );
+  }
 
   if (name === 'sai_lech_da_xu_ly') {
     const choices = pendingWarrantyDifferences(detail, returningId);
@@ -64,9 +81,7 @@ function InputField({
             />
             <span>
               <strong>{discrepancyLabels[item.loai] || item.loai}</strong> · {item.noi_dung}
-              <small>
-                Mã sai lệch {item.id} · {displayDate(item.event.ngay)}
-              </small>
+              <small>{displayDate(item.event.ngay)}</small>
             </span>
           </label>
         ))}
@@ -291,6 +306,7 @@ export default function WarrantyActionForm({
   close,
   saved,
   onLockChange,
+  canWrite = true,
   disabled = false,
   blockReason = '',
 }) {
@@ -322,15 +338,16 @@ export default function WarrantyActionForm({
   const confirmationReady = hasHandoverCheck
     ? values.xac_nhan_khach === true
     : !needsConfirmation || confirmed;
-  const dialogBlocked = busy || uncertain;
-  const inputsLocked = disabled || dialogBlocked || referencesLoading;
+
+  const dialogBlocked = busy || (uncertain && canWrite);
+  const inputsLocked = !canWrite || disabled || dialogBlocked || referencesLoading;
   const missingConclusion = operation.fields.includes('ket_luan_lich_su_id')
     && !referenceOptions('ket_luan_lich_su_id', detail)?.length;
   const cannotSubmit = inputsLocked || Boolean(referenceError) || missingConclusion;
 
   useEffect(() => {
-    onLockChange?.(busy || uncertain);
-  }, [busy, uncertain, onLockChange]);
+    onLockChange?.(dialogBlocked);
+  }, [dialogBlocked, onLockChange]);
   useEffect(() => {
     const needsSupplier = operation.fields.includes('nha_cung_cap_id');
     const needsHistory = operation.key === 'HANDOVER';
@@ -352,7 +369,7 @@ export default function WarrantyActionForm({
       );
     if (needsSupplier)
       jobs.push(
-        getSupplierOptions(controller.signal).then((items) => {
+        getWarrantySupplierOptions(controller.signal).then((items) => {
           if (!controller.signal.aborted) setSuppliers(items);
         })
       );
@@ -438,7 +455,7 @@ export default function WarrantyActionForm({
   };
 
   const submit = async (payload) => {
-    if (!payload || submitting.current || (disabled && !uncertain)) return;
+    if (!canWrite || !payload || submitting.current || (disabled && !uncertain)) return;
 
     const endpoint =
       operation.endpoint === 'quote-events' ? `quotes/${quoteVersion}/events` : operation.endpoint;
@@ -479,6 +496,7 @@ export default function WarrantyActionForm({
   };
 
   const handover = operation.key === 'HANDOVER';
+  const sentAccessories = operation.key === 'NHAN_LAI' ? activeWarrantyTrip(detail)?.sent.phu_kien : null;
   const renderField = (field) => (
     <InputField
       key={field}
@@ -530,7 +548,7 @@ export default function WarrantyActionForm({
             <button
               type="button"
               className="w-shell-button w-shell-button--black"
-              disabled={busy}
+              disabled={busy || !canWrite}
               onClick={() => submit(request.current?.payload)}
             >
               {busy ? 'Đang ghi nhận…' : 'Thử lại cùng yêu cầu'}
@@ -555,10 +573,19 @@ export default function WarrantyActionForm({
           </p>
         )}
 
-        <details className="w-operation-note">
-          <summary>Ghi chú thao tác</summary>
-          <p>{actionHints[operation.key] || 'Điền các mục có dấu *.'}</p>
-        </details>
+        {ticket.tiep_nhan?.phu_kien?.length > 0 &&
+          (operation.key === 'GHI_KET_LUAN' || operation.fields.includes('phu_kien')) && (
+            <div className="w-operation-note">
+              <strong>Phụ kiện lúc tiếp nhận</strong>
+              <p>{warrantyAccessoriesLabel(ticket.tiep_nhan.phu_kien)}</p>
+            </div>
+          )}
+        {sentAccessories != null && (
+          <div className="w-operation-note">
+            <strong>Phụ kiện đã gửi</strong>
+            <p>{warrantyAccessoriesLabel(sentAccessories)}</p>
+          </div>
+        )}
 
         {referencesLoading && <p role="status">Đang tải danh sách lựa chọn…</p>}
         {referenceError && (
@@ -601,7 +628,9 @@ export default function WarrantyActionForm({
                 {renderField('xac_nhan_khach')}
               </div>
             ) : (
-              <div className="w-shell-fields">{operation.fields.map(renderField)}</div>
+              <div className={operation.key === 'GUI_DON_VI' ? 'w-shell-fields w-send-fields' : 'w-shell-fields'}>
+                {operation.fields.map(renderField)}
+              </div>
             )}
           </fieldset>
 

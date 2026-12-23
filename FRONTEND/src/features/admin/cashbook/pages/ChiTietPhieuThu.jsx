@@ -1,12 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react';
-
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { CashGroupBadge, PaymentMethodBadge } from '../components/CashbookBadges';
+import CounterpartyLink from '../components/CounterpartyLink';
 import { CashSourceInfo } from '../components/CashbookEnhancements';
-import { formatDateTimeVN } from '../../../../shared/services/mutationUtils';
+import { formatDateTimeVN, withIdempotency } from '../../../../shared/services/mutationUtils';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { receiptService } from '../../../../shared/services/receiptService';
 import DocumentPanel from '../../documents/DocumentPanel';
 import LoadingSpinner from '../../../../shared/components/ui/LoadingSpinner';
+import { hasAdminPermission } from '../../../../auth/roleModel';
+import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
 import './ChiTietPhieu.css';
+import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
 
 export default function ChiTietPhieuThu() {
   const { id } = useParams();
@@ -16,6 +20,14 @@ export default function ChiTietPhieuThu() {
   const [isLoading, setIsLoading] = useState(true);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showSuccessBanner, setShowSuccessBanner] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+
+  const cancelAttempt = useRef(null);
+  const access = useAdminPermissions()?.access;
+  const canCancelVoucher =
+    hasAdminPermission(access, 'so_quy', 'sua') &&
+    currentItem?.trang_thai === 'DA_GHI_NHAN' &&
+    currentItem?.nguon_tao === 'THU_CONG';
 
   const fetchDetail = useCallback(async () => {
     setIsLoading(true);
@@ -93,14 +105,24 @@ export default function ChiTietPhieuThu() {
   };
 
   const handleConfirmCancel = async () => {
+    if (!canCancelVoucher || isCancelling || cancelAttempt.current?.inFlight) return;
+
+    setIsCancelling(true);
     try {
-      await receiptService.cancelReceipt(id, { xac_nhan: true });
+      await withIdempotency(
+        cancelAttempt,
+        `receipt:${id}:cancel`,
+        { xac_nhan: true },
+        (key, body) => receiptService.cancelReceipt(id, body, key)
+      );
       setShowCancelModal(false);
       setShowSuccessBanner(true);
       await fetchDetail();
     } catch (error) {
       console.error('Lỗi khi hủy phiếu:', error);
-      alert('Không thể hủy phiếu lúc này');
+      alert(error.response?.data?.message || 'Không thể hủy phiếu lúc này');
+    } finally {
+      setIsCancelling(false);
     }
   };
 
@@ -149,14 +171,14 @@ export default function ChiTietPhieuThu() {
             </span>
           </div>
 
-          {currentItem.trang_thai === 'DA_GHI_NHAN' && (
-            <button className="ctp-btn-cancel-action" onClick={() => setShowCancelModal(true)}>
-              HỦY PHIẾU THU
-            </button>
+          {canCancelVoucher && (
+            <AdminPageAction variant="danger" compact icon="cancel" onClick={() => setShowCancelModal(true)}>HỦY PHIẾU THU</AdminPageAction>
           )}
         </div>
 
-        <div className="ctp-amount-display">{formatMoney(currentItem.so_tien)}</div>
+        <div className="ctp-amount-display ctp-amount-display--receipt">
+          +{formatMoney(currentItem.so_tien)}
+        </div>
       </div>
 
       {/* Success Banner if Canceled */}
@@ -204,12 +226,16 @@ export default function ChiTietPhieuThu() {
             <div className="ctp-section-label">ĐỐI TƯỢNG NỘP TIỀN</div>
             <div className="ctp-info-grid">
               <div className="ctp-info-item">
-                <span className="lbl">NHÓM</span>
-                <span className="val bold">{mapGroupToText(currentItem.nhom_nguoi_nop_nhan)}</span>
+                <span className="lbl">NHÓM ĐỐI TƯỢNG</span>
+                <div style={{ marginTop: 4 }}>
+                  <CashGroupBadge group={currentItem.nhom_nguoi_nop_nhan} />
+                </div>
               </div>
               <div className="ctp-info-item">
-                <span className="lbl">NGƯỜI NỘP</span>
-                <span className="val bold">{currentItem.ten_nguoi_nop_nhan || '—'}</span>
+                <span className="lbl">NGƯỜI NỘP TIỀN</span>
+                <span className="val bold" style={{ marginTop: 4, display: 'inline-block' }}>
+                  <CounterpartyLink item={currentItem} />
+                </span>
               </div>
             </div>
           </div>
@@ -219,20 +245,22 @@ export default function ChiTietPhieuThu() {
             <div className="ctp-section-label">GIÁ TRỊ GIAO DỊCH</div>
             <div className="ctp-info-grid">
               <div className="ctp-info-item">
-                <span className="lbl">SỐ TIỀN</span>
-                <span className="val amount-val">{formatMoney(currentItem.so_tien)}</span>
-              </div>
-              <div className="ctp-info-item">
-                <span className="lbl">PHƯƠNG THỨC</span>
-                <span className="val bold">
-                  {mapPaymentMethodToText(currentItem.phuong_thuc_thanh_toan)}
+                <span className="lbl">SỐ TIỀN THU</span>
+                <span className="val bold ctp-text-receipt" style={{ marginTop: 4, display: 'inline-block', fontSize: '15px' }}>
+                  +{formatMoney(currentItem.so_tien)}
                 </span>
               </div>
               <div className="ctp-info-item">
+                <span className="lbl">PHƯƠNG THỨC THANH TOÁN</span>
+                <div style={{ marginTop: 4 }}>
+                  <PaymentMethodBadge method={currentItem.phuong_thuc_thanh_toan} />
+                </div>
+              </div>
+              <div className="ctp-info-item">
                 <span className="lbl">NGÀY GHI NHẬN</span>
-                <span className="val">
+                <span className="val bold" style={{ marginTop: 4, display: 'inline-block' }}>
                   {currentItem.ngay_ghi_nhan
-                    ? new Date(currentItem.ngay_ghi_nhan).toLocaleString()
+                    ? new Date(currentItem.ngay_ghi_nhan).toLocaleString('vi-VN')
                     : '—'}
                 </span>
               </div>
@@ -306,11 +334,26 @@ export default function ChiTietPhieuThu() {
               {mapStatusToText(currentItem.trang_thai)}
             </span>
           </div>
+
+          <div style={{ marginTop: 20 }}>
+            <button
+              className="btn-modal-cancel"
+              style={{
+                width: '100%',
+                padding: '10px 0',
+                border: '1px solid #d1d5db',
+                borderRadius: 6,
+              }}
+              onClick={() => navigate('/admin/so-quy-tien-mat/phieu-thu')}
+            >
+              ← VỀ DANH SÁCH
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Confirmation Cancel Modal */}
-      {showCancelModal && (
+      {canCancelVoucher && showCancelModal && (
         <div className="ctp-modal-overlay">
           <div className="ctp-modal-box">
             <div className="ctp-modal-header header-red">
@@ -319,7 +362,9 @@ export default function ChiTietPhieuThu() {
             <div className="ctp-modal-body">
               <div className="ctp-modal-card-info">
                 <div className="modal-info-code">{currentItem.ma_phieu}</div>
-                <div className="modal-info-amount">{formatMoney(currentItem.so_tien)}</div>
+                <div className="modal-info-amount" style={{ color: '#16a34a' }}>
+                  + {formatMoney(currentItem.so_tien)}
+                </div>
               </div>
               <div className="ctp-modal-warning">
                 HỦY PHIẾU THU LOẠI BỎ GHI NHẬN THU SAI KHỎI SỔ QUỸ.
@@ -331,7 +376,11 @@ export default function ChiTietPhieuThu() {
               <button className="btn-modal-cancel" onClick={() => setShowCancelModal(false)}>
                 QUAY LẠI
               </button>
-              <button className="btn-modal-confirm-red" onClick={handleConfirmCancel}>
+              <button
+                className="btn-modal-confirm-red"
+                onClick={handleConfirmCancel}
+                disabled={isCancelling}
+              >
                 XÁC NHẬN HỦY
               </button>
             </div>

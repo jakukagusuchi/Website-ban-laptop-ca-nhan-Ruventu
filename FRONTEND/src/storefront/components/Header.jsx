@@ -1,6 +1,6 @@
 import { scaledFontSize } from '../../typography/projectFontSize.js';
-import React, { useEffect, useState, useRef } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import React, { useEffect, useState, useRef, useLayoutEffect } from "react";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import useMockAuth from "../../auth/useMockAuth";
 import {
   Search,
@@ -15,6 +15,11 @@ import logo from "../assets/reventu.png";
 import CartDrawer from "./CartDrawer";
 import NavMenu from "./NavMenu";
 import CatalogNavigation from "./CatalogNavigation";
+import {
+  loadStaticNavItems,
+  STATIC_NAV_ITEMS_EVENT,
+  STATIC_NAV_ITEMS_STORAGE_KEY,
+} from "../../shared/staticNavItems";
 import FontSwitcher from "../../shared/components/ui/FontSwitcher";
 import { productService, toProductCard } from "../../shared/services/productService";
 import { cartService } from "../../shared/services/cartService";
@@ -22,6 +27,7 @@ import { isRecommendationQuery } from '../services/recommendationService';
 
 const Header = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { logout } = useMockAuth();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -29,6 +35,27 @@ const Header = () => {
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef(null);
+  const headerRef = useRef(null);
+
+  const [headerVisible, setHeaderVisible] = useState(true);
+  const [isCompact, setIsCompact] = useState(false);
+  const [spacerHeight, setSpacerHeight] = useState(0);
+  const [navItems, setNavItems] = useState(loadStaticNavItems);
+  const lastScrollY = useRef(0);
+  const isCompactRef = useRef(false);
+
+  useEffect(() => {
+    const syncNav = () => setNavItems(loadStaticNavItems());
+    const handleStorage = (event) => {
+      if (event.key === STATIC_NAV_ITEMS_STORAGE_KEY) syncNav();
+    };
+    window.addEventListener(STATIC_NAV_ITEMS_EVENT, syncNav);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener(STATIC_NAV_ITEMS_EVENT, syncNav);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
 
   const [user, setUser] = useState(() => {
     try {
@@ -119,6 +146,81 @@ const Header = () => {
     return () => { active = false; clearTimeout(timer); };
   }, [searchQuery]);
 
+  // Reset header state on navigation
+  useEffect(() => {
+    setHeaderVisible(true);
+    setIsCompact(false);
+    isCompactRef.current = false;
+    lastScrollY.current = window.scrollY || 0;
+  }, [location.pathname]);
+
+  // Measure spacer height to avoid layout shift
+  useLayoutEffect(() => {
+    if (headerRef.current && !isCompactRef.current) {
+      const height = headerRef.current.offsetHeight;
+      if (height > 0) {
+        setSpacerHeight(height);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (headerRef.current && !isCompactRef.current) {
+        const height = headerRef.current.offsetHeight;
+        if (height > 0) {
+          setSpacerHeight(height);
+        }
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Handle scroll behavior
+  useEffect(() => {
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const currentScrollY = Math.max(0, window.scrollY);
+          const delta = currentScrollY - lastScrollY.current;
+          const topThreshold = 80;
+
+          if (currentScrollY <= topThreshold) {
+            // Near top of page: always show full header with category menu
+            setHeaderVisible(true);
+            setIsCompact(false);
+            isCompactRef.current = false;
+          } else {
+            // Scrolled past top area
+            if (delta > 8) {
+              // Scrolling down: hide header
+              setHeaderVisible(false);
+              setIsCompact(true);
+              isCompactRef.current = true;
+              setShowSuggestions(false);
+            } else if (delta < -8) {
+              // Scrolling up: show compact header (no category menu)
+              setHeaderVisible(true);
+              setIsCompact(true);
+              isCompactRef.current = true;
+            }
+          }
+
+          lastScrollY.current = currentScrollY;
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -157,7 +259,10 @@ const Header = () => {
 
   return (
     <>
-      <header className="header">
+      <header
+        ref={headerRef}
+        className={`header ${!headerVisible ? "header--hidden" : ""} ${isCompact ? "header--compact" : ""}`}
+      >
         {/* ================= TOP BANNER ================= */}
         <div className="top-banner">
           <p>
@@ -190,7 +295,7 @@ const Header = () => {
               >
                 <input
                   type="text"
-                  placeholder="Tìm kiếm sản phẩm..."
+                  placeholder="Tìm kiếm laptop theo hãng, dòng máy..."
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -400,54 +505,75 @@ const Header = () => {
           <div className="container nav-container">
             <ul className="nav-links">
               <CatalogNavigation />
+              {navItems
+                .filter((item) => item.visible !== false && item.type !== "catalog")
+                .map((item) => {
+                  if (item.type === "builtin" && item.key === "build-pc") {
+                    return (
+                      <NavMenu
+                        key={item.id}
+                        label={item.label || "Build PC"}
+                        to={item.to || "/build-pc"}
+                      >
+                        <div className="mega-menu-content">
+                          <div className="mega-col">
+                            <ul>
+                              <li>
+                                <span
+                                  aria-disabled="true"
+                                  title="Chưa có chế độ gợi ý theo ngân sách"
+                                >
+                                  Build PC theo Ngân sách
+                                </span>
+                              </li>
 
-              {/* ================= BUILD PC ================= */}
-              <NavMenu label="Build PC" to="/build-pc">
-                  <div className="mega-menu-content">
-                    <div className="mega-col">
-                      <ul>
-                        <li>
-                          <span aria-disabled="true" title="Chưa có chế độ gợi ý theo ngân sách">Build PC theo Ngân sách</span>
-                        </li>
+                              <li>
+                                <span
+                                  aria-disabled="true"
+                                  title="Chưa có chế độ gợi ý theo nhu cầu"
+                                >
+                                  Build PC theo Nhu cầu
+                                </span>
+                              </li>
 
-                        <li>
-                          <span aria-disabled="true" title="Chưa có chế độ gợi ý theo nhu cầu">Build PC theo Nhu cầu</span>
-                        </li>
+                              <li>
+                                <Link to="/category/pc-build">
+                                  PC build sẵn
+                                </Link>
+                              </li>
 
-                        <li>
-                          <Link to="/category/pc-build">
-                            PC build sẵn
-                          </Link>
-                        </li>
-
-                        <li>
-                          <span aria-disabled="true" title="Chưa có danh mục PC văn phòng riêng">PC Văn phòng lắp ráp sẵn</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-              </NavMenu>
-
-              {/* ================= KHÁC ================= */}
-              <li>
-                <NavLink
-                  to="/promotions"
-                  className={({ isActive }) =>
-                    isActive ? "highlight active" : "highlight"
+                              <li>
+                                <span
+                                  aria-disabled="true"
+                                  title="Chưa có danh mục PC văn phòng riêng"
+                                >
+                                  PC Văn phòng lắp ráp sẵn
+                                </span>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </NavMenu>
+                    );
                   }
-                >
-                  Khuyến Mãi
-                </NavLink>
-              </li>
-
-              <li>
-                <NavLink
-                  to="/warranty-lookup"
-                  className={({ isActive }) => (isActive ? "active" : "")}
-                >
-                  Tra Cứu Bảo Hành
-                </NavLink>
-              </li>
+                  return (
+                    <li key={item.id}>
+                      <NavLink
+                        to={item.to || "/"}
+                        className={({ isActive }) =>
+                          [
+                            item.highlight ? "highlight" : "",
+                            isActive ? "active" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                    </li>
+                  );
+                })}
             </ul>
 
             <div className="hotline">
@@ -456,6 +582,12 @@ const Header = () => {
           </div>
         </nav>
       </header>
+
+      <div
+        className="header-spacer"
+        style={{ height: spacerHeight ? `${spacerHeight}px` : undefined }}
+        aria-hidden="true"
+      />
 
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>

@@ -1,6 +1,6 @@
+import AdminHelp from '../../../../shared/components/ui/AdminHelp';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import AdminLink from '../../../../shared/components/ui/AdminLink';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -15,6 +15,7 @@ import useFontPreference from '../../../../typography/useFontPreference';
 import { apiRequest } from '../../../../auth/backendAuth';
 import { formatDateTimeVN } from '../../../../shared/services/mutationUtils';
 import FilterDropdown from '../../../../shared/components/ui/FilterDropdown';
+import { isReturnWorkGroup } from '../../customers/api/customerReturnApi.js';
 import {
   PERIODS,
   CHANNELS,
@@ -24,7 +25,16 @@ import {
   cashbookQuery,
   businessChartData,
 } from '../dashboardModel';
+
+import {
+  canOpenAdminPath,
+  hasAdminPermission,
+  hasSystemAdminPermission,
+} from '../../../../auth/roleModel';
+import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
+
 import '../styles/tongquat.css';
+import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend);
 const ORDER_PATH = '/admin/don-hang/danh-sach-don-hang';
@@ -55,6 +65,47 @@ const STATUS = {
   CHUYEN_KHOAN: 'Chuyển khoản',
   THE: 'Thẻ',
   KHAC: 'Khác',
+};
+
+const STATUS_TONES = {
+  CHO_DUYET: 'amber',
+  CHO_HANG: 'orange',
+  CHO_THANH_TOAN: 'purple',
+  CHO_DONG_GOI: 'blue',
+  CHO_LAY_HANG: 'cyan',
+  DANG_GIAO_HANG: 'emerald',
+  GIAO_THAT_BAI: 'rose',
+  CHO_HOAN_HANG: 'peach',
+};
+
+const WARRANTY_TONES = {
+  tong_phieu_chua_hoan_tat: 'amber',
+  cho_doi_san_pham: 'cyan',
+  cho_tra_khach: 'emerald',
+  bao_gia_cho_phan_hoi: 'violet',
+  hoa_don_con_phai_thu: 'orange',
+  phieu_con_phai_hoan_tien: 'rose',
+  phieu_con_nghia_vu_ncc: 'slate',
+};
+
+const AFTER_SALES_WARRANTY_TONES = {
+  TIEP_NHAN: 'blue',
+  DANG_KIEM_TRA: 'cyan',
+  DA_GUI_BAO_HANH: 'purple',
+  DANG_BAO_HANH: 'amber',
+  DA_NHAN_LAI: 'teal',
+  CHO_DOI_SAN_PHAM: 'orange',
+  CHO_TRA_KHACH: 'emerald',
+  HOAN_TAT: 'slate',
+};
+
+const AFTER_SALES_RETURN_TONES = {
+  CHO_TIEP_NHAN: 'amber',
+  DA_NHAN_HANG: 'blue',
+  HOAN_TAT: 'slate',
+  CHO_TRA_KHACH: 'emerald',
+  HUY: 'rose',
+  TU_CHOI: 'orange',
 };
 const CHART_FIELDS = {
   doanh_thu_thuan: 'Doanh thu thuần',
@@ -93,14 +144,21 @@ const inventoryTo = (data, warning) =>
     kho_hang_id: data.kho_hang_id,
     loai_doi_tuong: 'PHIEN_BAN',
   });
-const returnTo = (status) => filteredTo(RETURN_PATH, { trang_thai_tra_hang: status });
+const returnTo = (filter, salesChannel) =>
+  filteredTo(RETURN_PATH, {
+    [isReturnWorkGroup(filter) ? 'nhom_xu_ly' : 'trang_thai_tra_hang']: filter,
+    kenh_ban: salesChannel === 'TAT_CA' ? undefined : salesChannel,
+  });
 
 // Mỗi vùng tải độc lập; hủy request cũ khi đổi bộ lọc để không trộn hai kỳ.
-function useSection(path, refresh) {
+function useSection(path, refresh, enabled = true) {
   const [result, setResult] = useState({});
   const [attempt, setAttempt] = useState(0);
-  const key = `${path}|${refresh}|${attempt}`;
+  const key = `${path}|${refresh}|${attempt}|${enabled}`;
+
   useEffect(() => {
+    if (!enabled) return undefined;
+
     const controller = new AbortController();
     apiRequest(path, { signal: controller.signal })
       .then((data) => {
@@ -112,8 +170,12 @@ function useSection(path, refresh) {
         if (!controller.signal.aborted)
           setResult({ key, error: error.message, status: error.status });
       });
+
     return () => controller.abort();
-  }, [path, key]);
+  }, [path, key, enabled]);
+
+  if (!enabled) return { hidden: true };
+
   return {
     ...(result.key === key ? result : { loading: true }),
     retry: () => setAttempt((value) => value + 1),
@@ -149,12 +211,14 @@ function DashboardDataQuality({ data }) {
 }
 
 function Content({ resource, children }) {
+  if (resource.hidden) return null;
+
   if (resource.error) {
     return (
       <div className="tq-status tq-error" role="alert">
         {resource.error}
 
-        <button type="button" className="btn-black-outline" onClick={resource.retry}>
+        <button type="button" className="btn-black-outline admin-toolbar-button admin-toolbar-outline" onClick={resource.retry}>
           Thử lại
         </button>
       </div>
@@ -178,64 +242,125 @@ function Content({ resource, children }) {
   );
 }
 
+function DashboardLink({ to, children, className }) {
+  const access = useAdminPermissions()?.access;
+  const [pathname, search = ''] = to.split('?');
+
+  return canOpenAdminPath(access, pathname, search) ? (
+    <Link className={className} to={to}>
+      {children}
+    </Link>
+  ) : (
+    <span className={className}>{children}</span>
+  );
+}
+
+function moneyBoxClass(value, sign = 'auto') {
+  const num = Number(value);
+  if (sign === 'plus') return num < 0 ? 'tq-money-box-minus' : 'tq-money-box-plus';
+  if (sign === 'minus') return 'tq-money-box-minus';
+  if (!Number.isFinite(num) || num === 0) return '';
+  return num > 0 ? 'tq-money-box-plus' : 'tq-money-box-minus';
+}
+
+function moneyColorClass(value, sign = 'auto') {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num === 0) return '';
+  if (sign === 'plus') return num > 0 ? 'tq-text-green' : 'tq-text-red';
+  if (sign === 'minus') return 'tq-text-red';
+  return num > 0 ? 'tq-text-green' : 'tq-text-red';
+}
+
 function Section({ title, note, to, resource, children, controls }) {
+  if (resource.hidden) return null;
+
   return (
     <section className="tq-card" aria-label={title}>
       <div className="tq-card-header">
-        <div>
+        <div className="admin-heading-with-help">
           <h2 className="tq-card-title">{title}</h2>
-          {note && <p className="tq-note">{note}</p>}
+          {note && <AdminHelp>{note}</AdminHelp>}
         </div>
         {controls}
         {to && (
-          <AdminLink className="tq-card-header-link" to={to}>
+          <DashboardLink className="tq-card-header-link" to={to}>
             Xem chi tiết →
-          </AdminLink>
+          </DashboardLink>
         )}
       </div>
       <Content resource={resource}>{children}</Content>
     </section>
   );
 }
-function Stat({ label, value, currency = false, note, to }) {
+function Stat({ label, value, currency = false, note, help, to, tone, badge, moneySign }) {
+  const isZero = value === 0 || value === '0';
+  const hasValue = value != null && value !== '' && value !== '—' && !isZero;
+  const helpText = help || note;
+  const boxMoneyClass = currency && moneySign ? moneyBoxClass(value, moneySign) : '';
+
   const content = (
     <>
-      <div className="tq-sub-label">{label}</div>
-      <div className="tq-sub-val">{currency ? money(value) : number(value)}</div>
-      {note && <p className="tq-note">{note}</p>}
+      <div className="tq-sub-label admin-heading-with-help">
+        <span>{label}</span>
+        {badge && <span className="tq-sub-badge">{badge}</span>}
+        {helpText && <AdminHelp>{helpText}</AdminHelp>}
+      </div>
+
+      <div className={`tq-sub-val ${hasValue ? 'has-value' : ''} ${isZero ? 'is-zero' : ''}`}>
+        {currency ? money(value) : number(value)}
+      </div>
     </>
   );
+
+  const classes = [
+    'tq-sub-box',
+    to ? 'tq-stat-link' : '',
+    tone ? `tq-tone-${tone}` : '',
+    boxMoneyClass,
+    hasValue ? 'tq-has-value' : '',
+    isZero ? 'tq-is-zero' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return to ? (
-    <Link className="tq-sub-box tq-stat-link" to={to}>
+    <DashboardLink className={classes} to={to}>
       {content}
-    </Link>
+    </DashboardLink>
   ) : (
-    <div className="tq-sub-box">{content}</div>
+    <div className={classes}>{content}</div>
   );
 }
 function Table({ headers, items, children, empty }) {
   return (
     <div className="tq-table-scroll">
-      <div className="admin-table-scroll admin-table-scroll--embedded" tabIndex={0} role="region" aria-label="Bảng dữ liệu liên quan"><table className="tq-table admin-data-table admin-data-table--records">
-        <thead>
-          <tr>
-            {headers.map((header) => (
-              <th key={header} scope="col">
-                {header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {items.length ? (
-            items.map(children)
-          ) : (
+      <div
+        className="admin-table-scroll admin-table-scroll--embedded"
+        tabIndex={0}
+        role="region"
+        aria-label="Bảng dữ liệu liên quan"
+      >
+        <table className="tq-table admin-data-table admin-data-table--records">
+          <thead>
             <tr>
-              <td colSpan={headers.length}>{empty}</td>
+              {headers.map((header) => (
+                <th key={header} scope="col">
+                  {header}
+                </th>
+              ))}
             </tr>
-          )}
-        </tbody>
-      </table></div>
+          </thead>
+          <tbody>
+            {items.length ? (
+              items.map(children)
+            ) : (
+              <tr>
+                <td colSpan={headers.length}>{empty}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -261,9 +386,7 @@ function CashFilters({ draft, onChange, onApply, error, busy }) {
 
     const selectedValue = draft[key] || '';
 
-    const selectedLabel =
-      entries.find(([value]) => value === selectedValue)?.[1] ||
-      'Tất cả';
+    const selectedLabel = entries.find(([value]) => value === selectedValue)?.[1] || 'Tất cả';
 
     return (
       <label key={key}>
@@ -271,36 +394,22 @@ function CashFilters({ draft, onChange, onApply, error, busy }) {
 
         {options ? (
           <FilterDropdown
-            options={[
-              'Tất cả',
-              ...entries.map(([, text]) => text),
-            ]}
+            options={['Tất cả', ...entries.map(([, text]) => text)]}
             value={selectedLabel}
             defaultValue="Tất cả"
             selectedDark
             onSelect={(selected) => {
-              const selectedOption = entries.find(
-                ([, text]) => text === selected
-              );
+              const selectedOption = entries.find(([, text]) => text === selected);
 
-              onChange(
-                key,
-                selectedOption?.[0] ?? ''
-              );
+              onChange(key, selectedOption?.[0] ?? '');
             }}
           />
         ) : (
           <input
             type="text"
-            inputMode={
-              key.endsWith('_id')
-                ? 'numeric'
-                : undefined
-            }
+            inputMode={key.endsWith('_id') ? 'numeric' : undefined}
             value={draft[key] || ''}
-            onChange={(event) =>
-              onChange(key, event.target.value)
-            }
+            onChange={(event) => onChange(key, event.target.value)}
           />
         )}
       </label>
@@ -358,7 +467,7 @@ function CashFilters({ draft, onChange, onApply, error, busy }) {
             {error}
           </p>
         )}
-        <button className="btn-black-excel" disabled={busy}>
+        <button className="btn-black-excel admin-toolbar-button" disabled={busy}>
           Áp dụng bộ lọc quỹ
         </button>
       </form>
@@ -367,6 +476,15 @@ function CashFilters({ draft, onChange, onApply, error, busy }) {
 }
 
 export default function TongQuat() {
+  const access = useAdminPermissions()?.access;
+  const canView = (module) => hasAdminPermission(access, module, 'xem');
+  const canViewReports = canView('bao_cao');
+  const canViewInventory = canView('kho_hang');
+  const canViewCashbook = canView('so_quy');
+  const canViewAfterSales = canView('bao_hanh') && canView('khach_tra_hang');
+  const canViewTasks = canViewAfterSales && canView('don_hang') && canView('giao_hang');
+  const canExportDashboard = hasSystemAdminPermission(access, 'tong_quat', 'xem');
+
   const { font, fontSize } = useFontPreference();
   const chartFont = { family: font.family, size: (12 * fontSize) / 14 };
   const initial = () => ({
@@ -394,34 +512,38 @@ export default function TongQuat() {
   };
   const channel = { kenh_ban: filters.kenh_ban };
   const summary = useSection(apiPath('summary', period), refresh);
-  const tasks = useSection(apiPath('tasks', { ...channel, limit: 5 }), refresh);
+  const tasks = useSection(apiPath('tasks', { ...channel, limit: 5 }), refresh, canViewTasks);
   const chart = useSection(
     apiPath('business-chart', { ...period, nhom_theo: filters.nhom_theo }),
-    refresh
+    refresh,
+    canViewReports
   );
   const products = useSection(
     apiPath('top-products', { ...period, xep_hang_theo: ranking, limit: 5 }),
-    refresh
+    refresh,
+    canViewReports
   );
-  const inventory = useSection(apiPath('inventory', { limit: 5 }), refresh);
+  const inventory = useSection(apiPath('inventory', { limit: 5 }), refresh, canViewInventory);
   const slow = useSection(
     apiPath('slow-moving-products', { so_ngay_khong_ban: 30, limit: 5 }),
-    refresh
+    refresh,
+    canViewInventory
   );
-  const purchases = useSection(apiPath('purchases'), refresh);
-  const customers = useSection(apiPath('customers', period), refresh);
+  const purchases = useSection(apiPath('purchases'), refresh, canView('nhap_hang'));
+  const customers = useSection(apiPath('customers', period), refresh, canView('khach_hang'));
   const cashflow = useSection(
     apiPath('cashflow', { ...period, nhom_theo: filters.nhom_theo }),
-    refresh
+    refresh,
+    canViewCashbook
   );
-  const afterSales = useSection(apiPath('after-sales', channel), refresh);
-  const promotions = useSection(apiPath('promotions', period), refresh);
+  const afterSales = useSection(apiPath('after-sales', channel), refresh, canViewAfterSales);
+  const promotions = useSection(apiPath('promotions', period), refresh, canView('khuyen_mai'));
   const cashQuery = cashbookQuery({
     ...cashFilters,
     tu_ngay: filters.tu_ngay,
     den_ngay: filters.den_ngay,
   });
-  const cash = useSection(`/api/v1/admin/cashbook/overview?${cashQuery}`, refresh);
+  const cash = useSection(`/api/v1/admin/cashbook/overview?${cashQuery}`, refresh, canViewCashbook);
   const business = summary.data?.kinh_doanh;
   function apply(event) {
     event.preventDefault();
@@ -465,6 +587,8 @@ export default function TongQuat() {
     setExportError('');
   }
   async function exportFile(kind) {
+    if (kind === 'cash' ? !canViewCashbook : !canExportDashboard) return;
+
     setExporting(kind);
     setExportError('');
     try {
@@ -514,8 +638,10 @@ export default function TongQuat() {
     <main className="tq-page">
       <div className="tq-header-section">
         <div>
-          <h1 className="tq-title">Tổng quát</h1>
-          <p className="tq-subtitle">Tổng hợp hoạt động kinh doanh và vận hành hệ thống</p>
+          <div className="admin-heading-with-help">
+            <h1 className="tq-title">Tổng quát</h1>
+            <AdminHelp>Tổng hợp hoạt động kinh doanh và vận hành hệ thống</AdminHelp>
+          </div>
         </div>
         <div className="tq-header-right">
           <div className="tq-update-time">
@@ -529,17 +655,16 @@ export default function TongQuat() {
               {date(filters.tu_ngay)} – {date(filters.den_ngay)} · {CHANNELS[filters.kenh_ban]}
             </strong>
           </div>
-          <div className="tq-filter-actions">
-            <button className="btn-black-outline" onClick={() => setRefresh((value) => value + 1)}>
-              Tải lại
-            </button>
-            <button
-              className="btn-black-excel"
-              disabled={Boolean(exporting)}
+          <div className="tq-filter-actions admin-page-actions">
+            <AdminPageAction icon="reload" onClick={() => setRefresh((value) => value + 1)}>Tải lại</AdminPageAction>
+            <AdminPageAction
+              variant="utility"
+              icon="download"
+              disabled={!canExportDashboard || Boolean(exporting)}
               onClick={() => exportFile('dashboard')}
             >
               {exporting === 'dashboard' ? 'Đang xuất…' : 'Xuất Excel Tổng quát'}
-            </button>
+            </AdminPageAction>
           </div>
         </div>
       </div>
@@ -629,11 +754,11 @@ export default function TongQuat() {
               </button>
             ))}
           </div>
-          <div className="tq-filter-actions">
-            <button className="btn-black-excel">Áp dụng</button>
+          <div className="tq-filter-actions admin-toolbar">
+            <button className="btn-black-excel admin-toolbar-button">Áp dụng</button>
             <button
               type="button"
-              className="btn-black-outline"
+              className="btn-black-outline admin-toolbar-button admin-toolbar-outline"
               onClick={() => {
                 const value = initial();
                 setDraft(value);
@@ -668,42 +793,41 @@ export default function TongQuat() {
                       doanh_thu_thuan: 'Doanh thu thuần',
                       so_don: 'Số đơn',
                       so_luong_ban: 'Số lượng bán',
-                      thuc_thu: 'Thực thu',
+                      ...(canViewCashbook && data.kpi.thuc_thu ? { thuc_thu: 'Thực thu' } : {}),
                     }).map(([key, label]) => {
                       const metric = data.kpi[key];
                       const rate = metric.ty_le_thay_doi;
+                      const isMoney = key !== 'so_don' && key !== 'so_luong_ban';
+                      const kpiNote =
+                        key === 'thuc_thu'
+                          ? 'Trong kỳ · toàn cửa hàng · thu đã ghi nhận'
+                          : 'Trong kỳ · kênh đang chọn';
                       return (
-                        <div className="tq-kpi-box" key={key}>
-                          <div className="tq-kpi-label">{label}</div>
+                        <div
+                          className={`tq-kpi-box ${isMoney ? moneyBoxClass(metric.gia_tri, 'plus') : ''}`}
+                          key={key}
+                        >
+                          <div className="tq-kpi-label admin-heading-with-help">
+                            <span>{label}</span>
+                            <AdminHelp>{kpiNote}</AdminHelp>
+                          </div>
                           <div className="tq-kpi-value">
-                            {key === 'so_don' || key === 'so_luong_ban'
-                              ? number(metric.gia_tri)
-                              : money(metric.gia_tri)}
+                            {isMoney ? money(metric.gia_tri) : number(metric.gia_tri)}
                           </div>
                           <div className="tq-kpi-change">
                             {rate == null ? (
                               'Không có dữ liệu so sánh'
                             ) : (
-                              <span className={Number(rate) < 0 ? 'tq-text-red' : 'tq-text-green'}>
+                              <span>
                                 {Number(rate) > 0 ? '↑ ' : Number(rate) < 0 ? '↓ ' : ''}
                                 {number(Math.abs(Number(rate)))}% so với kỳ trước
                               </span>
                             )}
                           </div>
-                          <p className="tq-note">
-                            {key === 'thuc_thu'
-                              ? 'Trong kỳ · toàn cửa hàng · thu đã ghi nhận'
-                              : 'Trong kỳ · kênh đang chọn'}
-                          </p>
                         </div>
                       );
                     })}
                   </div>
-                  <p className="tq-note tq-scope">
-                    Kỳ trước: {date(data.ky_truoc.tu_ngay)} – {date(data.ky_truoc.den_ngay)}
-                    {data.bo_loc.ky_chua_ket_thuc && ' · Kỳ hiện tại chưa kết thúc'}. Doanh thu dựa
-                    trên đơn hoàn thành, đã thanh toán và đã xuất/hoàn kho theo quy tắc hệ thống.
-                  </p>
                 </>
               )}
             </Content>
@@ -711,13 +835,18 @@ export default function TongQuat() {
           <div className="tq-cash-kpi">
             <Content resource={cash}>
               {(data) => (
-                <Link className="tq-kpi-box tq-stat-link" to={cashTo}>
-                  <div className="tq-kpi-label">Số dư quỹ cuối kỳ</div>
+                <DashboardLink
+                  className={`tq-kpi-box tq-stat-link ${moneyBoxClass(data.ton_quy, 'plus')}`}
+                  to={cashTo}
+                >
+                  <div className="tq-kpi-label admin-heading-with-help">
+                    <span>Số dư quỹ cuối kỳ</span>
+                    <AdminHelp>
+                      Cuối ngày {date(data.bo_loc.den_ngay)} · bộ lọc Sổ quỹ · toàn cửa hàng
+                    </AdminHelp>
+                  </div>
                   <div className="tq-kpi-value">{money(data.ton_quy)}</div>
-                  <p className="tq-note">
-                    Cuối ngày {date(data.bo_loc.den_ngay)} · bộ lọc Sổ quỹ · toàn cửa hàng
-                  </p>
-                </Link>
+                </DashboardLink>
               )}
             </Content>
           </div>
@@ -728,20 +857,35 @@ export default function TongQuat() {
               label="Doanh thu bán hàng"
               value={business.doanh_thu_ban_hang}
               currency
+              moneySign="plus"
             />
-            <Stat label="Giá trị hàng trả" value={business.gia_tri_hang_tra} currency />
-            <Stat label="Tổng giảm giá" value={business.tong_giam_gia} currency />
+            <Stat
+              label="Giá trị hàng trả"
+              value={business.gia_tri_hang_tra}
+              currency
+              moneySign="minus"
+            />
+            <Stat
+              label="Tổng giảm giá"
+              value={business.tong_giam_gia}
+              currency
+              moneySign="minus"
+            />
             <Stat
               label="Giá trị trung bình / đơn"
               value={business.gia_tri_trung_binh_don}
               currency
+              moneySign="plus"
             />
-            <Stat
-              label="Lợi nhuận gộp ước tính"
-              value={business.loi_nhuan_gop_uoc_tinh}
-              currency
-              note="Theo giá nhập hiện tại; chưa phải giá vốn lịch sử."
-            />
+            {canViewReports && (
+              <Stat
+                label="Lợi nhuận gộp ước tính"
+                value={business.loi_nhuan_gop_uoc_tinh}
+                currency
+                moneySign="auto"
+                note="Theo giá nhập hiện tại; chưa phải giá vốn lịch sử."
+              />
+            )}
           </div>
         )}
       </section>
@@ -750,21 +894,44 @@ export default function TongQuat() {
         <Section title="Việc cần xử lý" note={currentNote} to={orderTo()} resource={tasks}>
           {(data) => (
             <>
-              <p className="tq-scope">
-                {number(data.so_don_can_xu_ly)} đơn cần xử lý ·{' '}
-                {number(data.tra_hang.tong_phieu_can_xu_ly)} phiếu trả hàng / hoàn tiền
-              </p>
+              <div className="tq-todo-summary-banner">
+                <div className="tq-todo-badge tq-todo-badge-amber">
+                  <span className="tq-todo-badge-dot"></span>
+                  <span className="tq-todo-badge-num">{number(data.so_don_can_xu_ly)}</span>
+                  <span>đơn cần xử lý</span>
+                </div>
+                <span className="tq-todo-divider">•</span>
+                <div className="tq-todo-badge tq-todo-badge-pink">
+                  <span className="tq-todo-badge-dot"></span>
+                  <span className="tq-todo-badge-num">{number(data.tra_hang.tong_phieu_can_xu_ly)}</span>
+                  <span>phiếu trả hàng / hoàn tiền</span>
+                </div>
+              </div>
+
               <div className="tq-todo-grid">
                 {Object.entries(data.don_hang).map(([key, value]) => (
-                  <Stat key={key} label={STATUS[key]} value={value} to={orderTo(key)} />
+                  <Stat
+                    key={key}
+                    label={STATUS[key]}
+                    value={value}
+                    to={orderTo(key)}
+                    tone={STATUS_TONES[key]}
+                  />
                 ))}
                 {Object.entries(data.giao_hang).map(([key, value]) => (
-                  <Stat key={key} label={STATUS[key]} value={value} to={deliveryTo(key)} />
+                  <Stat
+                    key={key}
+                    label={STATUS[key]}
+                    value={value}
+                    to={deliveryTo(key)}
+                    tone={STATUS_TONES[key]}
+                  />
                 ))}
                 <Stat
                   label="Trả hàng / hoàn tiền"
                   value={data.tra_hang.tong_phieu_can_xu_ly}
-                  to={returnTo('CAN_XU_LY')}
+                  to={returnTo('CAN_XU_LY', data.kenh_ban)}
+                  tone="pink"
                 />
               </div>
 
@@ -772,24 +939,34 @@ export default function TongQuat() {
 
               <div className="tq-priority-list">
                 <h3 className="tq-priority-label">
-                  Cần ưu tiên · chờ từ {number(data.nguong_cho_phut)} phút
+                  <span className="tq-priority-badge">CẦN ƯU TIÊN</span>
+                  <span className="tq-priority-hint">chờ từ {number(data.nguong_cho_phut)} phút</span>
                 </h3>
                 {data.can_uu_tien.length ? (
-                  data.can_uu_tien.map((item) => (
-                    <AdminLink variant="plain"
-                      key={item.don_hang_id}
-                      className="tq-priority-row tq-stat-link"
-                      to={`${ORDER_PATH}/${item.don_hang_id}`}
-                    >
-                      <span className="tq-priority-id">{item.ma_don_hang}</span>
-                      <span className="tq-priority-type">{STATUS[item.trang_thai_don_hang]}</span>
-                      <span className="tq-priority-time">
-                        {number(item.so_phut_tu_khi_tao)} phút
-                      </span>
-                    </AdminLink>
-                  ))
+                  <div className="tq-priority-items">
+                    {data.can_uu_tien.map((item) => (
+                      <DashboardLink
+                        key={item.don_hang_id}
+                        className="tq-priority-row tq-stat-link"
+                        to={`${ORDER_PATH}/${item.don_hang_id}`}
+                      >
+                        <span className="tq-priority-id">
+                          {item.ma_don_hang}
+                        </span>
+                        <span
+                          className={`tq-priority-type tq-type-badge tq-type-${STATUS_TONES[item.trang_thai_don_hang] || 'gray'}`}
+                        >
+                          {STATUS[item.trang_thai_don_hang]}
+                        </span>
+                        <span className="tq-priority-time">
+                          <span className="tq-priority-time-dot"></span>
+                          {number(item.so_phut_tu_khi_tao)} phút
+                        </span>
+                      </DashboardLink>
+                    ))}
+                  </div>
                 ) : (
-                  <p>Không có đơn chờ quá ngưỡng.</p>
+                  <p className="tq-priority-empty">Không có đơn chờ quá ngưỡng.</p>
                 )}
               </div>
             </>
@@ -797,9 +974,9 @@ export default function TongQuat() {
         </Section>
         <section className="tq-card tq-alert-card" aria-label="Cảnh báo quan trọng">
           <div className="tq-card-header">
-            <div>
+            <div className="admin-heading-with-help">
               <h2 className="tq-card-title">Cảnh báo quan trọng</h2>
-              <p className="tq-note">Giá trị hiện tại</p>
+              <AdminHelp>Giá trị hiện tại</AdminHelp>
             </div>
           </div>
           <Content resource={inventory}>
@@ -810,11 +987,13 @@ export default function TongQuat() {
                   value={data.so_sku_het_hang}
                   note="Phiên bản đang kinh doanh · kho mặc định"
                   to={inventoryTo(data, 'HET_HANG')}
+                  tone="rose"
                 />
                 <Stat
                   label="Dưới mức tồn tối thiểu"
                   value={data.so_sku_duoi_toi_thieu}
                   to={inventoryTo(data, 'DUOI_TOI_THIEU')}
+                  tone="amber"
                 />
               </div>
             )}
@@ -829,17 +1008,20 @@ export default function TongQuat() {
                     cho_lau_phut: data.nguong_cho_phut,
                     loai_don_hang: filters.kenh_ban === 'TAT_CA' ? '' : filters.kenh_ban,
                   })}
+                  tone="rose"
                 />
                 <Stat
                   label="Giao hàng thất bại"
                   value={data.giao_hang.GIAO_THAT_BAI}
                   note="Số phiếu giao hàng"
                   to={deliveryTo('GIAO_THAT_BAI')}
+                  tone="orange"
                 />
                 <Stat
                   label="Chờ hoàn tiền"
                   value={data.tra_hang.cho_hoan_tien}
-                  to={returnTo('CHO_HOAN_TIEN')}
+                  to={returnTo('CHO_HOAN_TIEN', data.kenh_ban)}
+                  tone="purple"
                 />
               </div>
             )}
@@ -1155,16 +1337,17 @@ export default function TongQuat() {
           resource={purchases}
         >
           {(data) => (
-            <>
-              <div className="tq-kpi-sub-grid">
-                <Stat label="Đơn nhập chờ duyệt" value={data.cho_duyet} />
-                <Stat label="Chờ nhập kho" value={data.cho_nhap_kho} />
-                <Stat label="Nhập chưa đủ" value={data.nhap_chua_du} />
-                <Stat label="Đơn chưa trả" value={data.don_chua_tra} />
-                <Stat label="Đơn trả một phần" value={data.don_tra_mot_phan} />
-              </div>
-              <p className="tq-note tq-scope">Số tiền công nợ chính xác chưa có hệ thống hỗ trợ.</p>
-            </>
+            <div className="tq-kpi-sub-grid">
+              <Stat label="Đơn nhập chờ duyệt" value={data.cho_duyet} />
+              <Stat label="Chờ nhập kho" value={data.cho_nhap_kho} />
+              <Stat label="Nhập chưa đủ" value={data.nhap_chua_du} />
+              <Stat label="Đơn chưa trả" value={data.don_chua_tra} />
+              <Stat
+                label="Đơn trả một phần"
+                value={data.don_tra_mot_phan}
+                help="Số tiền công nợ chính xác chưa có hệ thống hỗ trợ."
+              />
+            </div>
           )}
         </Section>
         <Section
@@ -1197,11 +1380,13 @@ export default function TongQuat() {
               <div className="tq-scope">
                 <h3 className="tq-sub-label">Khách giá trị cao nhất trong kỳ</h3>
                 {data.khach_gia_tri_cao_nhat ? (
-                  <AdminLink to={`${CUSTOMER_PATH}/${data.khach_gia_tri_cao_nhat.khach_hang_id}`}>
+                  <DashboardLink
+                    to={`${CUSTOMER_PATH}/${data.khach_gia_tri_cao_nhat.khach_hang_id}`}
+                  >
                     {data.khach_gia_tri_cao_nhat.ho_ten} ·{' '}
                     {money(data.khach_gia_tri_cao_nhat.gia_tri_mua_thuan)} ·{' '}
                     {number(data.khach_gia_tri_cao_nhat.so_don)} đơn
-                  </AdminLink>
+                  </DashboardLink>
                 ) : data.khach_co_mua_trong_ky > 0 ? (
                   'Chưa đủ căn cứ để xếp hạng giá trị mua.'
                 ) : (
@@ -1215,7 +1400,7 @@ export default function TongQuat() {
           title="Nhân viên"
           note="Hiện tại · toàn cửa hàng"
           to="/admin/nhan-vien/danh-sach"
-          resource={summary}
+          resource={canExportDashboard ? summary : { hidden: true }}
         >
           {(data) => (
             <Stat
@@ -1226,121 +1411,120 @@ export default function TongQuat() {
           )}
         </Section>
       </div>
-
-      <section className="tq-card" aria-label="Sổ quỹ & thanh toán">
-        <div className="tq-card-header">
-          <div>
-            <h2 className="tq-card-title">Sổ quỹ & thanh toán</h2>
-            <p className="tq-note">
-              Quỹ toàn cửa hàng · chỉ phiếu đã ghi nhận · ngày tiền là ngày ghi nhận
-            </p>
+      {canViewCashbook && (
+        <section className="tq-card" aria-label="Sổ quỹ & thanh toán">
+          <div className="tq-card-header">
+            <div className="admin-heading-with-help">
+  <h2 className="tq-card-title">Sổ quỹ & thanh toán</h2>
+  <AdminHelp>Quỹ toàn cửa hàng · chỉ phiếu đã ghi nhận · ngày tiền là ngày ghi nhận</AdminHelp>
+</div>
+            <DashboardLink className="tq-card-header-link" to={cashTo}>
+              Xem Sổ quỹ →
+            </DashboardLink>
           </div>
-          <Link className="tq-card-header-link" to={cashTo}>
-            Xem Sổ quỹ →
-          </Link>
-        </div>
-        <CashFilters
-          draft={cashDraft}
-          onChange={(key, value) => setCashDraft({ ...cashDraft, [key]: value })}
-          onApply={applyCash}
-          error={cashError}
-          busy={cash.loading}
-        />
-        <Content resource={cash}>
-          {(data) => (
-            <>
-              <div className="tq-kpi-sub-grid">
-                <Stat label="Số dư đầu kỳ" value={data.so_du_dau_ky} currency />
-                <Stat label="Tổng thu trong kỳ" value={data.tong_thu} currency />
-                <Stat label="Tổng chi trong kỳ" value={data.tong_chi} currency />
-                <Stat label="Số dư cuối kỳ" value={data.ton_quy} currency />
-              </div>
-              <p className="tq-note tq-scope">
-                {date(data.bo_loc.tu_ngay)} – {date(data.bo_loc.den_ngay)} · Đầu kỳ + thu − chi =
-                cuối kỳ. Thu không đồng nghĩa doanh thu; COD chưa nộp không vào quỹ.
-              </p>
-              <div className="tq-scope">
-                <button
-                  className="btn-black-outline"
-                  disabled={Boolean(exporting)}
-                  onClick={() => exportFile('cash')}
-                >
-                  {exporting === 'cash' ? 'Đang xuất…' : 'Xuất Excel Sổ quỹ theo bộ lọc riêng'}
-                </button>
-              </div>
-            </>
-          )}
-        </Content>
-        <div className="tq-card-header">
-          <h3 className="tq-card-title">Thanh toán toàn cửa hàng</h3>
-        </div>
-        <Content resource={cashflow}>
-          {(data) => (
-            <>
-              <p className="tq-note tq-scope">
-                Phần này dùng khoảng ngày chung; bộ lọc riêng Sổ quỹ không áp dụng. Tiền đơn chưa
-                thu/COD là hiện tại, theo kênh đang chọn.
-              </p>
-              <div className="tq-kpi-sub-grid">
-                <Stat label="Số dư quỹ hiện tại" value={data.so_du_quy_hien_tai} currency />
-                <Stat
-                  label="Chênh lệch thu − chi trong kỳ"
-                  value={data.trong_ky.chenh_lech}
-                  currency
+          <CashFilters
+            draft={cashDraft}
+            onChange={(key, value) => setCashDraft({ ...cashDraft, [key]: value })}
+            onApply={applyCash}
+            error={cashError}
+            busy={cash.loading}
+          />
+          <Content resource={cash}>
+            {(data) => (
+              <>
+                <div className="tq-kpi-sub-grid">
+                  <Stat label="Số dư đầu kỳ" value={data.so_du_dau_ky} currency moneySign="plus" />
+                  <Stat label="Tổng thu trong kỳ" value={data.tong_thu} currency moneySign="plus" />
+                  <Stat label="Tổng chi trong kỳ" value={data.tong_chi} currency moneySign="minus" />
+                  <Stat label="Số dư cuối kỳ" value={data.ton_quy} currency moneySign="plus"
+                  help="Số dư cuối kỳ bằng số dư đầu kỳ cộng thu trừ chi. Thu không đồng nghĩa doanh thu. COD chưa nộp chưa vào quỹ."
                 />
-                {data.thu_theo_phuong_thuc.map((item) => (
+                </div>
+                <div className="tq-scope tq-cash-report">
+                  <span>{date(data.bo_loc.tu_ngay)} – {date(data.bo_loc.den_ngay)}</span>
+                  <div className="admin-heading-with-help">
+                    <button
+                    className="btn-black-outline admin-toolbar-button admin-toolbar-outline"
+                    disabled={Boolean(exporting)}
+                    onClick={() => exportFile('cash')}
+                  >
+                    {exporting === 'cash' ? 'Đang xuất…' : 'Xuất Excel Sổ quỹ theo bộ lọc riêng'}
+                  </button>
+                    <AdminHelp>Excel Sổ quỹ xuất bốn số quỹ theo bộ lọc riêng. Excel Tổng quát dùng bộ lọc thời gian, kênh bán và số dư quỹ hiện tại.</AdminHelp>
+                  </div>
+                </div>
+              </>
+            )}
+          </Content>
+          <div className="tq-card-header tq-card-header--with-help">
+            <h3 className="tq-card-title">Thanh toán toàn cửa hàng</h3>
+          <AdminHelp>Phần này dùng khoảng ngày chung; bộ lọc riêng Sổ quỹ không áp dụng. Tiền đơn chưa thu/COD là hiện tại, theo kênh đang chọn.</AdminHelp>
+        </div>
+          <Content resource={cashflow}>
+            {(data) => (
+              <>
+                <div className="tq-kpi-sub-grid">
+                  <Stat label="Số dư quỹ hiện tại" value={data.so_du_quy_hien_tai} currency moneySign="plus" />
                   <Stat
-                    key={item.phuong_thuc}
-                    label={`Thu trong kỳ · ${STATUS[item.phuong_thuc] || 'Phương thức khác'}`}
-                    value={item.so_tien}
+                    label="Chênh lệch thu − chi trong kỳ"
+                    value={data.trong_ky.chenh_lech}
                     currency
+                    moneySign="auto"
                   />
-                ))}
-                <Stat
-                  label="Giá trị đơn chưa thanh toán"
-                  value={data.don_hang_hien_tai.gia_tri_chua_thanh_toan}
-                  currency
-                  note="Hiện tại · chưa phải tiền đã vào quỹ"
-                />
-                <Stat
-                  label="COD đang vận chuyển"
-                  value={data.don_hang_hien_tai.cod_dang_van_chuyen}
-                  currency
-                  note="Hiện tại · chưa phải tiền đã vào quỹ"
-                />
-              </div>
+                  {data.thu_theo_phuong_thuc.map((item) => (
+                    <Stat
+                      key={item.phuong_thuc}
+                      label={`Thu trong kỳ · ${STATUS[item.phuong_thuc] || 'Phương thức khác'}`}
+                      value={item.so_tien}
+                      currency
+                      moneySign="plus"
+                    />
+                  ))}
+                  <Stat
+                    label="Giá trị đơn chưa thanh toán"
+                    value={data.don_hang_hien_tai.gia_tri_chua_thanh_toan}
+                    currency
+                    moneySign="plus"
+                    help="Hiện tại · chưa phải tiền đã vào quỹ"
+                  />
+                  <Stat
+                    label="COD đang vận chuyển"
+                    value={data.don_hang_hien_tai.cod_dang_van_chuyen}
+                    currency
+                    moneySign="plus"
+                    help="Hiện tại · chưa phải tiền đã vào quỹ"
+                  />
+                </div>
 
-              <DashboardCashBreakdown
-                data={data.trong_ky.phan_tich_bao_hanh_tra_hang}
-                from={filters.tu_ngay}
-                to={filters.den_ngay}
-              />
+                <DashboardCashBreakdown
+                  data={data.trong_ky.phan_tich_bao_hanh_tra_hang}
+                  from={filters.tu_ngay}
+                  to={filters.den_ngay}
+                />
 
-              <details className="tq-scope">
-                <summary>Dòng tiền trong kỳ</summary>
-                <Table
-                  headers={['Từ ngày', 'Đến ngày', 'Tổng thu', 'Tổng chi']}
-                  items={data.bieu_do}
-                  empty="Không có dữ liệu dòng tiền."
-                >
-                  {(item) => (
-                    <tr key={item.tu_ngay}>
-                      <td>{date(item.tu_ngay)}</td>
-                      <td>{date(item.den_ngay)}</td>
-                      <td>{money(item.tong_thu)}</td>
-                      <td>{money(item.tong_chi)}</td>
-                    </tr>
-                  )}
-                </Table>
-              </details>
-            </>
-          )}
-        </Content>
-        <p className="tq-note tq-scope">
-          Excel Tổng quát dùng bộ lọc thời gian/kênh và số dư quỹ hiện tại. Để xuất bốn số quỹ và bộ
-          lọc riêng, chọn Xuất Excel Sổ quỹ.
-        </p>
-      </section>
+                <details className="tq-scope">
+                  <summary>Dòng tiền trong kỳ</summary>
+                  <Table
+                    headers={['Từ ngày', 'Đến ngày', 'Tổng thu', 'Tổng chi']}
+                    items={data.bieu_do}
+                    empty="Không có dữ liệu dòng tiền."
+                  >
+                    {(item) => (
+                      <tr key={item.tu_ngay}>
+                        <td>{date(item.tu_ngay)}</td>
+                        <td>{date(item.den_ngay)}</td>
+                        <td className={moneyColorClass(item.tong_thu, 'plus')}>{money(item.tong_thu)}</td>
+                        <td className={moneyColorClass(item.tong_chi, 'minus')}>{money(item.tong_chi)}</td>
+                      </tr>
+                    )}
+                  </Table>
+                </details>
+              </>
+            )}
+          </Content>
+
+        </section>
+      )}
       <div className="tq-2col-equal">
         <Section title="Bảo hành & trả hàng" note={currentNote} resource={afterSales}>
           {(data) => <DashboardAfterSales data={data} />}
@@ -1358,18 +1542,18 @@ export default function TongQuat() {
       <nav className="tq-quick-access" aria-label="Truy cập nhanh">
         <h2 className="tq-qa-title">Truy cập nhanh</h2>
         <div className="tq-qa-links">
-          <Link className="tq-qa-link" to="/admin/don-hang/dat-hang-online">
+          <DashboardLink className="tq-qa-link" to="/admin/don-hang/dat-hang-online">
             Tạo đơn chờ hàng →
-          </Link>
-          <Link className="tq-qa-link" to={`${PURCHASE_PATH}/tao-moi`}>
+          </DashboardLink>
+          <DashboardLink className="tq-qa-link" to={`${PURCHASE_PATH}/tao-moi`}>
             Tạo đơn nhập →
-          </Link>
-          <Link className="tq-qa-link" to="/admin/so-quy-tien-mat/tao-phieu-thu">
+          </DashboardLink>
+          <DashboardLink className="tq-qa-link" to="/admin/so-quy-tien-mat/tao-phieu-thu">
             Tạo phiếu thu →
-          </Link>
-          <Link className="tq-qa-link" to="/admin/so-quy-tien-mat/tao-phieu-chi">
+          </DashboardLink>
+          <DashboardLink className="tq-qa-link" to="/admin/so-quy-tien-mat/tao-phieu-chi">
             Tạo phiếu chi →
-          </Link>
+          </DashboardLink>
         </div>
       </nav>
     </main>
@@ -1401,9 +1585,12 @@ function DashboardAfterSales({ data }) {
 
   return (
     <>
-      <h3 className="tq-v6-subtitle">Bảo hành</h3>
+      <h3 className="tq-v6-subtitle">
+        <span className="tq-warranty-icon-bar"></span>
+        Bảo hành
+      </h3>
 
-      <div className="tq-kpi-sub-grid">
+      <div className="tq-grid-4">
         {Object.entries(warrantyLabels).map(([key, label]) => (
           <Stat
             key={key}
@@ -1412,44 +1599,60 @@ function DashboardAfterSales({ data }) {
             to={filteredTo('/admin/bao-hanh', {
               trang_thai: key,
             })}
+            tone={AFTER_SALES_WARRANTY_TONES[key]}
           />
         ))}
       </div>
 
-      <h3 className="tq-v6-subtitle">Nghĩa vụ tài chính bảo hành</h3>
-
-      <p className="tq-note tq-scope">
-        Các nhóm có thể trùng phiếu. Nghĩa vụ còn mở vẫn được hiển thị khi phiếu xử lý đã hoàn tất.
-      </p>
-
-      <div className="tq-kpi-sub-grid">
-        <Stat label="Báo giá chờ phản hồi" value={finance.bao_gia_cho_phan_hoi} />
-
-        <Stat label="Hóa đơn còn phải thu" value={finance.hoa_don_con_phai_thu} />
-
-        <Stat label="Tiền còn phải thu" value={finance.tong_con_phai_thu} currency />
-
-        <Stat label="Phiếu còn phải hoàn" value={finance.phieu_con_phai_hoan} />
-
-        <Stat label="Tiền còn phải hoàn" value={finance.tong_con_phai_hoan} currency />
-
-        <Stat label="Phiếu còn nghĩa vụ NCC" value={finance.phieu_con_nghia_vu_ncc} />
+      <div className="admin-heading-with-help tq-v6-help-heading">
+        <h3 className="tq-v6-subtitle">
+          <span className="tq-warranty-icon-bar"></span>
+          Nghĩa vụ tài chính bảo hành
+        </h3>
+        <AdminHelp>
+          Các nhóm có thể trùng phiếu. Nghĩa vụ còn mở vẫn được hiển thị khi phiếu xử lý đã hoàn tất.
+        </AdminHelp>
       </div>
 
-      <h3 className="tq-v6-subtitle">Trả hàng</h3>
+      <div className="tq-grid-3">
+        <Stat label="Báo giá chờ phản hồi" value={finance.bao_gia_cho_phan_hoi} tone="violet" />
+        <Stat label="Hóa đơn còn phải thu" value={finance.hoa_don_con_phai_thu} tone="amber" />
+        <Stat label="Tiền còn phải thu" value={finance.tong_con_phai_thu} currency moneySign="plus" tone="orange" />
+        <Stat label="Phiếu còn phải hoàn" value={finance.phieu_con_phai_hoan} tone="rose" />
+        <Stat label="Tiền còn phải hoàn" value={finance.tong_con_phai_hoan} currency moneySign="minus" tone="pink" />
+        <Stat label="Phiếu còn nghĩa vụ NCC" value={finance.phieu_con_nghia_vu_ncc} tone="slate" />
+      </div>
 
-      <div className="tq-kpi-sub-grid">
+      <h3 className="tq-v6-subtitle">
+        <span className="tq-warranty-icon-bar"></span>
+        Trả hàng
+      </h3>
+
+      <div className="tq-grid-4">
         {Object.entries(returnLabels).map(([key, label]) => (
-          <Stat key={key} label={label} value={data.tra_hang?.[key]} to={returnTo(key)} />
+          <Stat
+            key={key}
+            label={label}
+            value={data.tra_hang?.[key]}
+            to={returnTo(key, data.kenh_ban)}
+            tone={AFTER_SALES_RETURN_TONES[key]}
+          />
         ))}
 
         <Stat
           label="Chờ hoàn tiền"
           value={data.tra_hang?.cho_hoan_tien}
-          to={returnTo('CHO_HOAN_TIEN')}
+          to={returnTo('CHO_HOAN_TIEN', data.kenh_ban)}
+          tone="purple"
         />
 
-        <Stat label="Giá trị chờ hoàn tiền" value={data.tra_hang?.gia_tri_cho_hoan_tien} currency />
+        <Stat
+          label="Giá trị chờ hoàn tiền"
+          value={data.tra_hang?.gia_tri_cho_hoan_tien}
+          currency
+          moneySign="minus"
+          tone="pink"
+        />
       </div>
     </>
   );
@@ -1458,49 +1661,55 @@ function DashboardAfterSales({ data }) {
 function DashboardPromotions({ data }) {
   return (
     <>
-      <h3 className="tq-v6-subtitle">Hiện tại · toàn cửa hàng</h3>
+      <h3 className="tq-v6-subtitle">
+        <span className="tq-warranty-icon-bar"></span>
+        Hiện tại · toàn cửa hàng
+      </h3>
 
-      <div className="tq-kpi-sub-grid">
-        <Stat label="Trong thời gian áp dụng" value={data.dang_trong_thoi_gian_ap_dung} />
-
+      <div className="tq-grid-4">
+        <Stat
+          label="Trong thời gian áp dụng"
+          value={data.dang_trong_thoi_gian_ap_dung}
+          tone="emerald"
+        />
         <Stat
           label="Còn lượt áp dụng"
           value={data.con_luot_ap_dung}
           note="Đã tính cả lượt đang giữ"
+          tone="blue"
         />
-
-        <Stat label="Sắp bắt đầu" value={data.sap_bat_dau} note="Trong 7 ngày tới" />
-
-        <Stat label="Sắp kết thúc" value={data.sap_ket_thuc} note="Trong 7 ngày tới" />
-
-        <Stat label="Lượt đã dùng lũy kế" value={data.tong_luot_da_dung_luy_ke} />
-
-        <Stat label="Lượt đang giữ" value={data.tong_luot_dang_giu_hien_tai} />
-
-        <Stat label="Lượt đã giải phóng" value={data.tong_luot_da_giai_phong_hien_tai} />
+        <Stat label="Sắp bắt đầu" value={data.sap_bat_dau} note="Trong 7 ngày tới" tone="cyan" />
+        <Stat label="Sắp kết thúc" value={data.sap_ket_thuc} note="Trong 7 ngày tới" tone="amber" />
       </div>
 
-      <h3 className="tq-v6-subtitle">Nhóm đơn chốt ưu đãi trong kỳ</h3>
+      <div className="tq-grid-3">
+        <Stat label="Lượt đã dùng lũy kế" value={data.tong_luot_da_dung_luy_ke} tone="purple" />
+        <Stat label="Lượt đang giữ" value={data.tong_luot_dang_giu_hien_tai} tone="orange" />
+        <Stat label="Lượt đã giải phóng" value={data.tong_luot_da_giai_phong_hien_tai} tone="slate" />
+      </div>
 
-      <p className="tq-note tq-scope">
-        {date(data.bo_loc?.tu_ngay)}
-        {' – '}
-        {date(data.bo_loc?.den_ngay)}
-        {' · '}
-        {CHANNELS[data.bo_loc?.kenh_ban] || 'Tất cả'}. Nhóm theo ngày chốt ưu đãi và xét trạng thái
-        hiện tại.
-      </p>
+      <div className="admin-heading-with-help tq-v6-help-heading">
+        <h3 className="tq-v6-subtitle">
+          <span className="tq-warranty-icon-bar"></span>
+          Nhóm đơn chốt ưu đãi trong kỳ
+        </h3>
+        <AdminHelp>
+          {date(data.bo_loc?.tu_ngay)} – {date(data.bo_loc?.den_ngay)} ·{' '}
+          {CHANNELS[data.bo_loc?.kenh_ban] || 'Tất cả'}. Nhóm theo ngày chốt ưu đãi và xét trạng
+          thái hiện tại.
+        </AdminHelp>
+      </div>
 
-      <div className="tq-kpi-sub-grid">
-        <Stat label="Đơn đã sử dụng ưu đãi" value={data.so_don_su_dung_trong_ky} />
-
+      <div className="tq-grid-3">
+        <Stat label="Đơn đã sử dụng ưu đãi" value={data.so_don_su_dung_trong_ky} tone="blue" />
         <Stat
           label="Giảm giá đã chốt"
           value={data.gia_tri_giam_theo_chuong_trinh_trong_ky}
           currency
+          moneySign="minus"
+          tone="rose"
         />
-
-        <Stat label="Quà đã giao" value={data.so_qua_da_giao_cua_don_chot_trong_ky} />
+        <Stat label="Quà đã giao" value={data.so_qua_da_giao_cua_don_chot_trong_ky} tone="emerald" />
       </div>
     </>
   );
@@ -1518,44 +1727,53 @@ function DashboardWarrantyWork({ data = {} }) {
   };
 
   return (
-    <>
-      <h3 className="tq-v6-subtitle">Việc bảo hành cần theo dõi</h3>
-
-      <div className="tq-kpi-sub-grid">
-        {Object.entries(fields).map(([key, label]) => (
-          <Stat key={key} label={label} value={data[key]} />
-        ))}
+    <div className="tq-warranty-section">
+      <div className="admin-heading-with-help tq-v6-help-heading">
+        <h3 className="tq-v6-subtitle">
+          <span className="tq-warranty-icon-bar"></span>
+          Việc bảo hành cần theo dõi
+        </h3>
+        <AdminHelp>Các nhóm có thể cùng nằm trên một phiếu.</AdminHelp>
       </div>
 
-      <p className="tq-note tq-scope">Các nhóm có thể cùng nằm trên một phiếu.</p>
-    </>
-  );
-}
-
-function DashboardCashBreakdown({ data = {}, from, to }) {
-  const fields = {
-    thu_khach_bao_hanh: 'Thu khách bảo hành',
-    hoan_khach_bao_hanh: 'Hoàn khách bảo hành',
-    chi_don_vi_bao_hanh: 'Chi đơn vị bảo hành',
-    thu_hoan_don_vi_bao_hanh: 'Nhận đơn vị bảo hành hoàn',
-    hoan_tien_tra_hang: 'Hoàn tiền trả hàng',
-  };
-
-  return (
-    <>
-      <h3 className="tq-v6-subtitle">Phân tích tiền hậu mãi trong kỳ</h3>
-
-      <p className="tq-note tq-scope">
-        Các khoản dưới đây đã nằm trong tổng thu/chi, không cộng thêm lần nữa.
-      </p>
-
-      <div className="tq-kpi-sub-grid">
+      <div className="tq-kpi-sub-grid tq-warranty-grid">
         {Object.entries(fields).map(([key, label]) => (
           <Stat
             key={key}
             label={label}
             value={data[key]}
+            tone={WARRANTY_TONES[key]}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DashboardCashBreakdown({ data = {}, from, to }) {
+  const fields = {
+    thu_khach_bao_hanh: { label: 'Thu khách bảo hành', sign: 'plus' },
+    hoan_khach_bao_hanh: { label: 'Hoàn khách bảo hành', sign: 'minus' },
+    chi_don_vi_bao_hanh: { label: 'Chi đơn vị bảo hành', sign: 'minus' },
+    thu_hoan_don_vi_bao_hanh: { label: 'Nhận đơn vị bảo hành hoàn', sign: 'plus' },
+    hoan_tien_tra_hang: { label: 'Hoàn tiền trả hàng', sign: 'minus' },
+  };
+
+  return (
+    <>
+      <div className="admin-heading-with-help tq-v6-help-heading">
+        <h3 className="tq-v6-subtitle">Phân tích tiền hậu mãi trong kỳ</h3>
+        <AdminHelp>Các khoản dưới đây đã nằm trong tổng thu/chi, không cộng thêm lần nữa.</AdminHelp>
+      </div>
+
+      <div className="tq-kpi-sub-grid">
+        {Object.entries(fields).map(([key, { label, sign }]) => (
+          <Stat
+            key={key}
+            label={label}
+            value={data[key]}
             currency
+            moneySign={sign}
             to={filteredTo(CASH_PATH, {
               tu_ngay: from,
               den_ngay: to,

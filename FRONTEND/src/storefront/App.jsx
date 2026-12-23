@@ -14,12 +14,11 @@ const Register = lazy(() => import('./pages/Register'));
 const CartPage = lazy(() => import('./pages/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const SuccessPage = lazy(() => import('./pages/SuccessPage'));
+const PaymentQRPage = lazy(() => import('./pages/PaymentQRPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const WarrantyLookupPage = lazy(() => import('./pages/WarrantyLookupPage'));
 const OrderLookupPage = lazy(() => import('./pages/OrderLookupPage'));
 const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage'));
-const BuildPCDetail = lazy(() => import('./pages/BuildPCDetail'));
-const CustomBuildPage = lazy(() => import('./pages/CustomBuildPage'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const CategoryPage = lazy(() => import('./pages/CategoryPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
@@ -53,13 +52,14 @@ function StorefrontApp() {
             <Route path="/register" element={<Register />} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/payment" element={<PaymentQRPage />} />
             <Route path="/success" element={<SuccessPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/warranty-lookup" element={<WarrantyLookupPage />} />
             <Route path="/order-lookup" element={<OrderLookupPage />} />
             <Route path="/order/:id" element={<OrderDetailPage />} />
-            <Route path="/build-pc" element={<CustomBuildPage />} />
-            <Route path="/build-pc/:id" element={<BuildPCDetail />} />
+            <Route path="/build-pc" element={<Navigate to="/category/laptop" replace />} />
+            <Route path="/build-pc/:id" element={<Navigate to="/category/laptop" replace />} />
             <Route path="/product/:id" element={<ProductDetail />} />
             <Route path="/promotions" element={<PromotionsPage />} />
             {/* Redirect unknown routes to 404 Not Found Page */}

@@ -1,6 +1,7 @@
+import AdminHelp from '../../../../shared/components/ui/AdminHelp';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { HiOutlineArrowLeft, HiOutlinePlus, HiOutlineSearch, HiOutlineX } from 'react-icons/hi';
+import { HiOutlineSearch, HiOutlineX } from 'react-icons/hi';
 
 import FilterDropdown, { FormDropdown } from '../../../../shared/components/ui/FilterDropdown';
 import TablePagination from '../../../../shared/components/ui/TablePagination';
@@ -10,7 +11,11 @@ import { label, money } from '../../orders/api/orderApi';
 
 import { basicStatusValue } from '../../../../shared/services/mutationUtils';
 
+import { hasAdminPermission, hasSystemAdminPermission } from '../../../../auth/roleModel';
+import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
+
 import './DoiTacVanChuyen.css';
+import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
 
 const ROUTE = '/admin/khach-hang-doi-tac/doi-tac-van-chuyen';
 const PATH = '/api/v1/admin/shipping-partners';
@@ -19,14 +24,14 @@ const PAGE_SIZE = 10;
 const TYPE_LABELS = {
   SHIP_CUA_HANG: 'Ship cửa hàng',
   SHIP_CA_NHAN: 'Ship cá nhân',
+  GHN: 'GHN',
 };
 
-const TYPE_OPTIONS = ['Tất cả loại', 'Ship cửa hàng', 'Ship cá nhân'];
+const TYPE_OPTIONS = ['Tất cả loại', ...Object.values(TYPE_LABELS)];
 
-const TYPE_CODES = {
-  'Ship cửa hàng': 'SHIP_CUA_HANG',
-  'Ship cá nhân': 'SHIP_CA_NHAN',
-};
+const TYPE_CODES = Object.fromEntries(
+  Object.entries(TYPE_LABELS).map(([code, label]) => [label, code])
+);
 
 const STATUS_OPTIONS = ['Tất cả trạng thái', 'Hoạt động', 'Ngừng hoạt động'];
 
@@ -114,11 +119,11 @@ function formatPartnerType(value) {
   return TYPE_LABELS[value] || value || '—';
 }
 
-function totalPagesOf(data) {
+function totalPagesOf(data, pageSize = PAGE_SIZE) {
   return Math.max(
     1,
     Number(data?.pagination?.total_pages) ||
-      Math.ceil(Number(data?.pagination?.total_elements || 0) / PAGE_SIZE)
+      Math.ceil(Number(data?.pagination?.total_elements || 0) / pageSize)
   );
 }
 
@@ -242,6 +247,11 @@ function validatePartner(body) {
 export default function DoiTacVanChuyen() {
   const location = useLocation();
   const navigate = useNavigate();
+
+  const access = useAdminPermissions()?.access;
+  const canCreatePartner = hasAdminPermission(access, 'doi_tac_van_chuyen', 'them');
+  const canEditPartner = hasAdminPermission(access, 'doi_tac_van_chuyen', 'sua');
+
   const mutationBusy = useRef(false);
 
   const [filters, setFilters] = useState({
@@ -260,7 +270,10 @@ export default function DoiTacVanChuyen() {
   const [mutationError, setMutationError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  const rawSelectedId = location.state?.partnerId;
+  const rawSelectedId =
+    location.state?.partnerId ||
+    new URLSearchParams(location.search).get('id') ||
+    new URLSearchParams(location.search).get('partnerId');
   const detailMode = rawSelectedId != null && rawSelectedId !== '';
   const selectedId = Number(rawSelectedId);
   const validSelectedId = Number.isSafeInteger(selectedId) && selectedId > 0;
@@ -332,7 +345,7 @@ export default function DoiTacVanChuyen() {
   }
 
   function openAdd() {
-    if (mutationBusy.current) return;
+    if (!canCreatePartner || mutationBusy.current) return;
 
     setForm({ ...EMPTY_FORM });
     setFieldErrors({});
@@ -366,7 +379,7 @@ export default function DoiTacVanChuyen() {
   }
 
   function openStatusAction(partner) {
-    if (mutationBusy.current) return;
+    if (!canEditPartner || mutationBusy.current) return;
 
     const currentStatus = partnerStatus(partner.trang_thai);
     if (currentStatus == null) return;
@@ -401,7 +414,7 @@ export default function DoiTacVanChuyen() {
 
   function addPartner(event) {
     event.preventDefault();
-    if (mutationBusy.current) return;
+    if (!canCreatePartner || mutationBusy.current) return;
 
     const body = buildPartnerBody(form);
     const errors = validatePartner(body);
@@ -433,7 +446,7 @@ export default function DoiTacVanChuyen() {
   }
 
   function confirmStatusAction() {
-    if (!pendingAction || mutationBusy.current) return;
+    if (!canEditPartner || !pendingAction || mutationBusy.current) return;
 
     const { partner, targetStatus } = pendingAction;
 
@@ -459,7 +472,11 @@ export default function DoiTacVanChuyen() {
   }
 
   return (
-    <main className="partner-page admin-list-page" aria-busy={busy}>
+    <main
+      className={`partner-page ${detailMode ? 'partner-page--detail' : 'admin-list-page'}`}
+      aria-busy={busy}
+    >
+      {' '}
       {detailMode ? (
         !validSelectedId ? (
           <div className="partner-not-found">
@@ -496,6 +513,19 @@ export default function DoiTacVanChuyen() {
             successMessage={successMessage}
             onBack={backToList}
             onAction={() => openStatusAction(detail.data)}
+            canEdit={canEditPartner}
+            canLink={hasSystemAdminPermission(access, 'doi_tac_van_chuyen', 'sua')}
+            linkError={pendingAction ? '' : mutationError}
+            onLink={(userId) =>
+              runMutation(
+                () =>
+                  adminRequest(`${PATH}/${encodeURIComponent(selectedId)}/shipper-account`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ nguoi_dung_id: userId }),
+                  }),
+                () => setSuccessMessage('Đã cập nhật tài khoản shipper.')
+              )
+            }
           />
         )
       ) : (
@@ -503,25 +533,26 @@ export default function DoiTacVanChuyen() {
           <section className="partner-hero">
             <div>
               <PartnerBreadcrumb />
-              <h1>ĐỐI TÁC VẬN CHUYỂN</h1>
-              <p>QUẢN LÝ ĐỐI TÁC GIAO HÀNG VÀ LỊCH SỬ PHIẾU GIAO</p>
+              <div className="admin-heading-with-help">
+                <h1>ĐỐI TÁC VẬN CHUYỂN</h1>
+                <AdminHelp>QUẢN LÝ ĐỐI TÁC GIAO HÀNG VÀ LỊCH SỬ PHIẾU GIAO</AdminHelp>
+              </div>
             </div>
 
-            <button
-              type="button"
-              className="partner-btn partner-btn--black"
-              disabled={busy}
+            <AdminPageAction
+              variant="primary"
+              icon="add"
+              disabled={busy || !canCreatePartner}
               onClick={openAdd}
             >
-              <HiOutlinePlus />
               THÊM ĐỐI TÁC
-            </button>
+            </AdminPageAction>
           </section>
 
           {successMessage && <SuccessBanner message={successMessage} />}
 
-          <section className="partner-toolbar">
-            <label className="partner-search">
+          <section className="partner-toolbar admin-toolbar">
+            <label className="partner-search admin-toolbar-search">
               <HiOutlineSearch />
               <input
                 value={filters.keyword}
@@ -635,7 +666,7 @@ export default function DoiTacVanChuyen() {
                                 className={`partner-row-btn partner-row-btn--${
                                   active ? 'danger' : 'success'
                                 }`}
-                                disabled={busy || status == null}
+                                disabled={!canEditPartner || busy || status == null}
                                 onClick={(event) => {
                                   event.stopPropagation();
                                   openStatusAction(partner);
@@ -665,8 +696,7 @@ export default function DoiTacVanChuyen() {
           </section>
         </>
       )}
-
-      {showAdd && (
+      {canCreatePartner && showAdd && (
         <AddPartnerModal
           form={form}
           errors={fieldErrors}
@@ -677,8 +707,7 @@ export default function DoiTacVanChuyen() {
           onSubmit={addPartner}
         />
       )}
-
-      {pendingAction && (
+      {canEditPartner && pendingAction && (
         <ConfirmActionModal
           pendingAction={pendingAction}
           busy={busy}
@@ -747,7 +776,7 @@ function DeliveryStatusBadge({ status }) {
   return <span className={`delivery-badge delivery-badge--${status}`}>{label(status)}</span>;
 }
 
-function PartnerPanel({ title, headerTools, children }) {
+function PartnerPanel({ title, headerCenter, headerTools, children }) {
   return (
     <section className="partner-panel">
       <header>
@@ -755,7 +784,8 @@ function PartnerPanel({ title, headerTools, children }) {
           <span />
           {title}
         </h2>
-        {headerTools}
+        {headerCenter && <div className="partner-panel-header-center">{headerCenter}</div>}
+        {headerTools && <div className="partner-panel-header-tools">{headerTools}</div>}
       </header>
       {children}
     </section>
@@ -771,45 +801,66 @@ function InfoRow({ title, children }) {
   );
 }
 
-function ServerPagination({ data, page, onPageChange, noun, idPrefix, pageSize = PAGE_SIZE }) {
+function ServerPagination({
+  data,
+  page,
+  onPageChange,
+  noun: _noun,
+  idPrefix,
+  pageSize = PAGE_SIZE,
+  pageSizeOptions,
+  onPageSizeChange,
+}) {
   const total = Number(data?.pagination?.total_elements || 0);
-  const items = data?.items || [];
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const safePage = Math.min(page, totalPages);
-  const start = items.length ? (safePage - 1) * pageSize + 1 : 0;
-  const end = items.length ? Math.min(start + items.length - 1, total) : 0;
 
   return (
-    <div className="partner-footer admin-table-footer">
-      <p>
-        HIỂN THỊ {start}-{end} TRÊN TỔNG SỐ {total} {noun}
-      </p>
-
+    <div className="partner-footer">
       <TablePagination
         totalItems={total}
         pageSize={pageSize}
         currentPage={safePage}
         onPageChange={onPageChange}
         idPrefix={idPrefix}
-        showSummary={false}
+        showSummary={true}
+        pageSizeOptions={pageSizeOptions}
+        onPageSizeChange={onPageSizeChange}
       />
     </div>
   );
 }
 
-function PartnerDetail({ partner, revision, busy, successMessage, onBack, onAction }) {
+function PartnerDetail({
+  partner,
+  revision,
+  busy,
+  successMessage,
+  onBack,
+  onAction,
+  canEdit,
+  canLink,
+  linkError,
+  onLink,
+}) {
   const navigate = useNavigate();
+
+  const access = useAdminPermissions()?.access;
+  const canViewOrders = hasAdminPermission(access, 'don_hang', 'xem');
+  const canViewDeliveries = hasAdminPermission(access, 'giao_hang', 'xem');
 
   const [keyword, setKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState(DELIVERY_OPTIONS[0]);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
   const [historyRevision, setHistoryRevision] = useState(0);
+  const [accountIdError, setAccountIdError] = useState('');
 
   const path = `${PATH}/${encodeURIComponent(partner.id)}/deliveries?${queryString({
     keyword: keyword.trim(),
     trang_thai_giao_hang: DELIVERY_CODE_BY_LABEL[statusFilter],
     page: page - 1,
-    limit: 5,
+    limit: pageSize,
   })}`;
 
   const history = useBackendData(path, `${revision}:${historyRevision}`);
@@ -817,39 +868,40 @@ function PartnerDetail({ partner, revision, busy, successMessage, onBack, onActi
   const deliveries = history.data?.items || [];
   const status = partnerStatus(partner.trang_thai);
   const active = status === 1;
-
+  
   useEffect(() => {
     if (!history.data) return;
 
-    const lastPage = totalPagesOf(history.data);
+    const lastPage = totalPagesOf(history.data, pageSize);
     if (page > lastPage) setPage(lastPage);
-  }, [history.data, page]);
+  }, [history.data, page, pageSize]);
 
-  const historyTools = (
-    <div className="partner-history-tools">
-      <label className="partner-history-search">
-        <HiOutlineSearch />
-        <input
-          value={keyword}
-          onChange={(event) => {
-            setKeyword(event.target.value);
-            setPage(1);
-          }}
-          placeholder="Tìm mã phiếu, mã vận đơn hoặc mã đơn hàng..."
-          aria-label="Tìm phiếu giao hàng"
-        />
-      </label>
-
-      <FilterDropdown
-        className="partner-history-filter"
-        options={DELIVERY_OPTIONS}
-        value={statusFilter}
-        onSelect={(value) => {
-          setStatusFilter(value);
+  const historySearch = (
+    <label className="partner-history-search">
+      <HiOutlineSearch />
+      <input
+        type="text"
+        value={keyword}
+        onChange={(event) => {
+          setKeyword(event.target.value);
           setPage(1);
         }}
+        placeholder="Tìm mã phiếu, mã vận đơn hoặc mã đơn hàng..."
+        aria-label="Tìm phiếu giao hàng"
       />
-    </div>
+    </label>
+  );
+
+  const historyTools = (
+    <FilterDropdown
+      className="partner-history-filter"
+      options={DELIVERY_OPTIONS}
+      value={statusFilter}
+      onSelect={(value) => {
+        setStatusFilter(value);
+        setPage(1);
+      }}
+    />
   );
 
   return (
@@ -866,25 +918,19 @@ function PartnerDetail({ partner, revision, busy, successMessage, onBack, onActi
           <h1>{partner.ten_doi_tac}</h1>
         </div>
 
-        <div className="partner-detail-actions">
-          <button
-            type="button"
-            className="partner-btn partner-btn--outline"
-            disabled={busy}
-            onClick={onBack}
-          >
-            <HiOutlineArrowLeft />
+        <div className="partner-detail-actions admin-page-actions">
+          <AdminPageAction icon="back" disabled={busy} onClick={onBack}>
             QUAY LẠI
-          </button>
+          </AdminPageAction>
 
-          <button
-            type="button"
-            className={`partner-btn partner-btn--outline-${active ? 'danger' : 'success'}`}
-            disabled={busy || status == null}
+          <AdminPageAction
+            variant={active ? 'danger' : 'operation'}
+            icon={active ? 'stop' : 'restore'}
+            disabled={!canEdit || busy || status == null}
             onClick={onAction}
           >
             {active ? 'NGỪNG HOẠT ĐỘNG' : 'KHÔI PHỤC HOẠT ĐỘNG'}
-          </button>
+          </AdminPageAction>
         </div>
       </section>
 
@@ -906,7 +952,74 @@ function PartnerDetail({ partner, revision, busy, successMessage, onBack, onActi
           </dl>
         </PartnerPanel>
 
-        <PartnerPanel title="LỊCH SỬ GIAO HÀNG" headerTools={historyTools}>
+        {canLink && ['SHIP_CUA_HANG', 'SHIP_CA_NHAN'].includes(partner.loai_doi_tac) && (
+          <PartnerPanel title="TÀI KHOẢN GIAO HÀNG">
+            <form
+              className="partner-account-form"
+              key={`${partner.id}:${partner.nguoi_dung_id ?? ''}`}
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (busy) return;
+                const id = String(new FormData(event.currentTarget).get('shipperId') || '').trim();
+
+                if (!/^[1-9][0-9]{0,14}$/.test(id)) {
+                  setAccountIdError('Nhập ID nhân viên bằng số, ví dụ 23.');
+                  return;
+                }
+
+                setAccountIdError('');
+                void onLink(Number(id));
+              }}
+            >
+              <label className="partner-account-field">
+                <span>ID nhân viên</span>
+                <input
+                  type="text"
+                  name="shipperId"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  defaultValue={partner.nguoi_dung_id ?? ''}
+                  disabled={busy}
+                  aria-invalid={Boolean(accountIdError)}
+                  aria-describedby="partner-account-hint"
+                  onChange={() => setAccountIdError('')}
+                />
+              </label>
+
+              <div className="partner-account-actions">
+                <AdminPageAction type="submit" variant="primary" icon="save" disabled={busy}>
+                  {busy ? 'ĐANG LƯU…' : 'LƯU LIÊN KẾT'}
+                </AdminPageAction>
+
+                {partner.nguoi_dung_id != null && (
+                  <AdminPageAction
+                    variant="utility"
+                    disabled={busy}
+                    onClick={() => {
+                      if (!window.confirm('Gỡ liên kết tài khoản giao hàng này?')) return;
+                      setAccountIdError('');
+                      void onLink(null);
+                    }}
+                  >
+                    GỠ LIÊN KẾT
+                  </AdminPageAction>
+                )}
+              </div>
+
+              {(accountIdError || linkError) && (
+                <p className="partner-account-error" role="alert">
+                  {accountIdError || linkError}
+                </p>
+              )}
+            </form>
+          </PartnerPanel>
+        )}
+  
+          <PartnerPanel
+            title="LỊCH SỬ GIAO HÀNG"
+            headerCenter={historySearch}
+            headerTools={historyTools}
+          >     
           <div className="partner-history-wrap">
             <div
               className="admin-table-scroll admin-table-scroll--embedded"
@@ -967,20 +1080,22 @@ function PartnerDetail({ partner, revision, busy, successMessage, onBack, onActi
                         <td>{delivery.ma_van_don || '—'}</td>
 
                         <td>
-                          <button
-                            type="button"
+                        {canViewOrders && delivery.don_hang_id ? (
+                          <a
+                            href={`/admin/don-hang/danh-sach-don-hang/${encodeURIComponent(
+                              delivery.don_hang_id
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="partner-order-link"
-                            disabled={!delivery.don_hang_id}
-                            onClick={() =>
-                              navigate(
-                                `/admin/don-hang/danh-sach-don-hang/${encodeURIComponent(
-                                  delivery.don_hang_id
-                                )}`
-                              )
-                            }
                           >
                             {delivery.ma_don_hang || '—'}
-                          </button>
+                          </a>
+                        ) : (
+                          <span className="partner-order-link" style={{ cursor: 'default' }}>
+                            {delivery.ma_don_hang || '—'}
+                          </span>
+                        )}    
                         </td>
 
                         <td>
@@ -999,6 +1114,7 @@ function PartnerDetail({ partner, revision, busy, successMessage, onBack, onActi
                           <button
                             type="button"
                             className="partner-view-order"
+                            disabled={!canViewDeliveries}
                             onClick={() =>
                               navigate(
                                 `/admin/don-hang/quan-ly-giao-hang/${encodeURIComponent(
@@ -1019,16 +1135,18 @@ function PartnerDetail({ partner, revision, busy, successMessage, onBack, onActi
           </div>
 
           {!history.error && history.data && (
-            <div style={{ padding: '0 14px' }}>
-              <ServerPagination
-                data={history.data}
-                page={page}
-                onPageChange={setPage}
-                noun="PHIẾU"
-                idPrefix="partner-deliveries"
-                pageSize={5}
-              />
-            </div>
+            <ServerPagination
+              data={history.data}
+              page={page}
+              onPageChange={setPage}
+              idPrefix="partner-deliveries"
+              pageSize={pageSize}
+              pageSizeOptions={[5, 10, 20, 50, 100]}
+              onPageSizeChange={(newSize) => {
+                setPageSize(newSize);
+                setPage(1);
+              }}
+            />
           )}
         </PartnerPanel>
       </section>

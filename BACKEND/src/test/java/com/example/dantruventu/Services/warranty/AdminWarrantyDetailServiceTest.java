@@ -136,16 +136,21 @@ class AdminWarrantyDetailServiceTest {
     ticket.setTinhTrangTiepNhan("Trầy xước khi nhận");
     var intake = Map.of("phu_kien", List.of(Map.of("ten", "Cáp", "so_luong", 2)));
     var custody = Map.of("loai", "CUA_HANG", "thiet_bi_id", 700L);
-    var ready = Map.of(
-        "thiet_bi_se_tra_id", 700L,
-        "tinh_trang", "Hoạt động tốt",
-        "phu_kien", List.of(Map.of("ten", "Cáp", "so_luong", 1)));
+    var ready =
+        Map.of(
+            "thiet_bi_se_tra_id",
+            700L,
+            "tinh_trang",
+            "Hoạt động tốt",
+            "phu_kien",
+            List.of(Map.of("ten", "Cáp", "so_luong", 1)));
     events.add(
         LichSuBaoHanh.builder()
             .id(890L)
             .phieuBaoHanh(ticket)
             .loaiSuKien("TIEP_NHAN")
-            .duLieuChiTiet(json.writeValueAsString(Map.of("noi_dang_giu", custody, "tiep_nhan", intake)))
+            .duLieuChiTiet(
+                json.writeValueAsString(Map.of("noi_dang_giu", custody, "tiep_nhan", intake)))
             .build());
     events.add(
         LichSuBaoHanh.builder()
@@ -154,6 +159,23 @@ class AdminWarrantyDetailServiceTest {
             .loaiSuKien("SAN_SANG_TRA")
             .duLieuChiTiet(json.writeValueAsString(Map.of("san_sang_tra", ready)))
             .build());
+    events.add(
+        LichSuBaoHanh.builder()
+            .id(892L)
+            .phieuBaoHanh(ticket)
+            .loaiSuKien("NHAN_LAI")
+            .duLieuChiTiet(
+                json.writeValueAsString(
+                    Map.of(
+                        "giao_nhan",
+                        Map.of(
+                            "thiet_bi_id",
+                            700L,
+                            "ngay",
+                            "2026-11-25T09:00:00+07:00",
+                            "phu_kien",
+                            List.of(Map.of("ten", "Cáp", "so_luong", 1))))))
+            .build());
 
     var result = service.getDetail("501", "0", "2");
 
@@ -161,5 +183,7 @@ class AdminWarrantyDetailServiceTest {
     assertEquals(2, result.tiepNhan().phuKien().getFirst().get("so_luong"));
     assertEquals("Hoạt động tốt", result.xuLyTiep().tinhTrangSanSangTra());
     assertEquals(1, result.xuLyTiep().phuKienSanSangTra().getFirst().get("so_luong"));
+    assertEquals(
+        List.of(Map.of("ten", "Cáp", "so_luong", 1)), result.giaoNhan().getFirst().get("phu_kien"));
   }
 }

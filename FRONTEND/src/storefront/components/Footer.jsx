@@ -31,11 +31,11 @@ const Footer = () => {
           <div className="footer-col">
             <h4>DANH MỤC</h4>
             <ul>
-              <li><Link to="/category/vga">Card đồ họa (VGA)</Link></li>
-              <li><Link to="/category/cpu">Vi xử lý (CPU)</Link></li>
-              <li><Link to="/search?q=RAM%20DDR5">RAM DDR5</Link></li>
-              <li><Link to="/category/ssd">Ổ cứng SSD</Link></li>
-              <li><Link to="/category/psu">Nguồn máy tính</Link></li>
+              <li><Link to="/category/laptop">Tất cả Laptop</Link></li>
+              <li><Link to="/search?q=Laptop%20v%C4%83n%20ph%C3%B2ng">Laptop Văn phòng</Link></li>
+              <li><Link to="/search?q=Laptop%20Gaming">Laptop Gaming</Link></li>
+              <li><Link to="/search?q=Laptop%20%C4%91%E1%BB%93%20h%E1%BB%8Da">Laptop Đồ họa</Link></li>
+              <li><Link to="/search?q=MacBook">MacBook / Ultrabook</Link></li>
             </ul>
           </div>
           <div className="footer-col">

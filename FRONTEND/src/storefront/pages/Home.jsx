@@ -12,19 +12,24 @@ import Footer from "../components/Footer";
 
 import { productService, toProductCard } from "../../shared/services/productService";
 import { useCatalogRevision } from "../../shared/services/catalogChanges";
-import { categoryTreeIds, componentCategoryIds, inCatalogScope } from "./catalogModel";
+import { categoryTreeIds, inCatalogScope } from "./catalogModel";
 import useCatalogOptions from '../hooks/useCatalogOptions';
 
 const categoryTabs = items =>
   [...new Set(items.map(product => product.category).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, "vi"));
 
-function pcPlatform(product) {
-  const cpu = product.specs?.find(spec => /^cpu$/i.test(spec.label))?.value || "";
-  if (/\b(?:amd\b|ryzen)/i.test(cpu)) return "AMD";
-  if (/\bintel\b/i.test(cpu)) return "Intel";
-  return "";
-}
+const brandTabs = items =>
+  [...new Set(items.map(product => product.brand).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "vi"));
+
+const isGamingLaptop = product =>
+  /(gaming|đồ họa|do hoa|workstation|rog|tuf|legion|loq|nitro|predator|victus|omen|katana|raider|stealth|creator|rtx)/i
+    .test(`${product.category || ''} ${product.title || ''}`);
+
+const isOfficeLaptop = product =>
+  /(văn phòng|van phong|học tập|hoc tap|ultrabook|macbook|vivobook|zenbook|inspiron|thinkpad|ideapad|pavilion|probook|swift|modern|air)/i
+    .test(`${product.category || ''} ${product.title || ''}`);
 
 export default function Home({ selectedTabs = {}, onSelectTab }) {
   useEffect(() => {
@@ -81,7 +86,6 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
 
   const catalogRevision = useCatalogRevision();
   const catalogOptions = useCatalogOptions();
-  const componentIds = useMemo(() => componentCategoryIds(catalogOptions.categories), [catalogOptions.categories]);
   const [laptopSpecs, setLaptopSpecs] = useState({});
   const [{ products, loading, error }, setCatalog] = useState(() => {
     const cached = productService.getCachedAllProducts();
@@ -114,17 +118,12 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
     };
   }, [catalogRevision]);
 
-  const pcProducts = useMemo(
-    () => products.filter((product) => inCatalogScope(product, "pc-build")),
-    [products],
-  );
-
   const laptopProducts = useMemo(() => {
     const laptop = catalogOptions.categories.find(category => category.duongDanUrl === "laptop");
     const laptopIds = laptop ? categoryTreeIds(catalogOptions.categories, laptop.id) : null;
     return products.filter(product => laptopIds && product.categoryId != null
       ? product.loaiSanPham === "DON" && laptopIds.has(Number(product.categoryId))
-      : inCatalogScope(product, "laptop")).slice(0, 4);
+      : inCatalogScope(product, "laptop"));
   }, [products, catalogOptions.categories]);
 
   useEffect(() => {
@@ -146,15 +145,25 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
     return () => { active = false; };
   }, [laptopProducts]);
 
-  const componentProducts = useMemo(
-    () => products.filter(product => product.loaiSanPham === 'DON' && componentIds.has(Number(product.categoryId))),
-    [products, componentIds],
+  const enrichedLaptopProducts = useMemo(
+    () => laptopProducts.map(product => {
+      const fallback = laptopSpecs[product.id];
+      return !product.specs?.length && fallback && fallback.variantId === product.defaultVariantId
+        ? { ...product, specs: fallback.specs }
+        : product;
+    }),
+    [laptopProducts, laptopSpecs],
   );
 
-  const gamingGearProducts = useMemo(
-    () => products.filter((product) => inCatalogScope(product, "gaming-gear")),
-    [products],
-  );
+  const officeLaptopProducts = useMemo(() => {
+    const matched = enrichedLaptopProducts.filter(isOfficeLaptop);
+    return matched.length ? matched : enrichedLaptopProducts;
+  }, [enrichedLaptopProducts]);
+
+  const gamingLaptopProducts = useMemo(() => {
+    const matched = enrichedLaptopProducts.filter(isGamingLaptop);
+    return matched.length ? matched : enrichedLaptopProducts;
+  }, [enrichedLaptopProducts]);
 
   return (
     <div className="home-page">
@@ -163,7 +172,7 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
       <InfoBar />
       <CategoryBar />
 
-      <div id="pc-build-san">
+      <div id="laptop-noi-bat">
       {loading && (
         <div className="container home-catalog-status" role="status">
           Đang tải sản phẩm...
@@ -182,53 +191,49 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
       {!loading && !error && (
         <>
           <ProductSection
-            title="PC BUILD SẴN"
-            subtitle="Khám phá các bộ PC và cấu hình linh kiện"
+            title="LAPTOP NỔI BẬT"
+            subtitle="Khám phá các mẫu laptop cá nhân chính hãng từ nhiều thương hiệu"
             linkText="XEM TẤT CẢ"
-            linkUrl="/category/pc-build"
-            products={pcProducts}
-            categories={["Intel", "AMD"].filter(platform => pcProducts.some(product => pcPlatform(product) === platform))}
-            getCategory={pcPlatform}
-            activeTab={selectedTabs.pcBuild}
-            onTabChange={platform => onSelectTab?.('pcBuild', platform)}
+            linkUrl="/category/laptop"
+            products={enrichedLaptopProducts}
+            categories={brandTabs(enrichedLaptopProducts)}
+            getCategory={product => product.brand}
+            activeTab={selectedTabs.featuredLaptops}
+            onTabChange={brand => onSelectTab?.('featuredLaptops', brand)}
           />
 
           <ProductSection
             id="laptop"
-            title="LAPTOP"
-            subtitle="Gaming, học tập & làm việc — chọn cấu hình phù hợp với bạn"
+            title="LAPTOP VĂN PHÒNG & HỌC TẬP"
+            subtitle="Mỏng nhẹ, pin bền — chọn cấu hình phù hợp với công việc & học tập"
             linkText="XEM TẤT CẢ"
             linkUrl="/category/laptop"
-            products={laptopProducts.map(product => {
-              const fallback = laptopSpecs[product.id];
-              return !product.specs?.length && fallback && fallback.variantId === product.defaultVariantId
-                ? { ...product, specs: fallback.specs }
-                : product;
-            })}
+            products={officeLaptopProducts}
           />
 
           <ConsultationBanner />
 
           <ProductSection
-            title="LINH KIỆN KHỦNG"
-            subtitle="Linh kiện chính hãng cho cấu hình PC của bạn"
+            title="LAPTOP THEO DANH MỤC"
+            subtitle="Đa dạng phân khúc laptop cá nhân chính hãng của tất cả các hãng"
             linkText="XEM TẤT CẢ"
-            linkUrl="/category/linh-kien"
-            products={componentProducts}
-            activeTab={selectedTabs.components}
-            onTabChange={category => onSelectTab?.('components', category)}
-            categories={categoryTabs(componentProducts)}
+            linkUrl="/category/laptop"
+            products={enrichedLaptopProducts}
+            activeTab={selectedTabs.laptopCategories}
+            onTabChange={category => onSelectTab?.('laptopCategories', category)}
+            categories={categoryTabs(enrichedLaptopProducts)}
           />
 
           <ProductSection
-            title="GAMING GEAR"
-            subtitle="Màn hình, linh kiện và phụ kiện cho góc gaming"
+            title="LAPTOP GAMING & ĐỒ HỌA"
+            subtitle="Hiệu năng mạnh mẽ cho thiết kế, lập trình và giải trí"
             linkText="XEM TẤT CẢ"
-            linkUrl="/category/gaming-gear"
-            products={gamingGearProducts}
-            activeTab={selectedTabs.gamingGear}
-            onTabChange={category => onSelectTab?.('gamingGear', category)}
-            categories={categoryTabs(gamingGearProducts)}
+            linkUrl="/category/laptop"
+            products={gamingLaptopProducts}
+            activeTab={selectedTabs.gamingLaptops}
+            onTabChange={brand => onSelectTab?.('gamingLaptops', brand)}
+            categories={brandTabs(gamingLaptopProducts)}
+            getCategory={product => product.brand}
             darkTheme
           />
         </>

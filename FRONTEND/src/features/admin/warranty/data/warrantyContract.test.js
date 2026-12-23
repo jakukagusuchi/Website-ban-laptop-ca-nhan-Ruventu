@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { actionBody, actions, initialActionValues } from './warrantyActions.js';
+import { inspectionOptions } from './intakeOptions.js';
 import {
   intakeAssessment, intakeBody, intakeContact, intakeDeadlineCheck, intakeDeadlineStatus, intakeDescription,
   intakeErrors, intakeFreeChecks, intakeReachableStep, intakeRequiredChecks, intakeSearch,
@@ -8,17 +9,73 @@ import {
 } from './warrantyContract.js';
 import { validateImageFiles } from '../../../media/api/imageValidation.js';
 
+test('inspection pickers submit text, require a single code, and reject repeated codes', () => {
+  const operation = actions.find(item => item.key === 'GHI_KET_LUAN');
+  const picked = Object.fromEntries(Object.entries(inspectionOptions).map(([key, groups]) => [
+    key, { selected: [groups[0][1][0]], custom: key === 'ma_hang_muc' ? [] : ['  Ghi nhận thực tế  '] },
+  ]));
+  const row = { ...picked, dieu_kien_bao_hanh: 'DU_DIEU_KIEN', ben_chiu_phi: 'CUA_HANG' };
+  const values = { noi_dung: 'Kiểm tra thiết bị', inspectionItems: [row], bang_chung_urls: '' };
+  const [saved] = actionBody(operation, values).hang_muc;
+  for (const [name, { selected, custom }] of Object.entries(picked)) {
+    assert.equal(saved[name], [...selected, ...custom.map(text => text.trim())].join(' · '));
+  }
+  assert.throws(() => actionBody(operation, { ...values, inspectionItems: [{ ...row, loi: { selected: [], custom: [] } }] }), /Chọn lỗi/);
+  const customOnly = { ...row, ma_hang_muc: { selected: [], custom: ['CPU phụ'] } };
+  assert.equal(actionBody(operation, { ...values, inspectionItems: [row, customOnly] }).hang_muc[1].ma_hang_muc, 'CPU phụ');
+  assert.throws(() => actionBody(operation, { ...values, inspectionItems: [row, { ...row, ma_hang_muc: ' cpu ' }] }), /Hạng mục 2 bị trùng mã/);
+  assert.throws(() => actionBody(operation, { ...values, inspectionItems: [{ ...row, ma_hang_muc: { selected: ['CPU', 'RAM'] } }] }), /một mã hạng mục/);
+  assert.throws(() => actionBody(operation, { ...values, inspectionItems: [{ ...row, ma_hang_muc: { custom: ['x'.repeat(101)] } }] }), /100 ký tự/);
+});
+
+test('warranty action pickers preserve required text and omit cleared optional reasons', () => {
+  const action = key => actions.find(item => item.key === key);
+  const picked = { selected: ['Đã đối chiếu hồ sơ'], custom: ['  Có chứng từ kèm theo  '] };
+  const empty = { selected: [], custom: [] };
+  const time = '2026-11-26T13:45';
+  const reason = 'Đã đối chiếu hồ sơ · Có chứng từ kèm theo';
+  assert.equal(actionBody(action('YEU_CAU_DUNG'), { ly_do: picked, thoi_diem: time }).ly_do, reason);
+  assert.throws(() => actionBody(action('YEU_CAU_DUNG'), { ly_do: empty, thoi_diem: time }), /Chọn lý do/);
+
+  const ready = actionBody(action('SAN_SANG_TRA'), {
+    thiet_bi_se_tra_id: 700, ket_qua_xu_ly: 'SUA_THANH_CONG', tinh_trang: 'Hoạt động',
+    phu_kien: [{ ten: 'Cáp', so_luong: 1 }], can_cu_kiem_tra: picked, ly_do: empty,
+  });
+  assert.equal(ready.can_cu_kiem_tra, reason);
+  assert.equal('ly_do' in ready, false);
+  assert.equal(ready.phu_kien[0].ten, 'Cáp');
+
+  const plan = actionBody(action('PLAN_CREATE'), {
+    ket_luan_lich_su_id: 12, ly_do: picked, can_cu: picked, don_vi_phe_duyet: 'Cửa hàng',
+    phien_ban_thay_the_id: 42, tinh_trang_hang: 'Mới', phu_kien: [], nguon: 'KHO_CUA_HANG',
+    cach_tinh_han: 'GIU_HAN_CON_LAI', can_cu_han: picked, huong_xu_ly_thiet_bi_cu: picked,
+    chung_tu_urls: '/media/chung-tu.jpg',
+  });
+  for (const field of ['ly_do', 'can_cu', 'can_cu_han', 'huong_xu_ly_thiet_bi_cu']) {
+    assert.equal(plan[field], reason);
+  }
+  assert.equal(plan.ket_luan_lich_su_id, 12);
+
+  const send = actionBody(action('GUI_DON_VI'), {
+    nha_cung_cap_id: 2, ten_don_vi: 'Đơn vị bảo hành', thiet_bi_id: 700,
+    thoi_diem: time, noi_dung_yeu_cau: picked, phu_kien: [], chung_tu_urls: '/media/ban-giao.jpg',
+  });
+  assert.equal(send.noi_dung_yeu_cau, reason);
+  assert.deepEqual(send.chung_tu_urls, ['/media/ban-giao.jpg']);
+});
+
 test('intake search identifies codes and formatted phones while preserving numeric serials and product names', () => {
   for (const [input, criterion, value] of [
-    [' SN-ABC123 ', 'serial', 'SN-ABC123'],
-    ['1234567890123', 'serial', '1234567890123'],
-    ['ASUS RTX 5070', 'serial', 'ASUS RTX 5070'],
-    ['dh20261118001', 'orderId', 'DH20261118001'],
-    ['TB-f84a-1234', 'trackingCode', 'TB-f84a-1234'],
+    [' SN-ABC123 ', 'keyword', 'SN-ABC123'],
+    ['1234567890123', 'keyword', '1234567890123'],
+    ['ASUS RTX 5070', 'keyword', 'ASUS RTX 5070'],
+    ['dh20261118001', 'keyword', 'dh20261118001'],
+    ['DH', 'keyword', 'DH'],
+    ['TB-f84a-1234', 'keyword', 'TB-f84a-1234'],
     ['090 123 4567', 'customerPhone', '0901234567'],
     ['+84 (90) 123-4567', 'customerPhone', '0901234567'],
     ['# 123', 'requestId', '123'],
-    ['', 'serial', ''],
+    ['', 'keyword', ''],
   ]) assert.deepEqual(intakeSearch(input), { criterion, value });
 });
 
@@ -199,6 +256,16 @@ test('ready-to-return uses original intake for the same device and handover uses
   const exchanged = initialActionValues(ready, { ...detail, phuong_an_doi: { thiet_bi_thay_the_id: 800 } });
   assert.equal(exchanged.tinh_trang, '');
   assert.deepEqual(exchanged.phu_kien, []);
+  const received = {
+    su_kien: 'NHAN_LAI', thiet_bi_id: 700, da_nhan_dung_thiet_bi: true,
+    phu_kien: [{ ten: 'Cáp', so_luong: 1 }],
+  };
+  const returned = accessories => initialActionValues(ready, {
+    ...detail, giao_nhan: [{ ...received, phu_kien: accessories }, { ...received, da_nhan_dung_thiet_bi: false }],
+  }).phu_kien;
+  assert.deepEqual(returned(received.phu_kien), received.phu_kien);
+  assert.deepEqual(returned([]), []);
+  assert.deepEqual(returned(undefined), []);
   const saved = actionBody(ready, { ...values, tinh_trang: 'Đã kiểm tra hoạt động', phu_kien: [], ket_qua_xu_ly: 'SUA_THANH_CONG', can_cu_kiem_tra: 'Đã kiểm tra' });
   const transfer = initialActionValues(handover, { ...detail, xu_ly_tiep: {
     tinh_trang_san_sang_tra: saved.tinh_trang, phu_kien_san_sang_tra: saved.phu_kien,

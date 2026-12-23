@@ -8,11 +8,11 @@ const ConsultationBanner = () => {
         <div className="consultation-text">
           <p className="consultation-subtitle">DỊCH VỤ MIỄN PHÍ</p>
           <h2 className="consultation-title">
-            TƯ VẤN BUILD PC <br />
-            <span className="text-red">THEO YÊU CẦU</span>
+            TƯ VẤN CHỌN LAPTOP <br />
+            <span className="text-red">THEO NHU CẦU</span>
           </h2>
           <p className="consultation-desc">
-            Đội ngũ kỹ thuật viên Ruventu tư vấn cấu hình theo nhu cầu và ngân sách của bạn.
+            Đội ngũ chuyên viên Ruventu tư vấn cấu hình laptop phù hợp với nhu cầu học tập, làm việc và ngân sách của bạn.
           </p>
         </div>
         <div className="consultation-actions">

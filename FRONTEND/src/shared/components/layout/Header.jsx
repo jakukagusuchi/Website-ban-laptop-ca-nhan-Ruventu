@@ -15,9 +15,11 @@ const routeTitleMap = {
   '/admin/nhan-vien': 'NHÂN VIÊN',
   '/admin/khuyen-mai': 'KHUYẾN MẠI',
   '/admin/so-quy-tien-mat': 'SỔ QUỸ TIỀN MẶT',
+  '/admin/chung-tu': 'QUẢN LÝ CHỨNG TỪ',
   '/admin/bao-cao': 'BÁO CÁO',
   '/admin/bao-hanh': 'BẢO HÀNH',
   '/admin/danh-muc': 'DANH MỤC',
+  '/admin/quan-ly-trang-tinh': 'QUẢN LÝ TRANG TĨNH',
 };
 
 import useMockAuth from '../../../auth/useMockAuth';

@@ -5,6 +5,7 @@
 .sidebar {
   width: var(--color-sidebar-width);
   height: 100vh;
+  height: 100dvh;
   background: var(--color-sidebar-bg);
   display: flex;
   flex-direction: column;
@@ -50,6 +51,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   animation: fadeIn 0.2s ease;
 }
 
@@ -70,6 +72,9 @@
   border-radius: 0;
   letter-spacing: 1px;
   white-space: nowrap;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---- Navigation ---- */

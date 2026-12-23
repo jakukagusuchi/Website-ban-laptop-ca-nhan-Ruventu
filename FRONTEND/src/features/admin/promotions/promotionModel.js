@@ -67,6 +67,17 @@ export function normalizePromotion(item) {
         maxUsage: item.so_luong_ap_dung,
         usedUsage: item.so_luong_da_dung,
         remainingUsage: item.so_luong_con_lai,
+        configVersion: item.phien_ban_cau_hinh ?? 1,
+        holdingCount: item.so_luong_dang_giu ?? 0,
+        releasedCount: item.so_luong_da_giai_phong ?? 0,
+        canEditConfig: item.co_the_sua_cau_hinh ?? true,
+        canDelete: item.co_the_xoa ?? true,
+        discountMode: item.loai_chiet_khau || null,
+        minOrderValue: item.gia_tri_hang_toi_thieu ?? null,
+        minBuyQuantity: item.so_luong_mua_toi_thieu ?? null,
+        maxDiscountValue: item.muc_giam_toi_da ?? null,
+        categoryId: item.danh_muc_id ?? null,
+        brandId: item.thuong_hieu_id ?? null,
         startDate: item.ngay_bat_dau,
         endDate: item.ngay_ket_thuc,
         status: computed,
@@ -99,19 +110,14 @@ function positiveInteger(value, message) {
 
 export function createPromotionBody(form) {
     const gift = form.method === 'TẶNG SẢN PHẨM';
-    if (gift && form.scope === 'TOAN_DON') {
-        throw new Error('Quà tặng cần chọn phiên bản mua và phiên bản tặng.');
-    }
-    if (form.scope === 'DANH_MUC' || form.scope === 'THUONG_HIEU') {
-        throw new Error('Hiện chỉ hỗ trợ khuyến mại theo tổng đơn hoặc phiên bản.');
-    }
-    if (!gift && (form.discountKind === 'PERCENT' || Number(form.maxDiscount) > 0)) {
-        throw new Error('Hiện chỉ hỗ trợ chiết khấu theo số tiền cố định.');
-    }
-    if (Number(form.minOrderValue) > 0 || Number(form.minQuantity) > 0) {
-        throw new Error('Cấu hình ngưỡng tối thiểu này chưa được hỗ trợ khi lưu chương trình.');
-    }
-    const product = gift || form.discountType === 'PRODUCT';
+    const scope = form.scope || (gift || form.discountType === 'PRODUCT' ? 'PHIEN_BAN' : 'TOAN_DON');
+    const targetMap = {
+        TOAN_DON: 'TONG_DON',
+        PHIEN_BAN: 'TUNG_SAN_PHAM',
+        DANH_MUC: 'DANH_MUC',
+        THUONG_HIEU: 'THUONG_HIEU',
+    };
+    const product = gift || scope === 'PHIEN_BAN';
     const lines = (ids, type, quantities = {}) => ids.map(id => ({
         phien_ban_id: id,
         loai_ap_dung: type,
@@ -121,14 +127,20 @@ export function createPromotionBody(form) {
         ma_chuong_trinh: form.code.trim().toUpperCase(),
         ten_chuong_trinh: form.name.trim(),
         phuong_thuc_khuyen_mai: gift ? 'TANG_SAN_PHAM' : 'CHIET_KHAU',
-        doi_tuong_khuyen_mai: product ? 'TUNG_SAN_PHAM' : 'TONG_DON',
+        doi_tuong_khuyen_mai: targetMap[scope] || 'TONG_DON',
+        loai_chiet_khau: gift ? null : (form.discountKind === 'PERCENT' ? 'PHAN_TRAM' : 'SO_TIEN'),
         so_luong_ap_dung: form.unlimited ? null : positiveInteger(form.limit, 'Số lượng áp dụng phải là số nguyên dương'),
         gia_tri_khuyen_mai: gift ? null : Number(form.discountValue),
+        muc_giam_toi_da: !gift && form.discountKind === 'PERCENT' && form.maxDiscount != null ? Number(form.maxDiscount) : null,
+        gia_tri_hang_toi_thieu: form.minOrderValue != null ? Number(form.minOrderValue) : 0,
+        so_luong_mua_toi_thieu: form.minQuantity != null ? Number(form.minQuantity) : 0,
+        danh_muc_id: !gift && scope === 'DANH_MUC' ? form.categoryId ?? null : null,
+        thuong_hieu_id: !gift && scope === 'THUONG_HIEU' ? form.brandId ?? null : null,
         mo_ta: form.description.trim(),
         ngay_bat_dau: promotionTime(form.fromDate),
         ngay_ket_thuc: promotionTime(form.toDate),
         chi_tiet_khuyen_mai: gift ? [
-            ...lines(form.selectedGiftBuyProducts, 'SAN_PHAM_MUA', form.giftBuyQuantities),
+            ...(scope === 'PHIEN_BAN' ? lines(form.selectedGiftBuyProducts, 'SAN_PHAM_MUA', form.giftBuyQuantities) : []),
             ...lines(form.selectedGiftReceiveProducts, 'SAN_PHAM_TANG', form.giftReceiveQuantities),
         ] : product ? lines(form.selectedDiscountProducts, 'SAN_PHAM_MUA') : [],
     };
@@ -136,17 +148,18 @@ export function createPromotionBody(form) {
 
 export function editPromotionBody(item, form) {
     return {
+        phien_ban_cau_hinh_xac_nhan: item.phien_ban_cau_hinh ?? 1,
         ma_chuong_trinh: item.ma_chuong_trinh,
         ten_chuong_trinh: form.name.trim(),
         phuong_thuc_khuyen_mai: item.phuong_thuc_khuyen_mai,
         doi_tuong_khuyen_mai: item.doi_tuong_khuyen_mai,
-        so_luong_ap_dung: form.limit == null || form.limit === '' ? null : positiveInteger(form.limit, 'Số lượng áp dụng phải là số nguyên dương'),
+        so_luong_ap_dung: form.limit === '' || form.limit == null ? null : positiveInteger(form.limit, 'Số lượng áp dụng phải là số nguyên dương'),
         gia_tri_khuyen_mai: item.gia_tri_khuyen_mai,
         mo_ta: form.description.trim(),
         ngay_bat_dau: item.ngay_bat_dau,
-        ngay_ket_thuc: form.endDate === item.ngay_ket_thuc.slice(0, 16)
+        ngay_ket_thuc: form.endDate === item.ngay_ket_thuc?.slice(0, 16)
             ? item.ngay_ket_thuc : promotionTime(form.endDate),
-        chi_tiet_khuyen_mai: item.chi_tiet_khuyen_mai.map(line => ({
+        chi_tiet_khuyen_mai: (item.chi_tiet_khuyen_mai || []).map(line => ({
             phien_ban_id: line.phien_ban_id,
             loai_ap_dung: line.loai_ap_dung,
             so_luong: line.so_luong,

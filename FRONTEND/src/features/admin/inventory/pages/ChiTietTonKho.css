@@ -196,6 +196,7 @@
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .inventory-table {
   width: 100%;

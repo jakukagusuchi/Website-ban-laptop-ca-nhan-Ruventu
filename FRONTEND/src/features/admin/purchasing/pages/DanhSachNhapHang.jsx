@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminLink from '../../../../shared/components/ui/AdminLink';
-import { HiOutlinePlus, HiOutlineSearch } from 'react-icons/hi';
+import { HiOutlineSearch } from 'react-icons/hi';
 
 import TablePagination from '../../../../shared/components/ui/TablePagination';
 import FilterDropdown from '../../../../shared/components/ui/FilterDropdown';
@@ -16,7 +16,11 @@ import {
 
 import { money, PageCrumb, StatusBadge } from './PurchaseShared';
 
+import { hasAdminPermission } from '../../../../auth/roleModel';
+import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
+
 import './NhapHang.css';
+import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
 
 // ========================================
 // Reusable Filter Dropdown
@@ -74,6 +78,9 @@ function PurchaseFilterDropdown({ label, value, options, onChange }) {
 
 export default function DanhSachNhapHang() {
   const navigate = useNavigate();
+
+  const access = useAdminPermissions()?.access;
+  const canCreatePurchase = hasAdminPermission(access, 'nhap_hang', 'them');
 
   const [filters, setFilters] = useState({
     keyword: '',
@@ -203,20 +210,21 @@ export default function DanhSachNhapHang() {
           <h1>DANH SÁCH ĐƠN NHẬP HÀNG</h1>
         </div>
 
-        <button
-          type="button"
-          className="purchase-btn black"
-          onClick={() => navigate('/kho-hang/nhap-hang/tao-moi')}
-        >
-          <HiOutlinePlus />
-          TẠO ĐƠN NHẬP HÀNG
-        </button>
+        {canCreatePurchase && (
+          <AdminPageAction
+            variant="primary"
+            icon="add"
+            onClick={() => navigate('/kho-hang/nhap-hang/tao-moi')}
+          >
+            TẠO ĐƠN NHẬP HÀNG
+          </AdminPageAction>
+        )}
       </div>
 
       {/* Bộ lọc */}
-      <div className="purchase-toolbar">
+      <div className="purchase-toolbar admin-toolbar">
         {/* Tìm kiếm */}
-        <label className="purchase-search">
+        <label className="purchase-search admin-toolbar-search">
           <HiOutlineSearch aria-hidden="true" />
 
           <input
@@ -254,7 +262,7 @@ export default function DanhSachNhapHang() {
 
         {/* Xóa bộ lọc */}
         {hasFilters && (
-          <button type="button" className="clear-filters" onClick={clearFilters}>
+          <button type="button" className="clear-filters admin-toolbar-button admin-toolbar-outline" onClick={clearFilters}>
             XÓA BỘ LỌC
           </button>
         )}

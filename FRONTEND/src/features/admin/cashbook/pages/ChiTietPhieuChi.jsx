@@ -1,13 +1,17 @@
 import { scaledFontSize } from '../../../../typography/projectFontSize.js';
-import React, { useState, useEffect, useCallback } from 'react';
-
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { CashGroupBadge, PaymentMethodBadge } from '../components/CashbookBadges';
+import CounterpartyLink from '../components/CounterpartyLink';
 import { CashSourceInfo } from '../components/CashbookEnhancements';
-import { formatDateTimeVN } from '../../../../shared/services/mutationUtils';
+import { formatDateTimeVN, withIdempotency } from '../../../../shared/services/mutationUtils';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { disbursementService } from '../../../../shared/services/disbursementService';
 import DocumentPanel from '../../documents/DocumentPanel';
 import LoadingSpinner from '../../../../shared/components/ui/LoadingSpinner';
+import { hasAdminPermission } from '../../../../auth/roleModel';
+import { useAdminPermissions } from '../../../../shared/components/ui/PermissionGate';
 import './ChiTietPhieu.css';
+import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
 
 export default function ChiTietPhieuChi() {
   const { id } = useParams();
@@ -18,6 +22,13 @@ export default function ChiTietPhieuChi() {
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showSuccessBanner, setShowSuccessBanner] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+
+  const cancelAttempt = useRef(null);
+  const access = useAdminPermissions()?.access;
+  const canCancelVoucher =
+    hasAdminPermission(access, 'so_quy', 'sua') &&
+    currentItem?.trang_thai === 'DA_GHI_NHAN' &&
+    currentItem?.nguon_tao === 'THU_CONG';
 
   const fetchDetail = useCallback(async () => {
     setIsLoading(true);
@@ -111,9 +122,16 @@ export default function ChiTietPhieuChi() {
   };
 
   const handleConfirmCancel = async () => {
+    if (!canCancelVoucher || isCancelling || cancelAttempt.current?.inFlight) return;
+
     setIsCancelling(true);
     try {
-      await disbursementService.cancelDisbursement(id, { xac_nhan: true });
+      await withIdempotency(
+        cancelAttempt,
+        `disbursement:${id}:cancel`,
+        { xac_nhan: true },
+        (key, body) => disbursementService.cancelDisbursement(id, body, key)
+      );
       setShowCancelModal(false);
       setShowSuccessBanner(true);
       await fetchDetail();
@@ -148,8 +166,6 @@ export default function ChiTietPhieuChi() {
     );
   }
 
-  const canCancel = currentItem.trang_thai === 'DA_GHI_NHAN' && currentItem.nguon_tao !== 'TU_DONG';
-
   return (
     <div className="ctp-page">
       {/* Top Breadcrumb Header Bar */}
@@ -179,14 +195,14 @@ export default function ChiTietPhieuChi() {
             </span>
           </div>
 
-          {canCancel && (
-            <button className="ctp-btn-cancel-action" onClick={() => setShowCancelModal(true)}>
-              HỦY PHIẾU CHI
-            </button>
+          {canCancelVoucher && (
+            <AdminPageAction variant="danger" compact icon="cancel" onClick={() => setShowCancelModal(true)}>HỦY PHIẾU CHI</AdminPageAction>
           )}
         </div>
 
-        <div className="ctp-amount-display red-text">{formatMoney(currentItem.so_tien)}</div>
+        <div className="ctp-amount-display ctp-amount-display--disbursement">
+          -{formatMoney(currentItem.so_tien)}
+        </div>
       </div>
 
       {/* Success Banner if Canceled */}
@@ -231,15 +247,19 @@ export default function ChiTietPhieuChi() {
 
           {/* Section 2: Người nhận */}
           <div className="ctp-section">
-            <div className="ctp-section-label">NGƯỜI NHẬN</div>
+            <div className="ctp-section-label">NGƯỜI NHẬN TIỀN</div>
             <div className="ctp-info-grid">
               <div className="ctp-info-item">
-                <span className="lbl">NHÓM</span>
-                <span className="val bold">{mapGroupToText(currentItem.nhom_nguoi_nop_nhan)}</span>
+                <span className="lbl">NHÓM ĐỐI TƯỢNG</span>
+                <div style={{ marginTop: 4 }}>
+                  <CashGroupBadge group={currentItem.nhom_nguoi_nop_nhan} />
+                </div>
               </div>
               <div className="ctp-info-item">
                 <span className="lbl">TÊN NGƯỜI NHẬN</span>
-                <span className="val bold">{currentItem.ten_nguoi_nop_nhan || '—'}</span>
+                <span className="val bold" style={{ marginTop: 4, display: 'inline-block' }}>
+                  <CounterpartyLink item={currentItem} />
+                </span>
               </div>
             </div>
           </div>
@@ -250,17 +270,21 @@ export default function ChiTietPhieuChi() {
             <div className="ctp-info-grid">
               <div className="ctp-info-item">
                 <span className="lbl">SỐ TIỀN CHI</span>
-                <span className="val amount-val red-text">{formatMoney(currentItem.so_tien)}</span>
-              </div>
-              <div className="ctp-info-item">
-                <span className="lbl">PHƯƠNG THỨC</span>
-                <span className="val bold">
-                  {mapPaymentMethodToText(currentItem.phuong_thuc_thanh_toan)}
+                <span className="val bold ctp-text-disbursement" style={{ marginTop: 4, display: 'inline-block', fontSize: '15px' }}>
+                  -{formatMoney(currentItem.so_tien)}
                 </span>
               </div>
               <div className="ctp-info-item">
+                <span className="lbl">PHƯƠNG THỨC THANH TOÁN</span>
+                <div style={{ marginTop: 4 }}>
+                  <PaymentMethodBadge method={currentItem.phuong_thuc_thanh_toan} />
+                </div>
+              </div>
+              <div className="ctp-info-item">
                 <span className="lbl">NGÀY GHI NHẬN</span>
-                <span className="val">{formatDateDisplay(currentItem.ngay_ghi_nhan)}</span>
+                <span className="val bold" style={{ marginTop: 4, display: 'inline-block' }}>
+                  {formatDateDisplay(currentItem.ngay_ghi_nhan)}
+                </span>
               </div>
             </div>
           </div>
@@ -294,7 +318,9 @@ export default function ChiTietPhieuChi() {
                   </span>
                 ))}
                 {(!currentItem.tags || currentItem.tags.length === 0) && (
-                  <span style={{ color: '#9ca3af', fontSize: scaledFontSize(13) }}>Không có tags</span>
+                  <span style={{ color: '#9ca3af', fontSize: scaledFontSize(13) }}>
+                    Không có tags
+                  </span>
                 )}
               </div>
             </div>
@@ -365,7 +391,7 @@ export default function ChiTietPhieuChi() {
       </div>
 
       {/* Confirmation Cancel Modal */}
-      {showCancelModal && (
+      {canCancelVoucher && showCancelModal && (
         <div className="ctp-modal-overlay">
           <div className="ctp-modal-box">
             <div className="ctp-modal-header header-red">
@@ -374,7 +400,7 @@ export default function ChiTietPhieuChi() {
             <div className="ctp-modal-body">
               <div className="ctp-modal-card-info">
                 <div className="modal-info-code">{currentItem.ma_phieu}</div>
-                <div className="modal-info-amount red-text">{formatMoney(currentItem.so_tien)}</div>
+                <div className="modal-info-amount red-text">- {formatMoney(currentItem.so_tien)}</div>
               </div>
               <div className="ctp-modal-warning">
                 HỦY PHIẾU CHI LOẠI BỎ GHI NHẬN CHI SAI KHỎI SỔ QUỸ.

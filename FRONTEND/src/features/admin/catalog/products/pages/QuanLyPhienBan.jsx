@@ -8,6 +8,7 @@ import FilterDropdown from '../../../../../shared/components/ui/FilterDropdown';
 import LoadingSpinner from '../../../../../shared/components/ui/LoadingSpinner';
 import { getAllVersions } from '../api/versionApi';
 import './QuanLyPhienBan.css';
+import AdminPageAction from '../../../../../shared/components/ui/AdminPageAction';
 
 const typeOptions = ['Tất cả', 'Phiên bản', 'Combo'];
 const PAGE_SIZE = 10;
@@ -145,8 +146,8 @@ export default function QuanLyPhienBan() {
           <strong>Toàn bộ phiên bản</strong>
         </nav>
 
-        <section className="admin-list-toolbar" aria-label="Tìm kiếm và lọc phiên bản">
-          <label className="admin-list-search">
+        <section className="admin-list-toolbar admin-toolbar" aria-label="Tìm kiếm và lọc phiên bản">
+          <label className="admin-list-search admin-toolbar-search">
             <HiOutlineSearch size={18} aria-hidden="true" />
             <span className="sr-only">Tìm phiên bản</span>
             <input
@@ -215,14 +216,13 @@ export default function QuanLyPhienBan() {
             </FilterDropdown>
           </label>
 
-          <button
-            type="button"
-            className="admin-list-primary-action"
+          <AdminPageAction
+            variant="utility"
+            icon="download"
             onClick={() => exportExcel(false)}
           >
-            <HiOutlineDownload size={17} aria-hidden="true" />
-            <span>XUẤT EXCEL</span>
-          </button>
+            Xuất Excel
+          </AdminPageAction>
         </section>
 
         {!loading && !error && negativeCount > 0 && (
@@ -279,7 +279,11 @@ export default function QuanLyPhienBan() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td className="version-empty" colSpan="9" style={{ padding: 24, textAlign: 'center' }}>
+                    <td
+                      className="version-empty"
+                      colSpan="9"
+                      style={{ padding: 24, textAlign: 'center' }}
+                    >
                       <LoadingSpinner text="Đang tải danh sách phiên bản..." size="md" />
                     </td>
                   </tr>
@@ -346,7 +350,9 @@ export default function QuanLyPhienBan() {
                               <img src={item.image} alt="" loading="lazy" decoding="async" />
                             </a>
                           ) : (
-                            <span className="version-thumb" aria-label="Chưa có ảnh">—</span>
+                            <span className="version-thumb" aria-label="Chưa có ảnh">
+                              —
+                            </span>
                           )}
                         </td>
                         <td>

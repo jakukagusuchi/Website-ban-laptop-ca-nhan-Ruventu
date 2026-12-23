@@ -1,14 +1,12 @@
+import AdminHelp from '../../../../shared/components/ui/AdminHelp';
 // Admin organization screen: VaiTro.
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  HiOutlineArrowLeft,
   HiOutlineChevronDown,
   HiOutlineChevronRight,
   HiOutlineExclamationCircle,
-  HiOutlineSave,
   HiOutlinePlus,
-  HiOutlineTrash,
 } from 'react-icons/hi';
 import {
   PERMISSION_GROUPS,
@@ -26,8 +24,10 @@ import {
   ADMIN_ONLY_MODULES,
 } from '../api/roleApi';
 import './VaiTro.css';
+import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
 
-const ACTION_LABELS = { xem: 'XEM', them: 'THÊM', sua: 'SỬA', xoa: 'XÓA' };
+const MATRIX_ACTIONS = [...ROLE_ACTIONS, 'in'];
+const ACTION_LABELS = { xem: 'XEM', them: 'THÊM', sua: 'SỬA', xoa: 'XÓA', in: 'IN' };
 
 const EDITABLE_GROUPS = PERMISSION_GROUPS.map((group) => ({
   ...group,
@@ -105,7 +105,7 @@ export default function VaiTro() {
   const actionCounts = useMemo(
     () =>
       Object.fromEntries(
-        ROLE_ACTIONS.map((action) => {
+        MATRIX_ACTIONS.map((action) => {
           const applicable = matrixModules.filter((module) => module.actions.includes(action));
           const checked = applicable.filter((module) =>
             (permissions[module.id] || []).includes(action)
@@ -268,25 +268,22 @@ export default function VaiTro() {
   return (
     <main className="role-page" role="main">
       <section className="role-topbar">
-        <button className="role-back" onClick={() => navigate('/admin/nhan-vien/danh-sach')}>
-          <HiOutlineArrowLeft /> QUAY LẠI
-        </button>
+        <AdminPageAction variant="utility" icon="back" onClick={() => navigate('/admin/nhan-vien/danh-sach')}>QUAY LẠI</AdminPageAction>
         <h1>QUẢN LÝ VAI TRÒ &amp; PHÂN QUYỀN</h1>
-        <div style={{ display: 'flex', gap: '12px' }}>
+        <div className="admin-page-actions">
           {editingRoleId && !isSystemRole && (
-            <button
-              className="role-save"
-              style={{ background: '#dc2626' }}
+            <AdminPageAction
+              compact
+              variant="danger"
+              icon="delete"
               onClick={handleDelete}
               disabled={busy}
             >
-              <HiOutlineTrash /> XÓA
-            </button>
+              XÓA
+            </AdminPageAction>
           )}
 
-          <button className="role-save" onClick={submit} disabled={formLocked}>
-            <HiOutlineSave /> LƯU VAI TRÒ
-          </button>
+          <AdminPageAction variant="primary" icon="save" onClick={submit} disabled={formLocked}>LƯU VAI TRÒ</AdminPageAction>
         </div>
       </section>
       {errors.length > 0 && (
@@ -343,10 +340,13 @@ export default function VaiTro() {
             </label>
           </section>
           <section className="role-presets">
-            <h2>
-              <span />
-              DANH SÁCH VAI TRÒ
-            </h2>
+            <div className="role-presets-heading">
+              <h2>
+                <span />
+                DANH SÁCH VAI TRÒ
+              </h2>
+              <AdminHelp>Nhấn vào một vai trò để sửa quyền, hoặc chọn Thêm vai trò mới.</AdminHelp>
+            </div>
             <button
               className={`role-preset ${selectedPreset === 'new' ? 'role-preset--active' : ''}`}
               onClick={handleAddNew}
@@ -369,11 +369,11 @@ export default function VaiTro() {
                 <HiOutlineChevronRight />
               </button>
             ))}
-            <p>Nhấn vào để sửa quyền, hoặc nhấn "Thêm vai trò mới".</p>
+
           </section>
           <section className="role-summary">
             <h2>TỔNG QUYỀN ĐÃ CẤP</h2>
-            {ROLE_ACTIONS.map((action) => {
+            {MATRIX_ACTIONS.map((action) => {
               const count = actionCounts[action];
               return (
                 <div className="role-progress" key={action}>
@@ -397,18 +397,18 @@ export default function VaiTro() {
         </aside>
         <section className="role-matrix-panel">
           <div className="role-matrix-title">
-            <h2>
+            <h2 id="role-matrix-title">
               <span />
               MA TRẬN PHÂN QUYỀN
             </h2>
-            <p>— Nhấn tiêu đề cột hoặc tên module để chọn nhanh toàn bộ</p>
+            <AdminHelp>Nhấn tiêu đề cột hoặc tên module để chọn nhanh toàn bộ.</AdminHelp>
           </div>
-          <div className="role-matrix-scroll">
+          <div className="role-matrix-scroll" role="region" aria-labelledby="role-matrix-title" tabIndex={0}>
             <table className="role-matrix">
               <thead>
                 <tr>
                   <th>MODULE / CHỨC NĂNG</th>
-                  {ROLE_ACTIONS.map((action) => {
+                  {MATRIX_ACTIONS.map((action) => {
                     const count = actionCounts[action];
                     return (
                       <th key={action}>
@@ -435,7 +435,7 @@ export default function VaiTro() {
                   const collapsed = collapsedGroups.includes(group.id);
                   return [
                     <tr className="role-group" key={`${group.id}-header`}>
-                      <td colSpan="5">
+                      <td colSpan={MATRIX_ACTIONS.length + 1}>
                         <div className="role-group-content">
                           <MatrixCheckbox
                             checked={groupAll}
@@ -481,11 +481,11 @@ export default function VaiTro() {
                                   />
                                   <div className="role-module-copy">
                                     <strong>{module.label}</strong>
-                                    <span>{module.description}</span>
+                                    {module.description && <AdminHelp>{module.description}</AdminHelp>}
                                   </div>
                                 </div>
                               </td>
-                              {ROLE_ACTIONS.map((action) => (
+                              {MATRIX_ACTIONS.map((action) => (
                                 <td key={action}>
                                   {module.actions.includes(action) ? (
                                     <MatrixCheckbox
