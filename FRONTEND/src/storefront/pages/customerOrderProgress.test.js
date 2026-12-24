@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-import { customerOrderProgress } from './customerOrderProgress.js';
+import test, { before } from 'node:test';
+import { useViteModules } from '../../../tests/helpers/viteModules.js';
+
+const loadModule = useViteModules();
+let customerOrderProgress;
+before(async () => {
+  ({ customerOrderProgress } = await loadModule('/src/storefront/pages/customerOrderProgress.js'));
+});
 
 test('Progress follows order status without marking future stages complete', () => {
   for (const [status, current] of [['CHO_DUYET', 1], ['CHO_THANH_TOAN', 2], ['CHO_DONG_GOI', 2], ['DANG_GIAO_HANG', 3], ['HOAN_THANH', 4]]) {
     const steps = customerOrderProgress({ trang_thai_don_hang: status });
-    assert.equal(steps[current].state, 'active');
+    assert.equal(steps[current].state, 'active', status);
     assert.ok(steps.slice(0, current).every(step => step.state === 'done'));
     assert.ok(steps.slice(current + 1).every(step => step.state === 'pending'));
   }

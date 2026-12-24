@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { useViteModules } from '../../../../../../tests/helpers/viteModules.js';
+
+const loadModule = useViteModules();
 
 const values = new Map([['accessToken', 'expired']]);
 globalThis.localStorage = {
@@ -19,9 +22,9 @@ test('admin request refreshes an expired access token once and retries', async (
     return new Response(JSON.stringify({ data: { items: [1] } }), { status: 200 });
   };
 
-  const { adminRequest } = await import('./versionApi.js');
+  const { adminRequest } = await loadModule('/src/features/admin/catalog/products/api/versionApi.js');
   assert.deepEqual(await adminRequest('/api/v1/admin/orders'), { items: [1] });
   assert.equal(calls[1].url, '/api/v1/auth/refresh');
   assert.equal(calls[1].options.credentials, 'include');
-  assert.equal(calls[2].options.headers.Authorization, 'Bearer fresh');
+  assert.equal(calls[2].options.headers.get('Authorization'), 'Bearer fresh');
 });

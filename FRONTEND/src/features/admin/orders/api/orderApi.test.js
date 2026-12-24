@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { useViteModules } from '../../../../../tests/helpers/viteModules.js';
+
+const loadModule = useViteModules();
 
 globalThis.localStorage = { getItem: () => 'test-token' };
 
@@ -10,15 +13,15 @@ test('order lifecycle actions use the documented endpoints and request shapes', 
       url,
       method: options.method,
       body: JSON.parse(options.body),
-      ...(options.headers['Idempotency-Key'] ? { key: options.headers['Idempotency-Key'] } : {}),
+      ...(options.headers.get('Idempotency-Key') ? { key: options.headers.get('Idempotency-Key') } : {}),
     });
     return new Response(JSON.stringify({ data: {} }), { status: 200 });
   };
-  const api = await import('./orderApi.js');
+  const api = await loadModule('/src/features/admin/orders/api/orderApi.js');
   await api.approveOrder(7);
-  await api.startFulfillment(7);
+  await api.startFulfillment(7, 'fulfillment-key', { xac_nhan: true });
   await api.setPackingStatus(7, 'DA_DONG_GOI');
-  await api.startOrderDelivery(7, 12, 25000);
+  await api.startOrderDelivery(7, 12, 25000, ' GH123 ');
   const payment = {
     nguon_thu: 'KHACH_HANG',
     phuong_thuc_thanh_toan: 'TIEN_MAT',
@@ -26,19 +29,19 @@ test('order lifecycle actions use the documented endpoints and request shapes', 
     ngay_thanh_toan: '2026-10-05T08:00:00+07:00',
     ma_giao_dich_thanh_toan: null,
   };
-  await api.confirmOrderPayment(7, payment, 'payment-key');
-  await api.confirmPickup(7);
-  await api.cancelOrder(7, 'test');
-  await api.setDeliveryStatus(12, 'GIAO_THANH_CONG', true);
+  await api.confirmOrderPayment(7, 'payment-key', { ...payment, xac_nhan_da_nhan_tien: true });
+  await api.confirmPickup(7, 'pickup-key', { xac_nhan_da_nhan_hang: true });
+  await api.cancelOrder(7, 'cancel-key', { ly_do: 'test' });
+  await api.setDeliveryStatus(12, 'delivery-key', { trang_thai_giao_hang: 'GIAO_THANH_CONG', xac_nhan_da_thu_cod: true });
   const refund = {
     phuong_thuc_hoan: 'TIEN_MAT',
     ngay_hoan_tien: payment.ngay_thanh_toan,
     ma_giao_dich: null,
   };
-  await api.refundOrder(7, refund, 'refund-key');
+  await api.refundOrder(7, 'refund-key', { ...refund, xac_nhan_da_hoan_tien: true });
   assert.deepEqual(calls, [
     { url: '/api/v1/admin/orders/7/approve', method: 'POST', body: { xac_nhan: true } },
-    { url: '/api/v1/admin/orders/7/fulfillment', method: 'POST', body: { xac_nhan: true } },
+    { url: '/api/v1/admin/orders/7/fulfillment', method: 'POST', body: { xac_nhan: true }, key: 'fulfillment-key' },
     {
       url: '/api/v1/admin/orders/7/packing-status',
       method: 'PATCH',
@@ -47,7 +50,7 @@ test('order lifecycle actions use the documented endpoints and request shapes', 
     {
       url: '/api/v1/admin/orders/7/delivery/start',
       method: 'POST',
-      body: { xac_nhan: true, doi_tac_van_chuyen_id: 12, phi_tra_doi_tac: 25000 },
+      body: { xac_nhan: true, doi_tac_van_chuyen_id: 12, phi_tra_doi_tac: 25000, ma_van_don: 'GH123' },
     },
     {
       url: '/api/v1/admin/orders/7/payment/confirm',
@@ -59,12 +62,14 @@ test('order lifecycle actions use the documented endpoints and request shapes', 
       url: '/api/v1/admin/orders/7/pickup/confirm',
       method: 'POST',
       body: { xac_nhan_da_nhan_hang: true },
+      key: 'pickup-key',
     },
-    { url: '/api/v1/admin/orders/7/cancel', method: 'POST', body: { ly_do: 'test' } },
+    { url: '/api/v1/admin/orders/7/cancel', method: 'POST', body: { ly_do: 'test' }, key: 'cancel-key' },
     {
       url: '/api/v1/admin/deliveries/12/status',
       method: 'PATCH',
       body: { trang_thai_giao_hang: 'GIAO_THANH_CONG', xac_nhan_da_thu_cod: true },
+      key: 'delivery-key',
     },
     {
       url: '/api/v1/admin/orders/7/refund',
@@ -76,7 +81,7 @@ test('order lifecycle actions use the documented endpoints and request shapes', 
 });
 
 test('edits stay locked and store receipts follow the customer payment and COD states', async () => {
-  const { canEditOnlineOrder, paymentSource } = await import('./orderApi.js');
+  const { canEditOnlineOrder, paymentSource } = await loadModule('/src/features/admin/orders/api/orderApi.js');
   const draft = {
     loai_don_hang: 'ONLINE',
     trang_thai_don_hang: 'CHO_DUYET',
@@ -143,10 +148,10 @@ test('edits stay locked and store receipts follow the customer payment and COD s
 test('create/edit omit preview-only fields and preserve confirmed server totals', async () => {
   const calls = [];
   globalThis.fetch = async (url, options) => {
-    calls.push({ url, body: JSON.parse(options.body) });
+    calls.push({ url, body: JSON.parse(options.body), key: options.headers.get('Idempotency-Key') });
     return new Response(JSON.stringify({ data: {} }), { status: 200 });
   };
-  const api = await import('./onlineOrderApi.js');
+  const api = await loadModule('/src/features/admin/orders/api/onlineOrderApi.js');
   const form = {
     options: { kho_mac_dinh_id: 1, bang_gia: ['BAN_LE'] },
     customerId: 2,
@@ -160,11 +165,22 @@ test('create/edit omit preview-only fields and preserve confirmed server totals'
     payment: 'TIEN_MAT',
     note: '',
   };
-  await api.createOnlineOrder(form, 5000);
-  await api.updateOnlineOrder(7, form, 5000);
+  const preview = {
+    ma_xac_nhan_gia: 'test-price-quote',
+    het_han_xac_nhan_gia: new Date(Date.now() + 300_000).toISOString(),
+    tong_thanh_toan: 5000,
+  };
+  await api.createOnlineOrder(form, preview, 'create-key');
+  await api.updateOnlineOrder(7, { ...form, editId: 7, promotion: '' }, preview, 'update-key');
+  assert.deepEqual(calls.map(call => [call.url, call.key]), [
+    ['/api/v1/admin/orders', 'create-key'],
+    ['/api/v1/admin/orders/7', 'update-key'],
+  ]);
   assert.equal(api.buildPreviewBody(form).loai_don_hang, 'ONLINE');
   for (const call of calls) {
     assert.equal('loai_don_hang' in call.body, false);
+    assert.equal('don_hang_id' in call.body, false);
+    assert.equal(call.body.ma_xac_nhan_gia, preview.ma_xac_nhan_gia);
     assert.equal(call.body.tong_thanh_toan_xac_nhan, 5000);
   }
   assert.equal(calls[0].body.ma_chuong_trinh, 'SALE');
