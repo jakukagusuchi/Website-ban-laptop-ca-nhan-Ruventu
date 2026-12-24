@@ -5,7 +5,7 @@ import { brandLogoUrl } from './brandLogo';
 import { createRecommendationScroll } from './recommendationScroll';
 import './CategoryBar.css';
 
-export default function CategoryBar() {
+export default function CategoryBar({ brandIds }) {
   const { brands, loading, error } = useCatalogOptions();
   const viewport = useRef(null);
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function CategoryBar() {
   }, [brands, loading, error]);
   return <div className="category-bar"><div className="container brands-container">
     {loading ? <p role="status">Đang tải thương hiệu...</p> : error ? <p role="alert">{error}</p> : <div ref={viewport} className="brands-list" role="region" aria-label="Thương hiệu — dùng con lăn chuột hoặc vuốt để cuộn ngang" tabIndex={0}>
-      {brands.map(brand => <Link key={brand.id} to={`/search?thuong_hieu_id=${brand.id}`} className="brand-item" aria-label={brand.tenThuongHieu}>
+      {brands.filter(brand => !brandIds || brandIds.has(Number(brand.id))).map(brand => <Link key={brand.id} to={`/category/laptop?thuong_hieu_id=${brand.id}`} className="brand-item" aria-label={brand.tenThuongHieu}>
         {brand.logo && <img src={brandLogoUrl(brand.logo)} alt="" className="brand-logo" loading="lazy" decoding="async" onError={event => {
           const image = event.currentTarget;
           if (image.dataset.original) image.hidden = true;

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React from 'react';
 import './ConsultationBanner.css';
 
@@ -8,15 +9,15 @@ const ConsultationBanner = () => {
         <div className="consultation-text">
           <p className="consultation-subtitle">DỊCH VỤ MIỄN PHÍ</p>
           <h2 className="consultation-title">
-            TƯ VẤN BUILD PC <br />
-            <span className="text-red">THEO YÊU CẦU</span>
+            LAPTOP VĂN PHÒNG <br />
+            <span className="text-red">VÀ HỌC TẬP</span>
           </h2>
           <p className="consultation-desc">
             Đội ngũ kỹ thuật viên Ruventu tư vấn cấu hình theo nhu cầu và ngân sách của bạn.
           </p>
         </div>
         <div className="consultation-actions">
-          <button className="consultation-button consultation-button--primary" disabled title="Chưa có chức năng đăng ký tư vấn trực tuyến">NHẬN TƯ VẤN MIỄN PHÍ</button>
+          <Link className="consultation-button consultation-button--primary" to="/category/laptop-van-phong-hoc-tap">XEM LAPTOP VĂN PHÒNG</Link>
           <a className="consultation-button consultation-button--phone" href="tel:19009999">GỌI 1900 9999</a>
         </div>
       </div>

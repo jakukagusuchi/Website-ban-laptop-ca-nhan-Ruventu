@@ -1,3 +1,4 @@
+import { laptopLines } from "../pages/catalogModel";
 import React from 'react';
 import { Link } from 'react-router-dom';
 import './Footer.css';
@@ -31,12 +32,9 @@ const Footer = () => {
           <div className="footer-col">
             <h4>DANH MỤC</h4>
             <ul>
-              <li><Link to="/category/vga">Card đồ họa (VGA)</Link></li>
-              <li><Link to="/category/cpu">Vi xử lý (CPU)</Link></li>
-              <li><Link to="/search?q=RAM%20DDR5">RAM DDR5</Link></li>
-              <li><Link to="/category/ssd">Ổ cứng SSD</Link></li>
-              <li><Link to="/category/psu">Nguồn máy tính</Link></li>
-            </ul>
+              <li><Link to="/category/laptop">Tất cả laptop</Link></li>
+                {laptopLines.map(({ slug, title }) => <li key={slug}><Link to={`/category/${slug}`}>{title}</Link></li>)}
+              </ul>
           </div>
           <div className="footer-col">
             <h4>KẾT NỐI</h4>

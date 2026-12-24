@@ -6,11 +6,10 @@ import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
 import {
   productService,
-  toProductCard,
 } from "../../shared/services/productService";
 import { useCatalogRevision } from "../../shared/services/catalogChanges";
 import TablePagination from "../../shared/components/ui/TablePagination";
-import { catalogScopes, inCatalogScope, categoryTreeIds, componentCategoryIds } from './catalogModel';
+import { catalogScopes, inCatalogScope, categoryTreeIds, componentCategoryIds, isLaptopProduct, laptopCategoryIds, laptopLines, laptopPriceRange } from './catalogModel';
 import useCatalogOptions from '../hooks/useCatalogOptions';
 import { getRecommendedProducts, isRecommendationQuery, selectRecommendedProducts } from '../services/recommendationService';
 import "./SearchPage.css";
@@ -27,15 +26,22 @@ const SearchPage = ({ categorySlug } = {}) => {
   const excludeId = searchParams.get('exclude');
   const urlBrandId = searchParams.get('thuong_hieu_id');
   const catalogOptions = useCatalogOptions();
+  const laptopIds = useMemo(() => laptopCategoryIds(catalogOptions.categories), [catalogOptions.categories]);
+  const laptopLine = laptopLines.find(line => line.slug === categorySlug);
   const actualCategory = catalogOptions.categories.find(c => c.duongDanUrl === categorySlug);
   const categoryIds = useMemo(() => actualCategory ? categoryTreeIds(catalogOptions.categories, actualCategory.id) : categorySlug === 'linh-kien' ? componentCategoryIds(catalogOptions.categories) : null, [actualCategory, catalogOptions.categories, categorySlug]);
-  const categoryTitle = actualCategory?.tenDanhMuc || catalogScopes[categorySlug]?.title || 'Không tìm thấy danh mục';
+  const priceRange = useMemo(() => laptopPriceRange(catalogOptions.categories, actualCategory), [catalogOptions.categories, actualCategory]);
+  const categoryTitle = laptopLine?.title || actualCategory?.tenDanhMuc || catalogScopes[categorySlug]?.title || 'Không tìm thấy danh mục';
   const displayQuery = query || catalogOptions.brands.find(b => String(b.id) === urlBrandId)?.tenThuongHieu || '';
 
   const inScope = useCallback(product =>
     (excludeId == null || String(product.id) !== excludeId) &&
-    (!isCategory || (categoryIds ? categoryIds.has(Number(product.categoryId)) : inCatalogScope(product, categorySlug))),
-  [excludeId, isCategory, categoryIds, categorySlug]);
+    (priceRange
+      ? isLaptopProduct(product, laptopIds) && product.priceValue >= priceRange.min && product.priceValue <= priceRange.max
+      : isCategory
+        ? (categoryIds ? categoryIds.has(Number(product.categoryId)) : inCatalogScope(product, categorySlug))
+        : isLaptopProduct(product, laptopIds)),
+  [excludeId, isCategory, categoryIds, categorySlug, laptopIds, priceRange]);
   const initialCatalog = productService.getCachedAllProducts({
     ...(!isRecommended && !relatedCategoryId ? { keyword: query } : {}),
     ...(relatedCategoryId && !isRecommended ? { danh_muc_id: relatedCategoryId } : {}),
@@ -88,7 +94,7 @@ const SearchPage = ({ categorySlug } = {}) => {
           ? await getRecommendedProducts({ excludeId, params })
           : await productService.getAllProducts(params);
         const products = catalog.filter(inScope);
-        const recommended = products.length || isCategory || isRecommended || relatedCategoryId || minPrice || maxPrice || stockStatus !== 'all' ? [] : (await productService.getProducts({ limit: 4, sort: 'moi_nhat' })).data.danhSachSanPham.map(toProductCard);
+        const recommended = products.length || isCategory || isRecommended || relatedCategoryId || minPrice || maxPrice || stockStatus !== 'all' ? [] : (await productService.getAllProducts({ sort: 'moi_nhat' })).filter(inScope).slice(0, 4);
         if (active) { setSearchProducts(products); setSuggestedProducts(recommended); setPage(1); }
       } catch (reason) {
         if (active) { setSearchProducts([]); setSuggestedProducts([]); setError(reason.response?.data?.message || reason.message || 'Không tải được sản phẩm.'); }

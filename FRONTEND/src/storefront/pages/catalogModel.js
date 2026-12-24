@@ -50,3 +50,30 @@ export function componentCategoryIds(categories) {
   const excluded = new Set(specialized.flatMap(c => [...categoryTreeIds(categories, c.id)]));
   return new Set(categories.filter(c => !excluded.has(Number(c.id))).map(c => Number(c.id)));
 }
+
+export const laptopLines = [
+  { slug: 'laptop-gaming', title: 'Laptop Gaming', subtitle: 'Hiệu năng cho các tựa game yêu thích' },
+  { slug: 'laptop-van-phong-hoc-tap', title: 'Laptop Văn Phòng', subtitle: 'Gọn nhẹ cho công việc và học tập' },
+  { slug: 'laptop-workstation', title: 'Laptop Workstation', subtitle: 'Cấu hình cho thiết kế, dựng phim và công việc chuyên sâu' },
+];
+
+export function laptopCategoryIds(categories) {
+  const root = categories.find(category => category.duongDanUrl === 'laptop');
+  return root ? categoryTreeIds(categories, root.id) : new Set();
+}
+
+export function isLaptopProduct(product, laptopIds) {
+  return product.loaiSanPham === 'DON' && (product.categoryId != null && laptopIds.size
+    ? laptopIds.has(Number(product.categoryId))
+    : /^laptop(?:\s|$)/i.test(product.category || ''));
+}
+
+export function laptopPriceRange(categories, category) {
+  const priceGroup = categories.find(item => item.duongDanUrl === 'laptop-theo-khoang-gia');
+  if (!category || !priceGroup || !categoryTreeIds(categories, priceGroup.id).has(Number(category.id))) return null;
+
+  const slug = category.duongDanUrl;
+  if (/^(?:laptop-)?tren-50-trieu$/.test(slug)) return { min: 50_000_001, max: Infinity };
+  const bounds = /^(\d+)-(\d+)-trieu$/.exec(slug);
+  return bounds ? { min: Number(bounds[1]) * 1_000_000, max: Number(bounds[2]) * 1_000_000 } : null;
+}

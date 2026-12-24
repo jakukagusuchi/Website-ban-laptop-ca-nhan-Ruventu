@@ -77,7 +77,7 @@ public interface ProductDetailRepository extends Repository<SanPham, Long> {
                         ) AS tonCoTheBan
                     FROM phien_ban_san_pham pbs
                     LEFT JOIN ton_kho tk
-                        ON tk.phien_ban_id = pbs.id
+                        ON tk.phien_ban_id = pbs.id AND tk.kho_hang_id = :warehouseId
                     WHERE pbs.san_pham_id = :productId
                         AND pbs.trang_thai = 1
                     GROUP BY
@@ -90,7 +90,7 @@ public interface ProductDetailRepository extends Repository<SanPham, Long> {
                     """,
       nativeQuery = true)
   List<ProductDetailProjection.ProductVariantProjection> findActiveProductVariants(
-      @Param("productId") Long productId);
+      @Param("productId") Long productId, @Param("warehouseId") Long warehouseId);
 
   @Query(
       value =
@@ -125,7 +125,7 @@ public interface ProductDetailRepository extends Repository<SanPham, Long> {
                     LEFT JOIN thuong_hieu th
                         ON th.id = sp.thuong_hieu_id
                     LEFT JOIN ton_kho tk
-                        ON tk.phien_ban_id = pbs.id
+                        ON tk.phien_ban_id = pbs.id AND tk.kho_hang_id = :warehouseId
                     WHERE sp.id = :productId
                         AND pbs.id = :variantId
                         AND sp.trang_thai = 1
@@ -146,5 +146,6 @@ public interface ProductDetailRepository extends Repository<SanPham, Long> {
                     """,
       nativeQuery = true)
   Optional<ProductDetailProjection.ProductVariantDetailProjection> findActiveProductVariantDetail(
-      @Param("productId") Long productId, @Param("variantId") Long variantId);
+      @Param("productId") Long productId, @Param("variantId") Long variantId,
+      @Param("warehouseId") Long warehouseId);
 }

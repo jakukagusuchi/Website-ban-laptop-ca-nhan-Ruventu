@@ -12,21 +12,10 @@ import Footer from "../components/Footer";
 
 import { productService, toProductCard } from "../../shared/services/productService";
 import { useCatalogRevision } from "../../shared/services/catalogChanges";
-import { categoryTreeIds, componentCategoryIds, inCatalogScope } from "./catalogModel";
+import { categoryTreeIds, isLaptopProduct, laptopCategoryIds, laptopLines } from "./catalogModel";
 import useCatalogOptions from '../hooks/useCatalogOptions';
 
-const categoryTabs = items =>
-  [...new Set(items.map(product => product.category).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b, "vi"));
-
-function pcPlatform(product) {
-  const cpu = product.specs?.find(spec => /^cpu$/i.test(spec.label))?.value || "";
-  if (/\b(?:amd\b|ryzen)/i.test(cpu)) return "AMD";
-  if (/\bintel\b/i.test(cpu)) return "Intel";
-  return "";
-}
-
-export default function Home({ selectedTabs = {}, onSelectTab }) {
+export default function Home() {
   useEffect(() => {
     const root = document.documentElement;
     let timer;
@@ -81,7 +70,6 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
 
   const catalogRevision = useCatalogRevision();
   const catalogOptions = useCatalogOptions();
-  const componentIds = useMemo(() => componentCategoryIds(catalogOptions.categories), [catalogOptions.categories]);
   const [laptopSpecs, setLaptopSpecs] = useState({});
   const [{ products, loading, error }, setCatalog] = useState(() => {
     const cached = productService.getCachedAllProducts();
@@ -114,18 +102,18 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
     };
   }, [catalogRevision]);
 
-  const pcProducts = useMemo(
-    () => products.filter((product) => inCatalogScope(product, "pc-build")),
-    [products],
-  );
-
-  const laptopProducts = useMemo(() => {
-    const laptop = catalogOptions.categories.find(category => category.duongDanUrl === "laptop");
-    const laptopIds = laptop ? categoryTreeIds(catalogOptions.categories, laptop.id) : null;
-    return products.filter(product => laptopIds && product.categoryId != null
-      ? product.loaiSanPham === "DON" && laptopIds.has(Number(product.categoryId))
-      : inCatalogScope(product, "laptop")).slice(0, 4);
+  const laptops = useMemo(() => {
+    const ids = laptopCategoryIds(catalogOptions.categories);
+    return products.filter(product => isLaptopProduct(product, ids));
   }, [products, catalogOptions.categories]);
+  const laptopProducts = useMemo(() => laptops.slice(0, 4), [laptops]);
+
+  const lineProducts = useMemo(() => laptopLines.map(line => {
+    const category = catalogOptions.categories.find(item => item.duongDanUrl === line.slug);
+    const ids = category ? categoryTreeIds(catalogOptions.categories, category.id) : new Set();
+    return { ...line, products: laptops.filter(product => ids.has(Number(product.categoryId))) };
+  }), [laptops, catalogOptions.categories]);
+  const laptopBrandIds = useMemo(() => new Set(laptops.map(product => Number(product.brandId))), [laptops]);
 
   useEffect(() => {
     const missing = laptopProducts.filter(product => !product.specs?.length);
@@ -146,24 +134,13 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
     return () => { active = false; };
   }, [laptopProducts]);
 
-  const componentProducts = useMemo(
-    () => products.filter(product => product.loaiSanPham === 'DON' && componentIds.has(Number(product.categoryId))),
-    [products, componentIds],
-  );
-
-  const gamingGearProducts = useMemo(
-    () => products.filter((product) => inCatalogScope(product, "gaming-gear")),
-    [products],
-  );
-
   return (
     <div className="home-page">
       <Header />
-      <HeroBanner />
+      <HeroBanner featured={laptops.filter(product => !product.outOfStock).slice(0, 2)} />
       <InfoBar />
-      <CategoryBar />
+      <CategoryBar brandIds={laptopBrandIds} />
 
-      <div id="pc-build-san">
       {loading && (
         <div className="container home-catalog-status" role="status">
           Đang tải sản phẩm...
@@ -182,18 +159,6 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
       {!loading && !error && (
         <>
           <ProductSection
-            title="PC BUILD SẴN"
-            subtitle="Khám phá các bộ PC và cấu hình linh kiện"
-            linkText="XEM TẤT CẢ"
-            linkUrl="/category/pc-build"
-            products={pcProducts}
-            categories={["Intel", "AMD"].filter(platform => pcProducts.some(product => pcPlatform(product) === platform))}
-            getCategory={pcPlatform}
-            activeTab={selectedTabs.pcBuild}
-            onTabChange={platform => onSelectTab?.('pcBuild', platform)}
-          />
-
-          <ProductSection
             id="laptop"
             title="LAPTOP"
             subtitle="Gaming, học tập & làm việc — chọn cấu hình phù hợp với bạn"
@@ -208,33 +173,20 @@ export default function Home({ selectedTabs = {}, onSelectTab }) {
           />
 
           <ConsultationBanner />
-
-          <ProductSection
-            title="LINH KIỆN KHỦNG"
-            subtitle="Linh kiện chính hãng cho cấu hình PC của bạn"
-            linkText="XEM TẤT CẢ"
-            linkUrl="/category/linh-kien"
-            products={componentProducts}
-            activeTab={selectedTabs.components}
-            onTabChange={category => onSelectTab?.('components', category)}
-            categories={categoryTabs(componentProducts)}
-          />
-
-          <ProductSection
-            title="GAMING GEAR"
-            subtitle="Màn hình, linh kiện và phụ kiện cho góc gaming"
-            linkText="XEM TẤT CẢ"
-            linkUrl="/category/gaming-gear"
-            products={gamingGearProducts}
-            activeTab={selectedTabs.gamingGear}
-            onTabChange={category => onSelectTab?.('gamingGear', category)}
-            categories={categoryTabs(gamingGearProducts)}
-            darkTheme
-          />
+          {lineProducts.map(({ slug, title, subtitle, products: items }) => (
+            <ProductSection
+              key={slug}
+              id={slug}
+              title={title}
+              subtitle={subtitle}
+              linkText="XEM TẤT CẢ"
+              linkUrl={`/category/${slug}`}
+              products={items}
+            />
+          ))}
         </>
       )}
 
-      </div>
       <Footer />
     </div>
   );

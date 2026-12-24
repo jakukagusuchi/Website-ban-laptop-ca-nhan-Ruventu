@@ -27,6 +27,16 @@ function mapProduct(data) {
   return mapped;
 }
 
+function initialVariantId(product) {
+  const variants = product?.variants || [];
+  const canBuy = variant => variant.coTheBan !== false &&
+    Number(product.loaiSanPham === 'BO_PC' ? variant.soBoCoTheLap : variant.tonCoTheBan) > 0;
+  return variants.find(variant => variant.id === product?.defaultVariantId && canBuy(variant))?.id
+    ?? variants.find(canBuy)?.id
+    ?? product?.defaultVariantId
+    ?? null;
+}
+
 function ProductDetailContent({ id }) {
   const [product, setProduct] = useState(() => {
     const cached = productService.getCachedProductDetail(id)?.data;
@@ -34,7 +44,7 @@ function ProductDetailContent({ id }) {
   });
   const [loading, setLoading] = useState(!product);
   const [error, setError] = useState("");
-  const [selectedVariantId, setSelectedVariantId] = useState(product?.defaultVariantId ?? null);
+  const [chosenVariantId, setSelectedVariantId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -53,7 +63,6 @@ function ProductDetailContent({ id }) {
         if (!active) return;
 
         setProduct(mapped);
-        setSelectedVariantId(mapped.defaultVariantId);
       } catch (reason) {
         if (active) {
           setError(
@@ -73,6 +82,9 @@ function ProductDetailContent({ id }) {
       active = false;
     };
   }, [id]);
+
+  const selectedVariantId = product?.variants.some(variant => variant.id === chosenVariantId)
+    ? chosenVariantId : initialVariantId(product);
 
   const displayProduct = product ? {
     ...product,
