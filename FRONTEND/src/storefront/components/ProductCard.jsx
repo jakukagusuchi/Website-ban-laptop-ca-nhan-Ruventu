@@ -17,7 +17,7 @@ export default function ProductCard({ product, showPreview = false }) {
 
   const outOfStock = product.outOfStock === true;
   const specs = (product.specs || []).slice(0, 4);
-  const demoReferencePrice = ["DON", "BO_PC"].includes(product.loaiSanPham) && Number.isSafeInteger(product.priceValue) && product.priceValue > 0
+  const demoReferencePrice = !/^laptop(?:\s|$)/i.test(product.category || "") && ["DON", "BO_PC"].includes(product.loaiSanPham) && Number.isSafeInteger(product.priceValue) && product.priceValue > 0
     ? Math.ceil(product.priceValue / 0.9 / 1000) * 1000 : 0;
   const demoSavings = Number.isSafeInteger(demoReferencePrice) && demoReferencePrice > 0 && demoReferencePrice > product.priceValue
     ? demoReferencePrice - product.priceValue : 0;

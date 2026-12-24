@@ -1,5 +1,5 @@
 import { scaledFontSize } from '../../typography/projectFontSize.js';
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import useMockAuth from "../../auth/useMockAuth";
 import {
@@ -13,16 +13,19 @@ import {
 import "./Header.css";
 import logo from "../assets/reventu.png";
 import CartDrawer from "./CartDrawer";
-import NavMenu from "./NavMenu";
 import CatalogNavigation from "./CatalogNavigation";
 import FontSwitcher from "../../shared/components/ui/FontSwitcher";
 import { productService, toProductCard } from "../../shared/services/productService";
 import { cartService } from "../../shared/services/cartService";
+import useCatalogOptions from '../hooks/useCatalogOptions';
+import { isLaptopProduct, laptopCategoryIds } from '../pages/catalogModel';
 import { isRecommendationQuery } from '../services/recommendationService';
 
 const Header = () => {
   const navigate = useNavigate();
   const { logout } = useMockAuth();
+  const { categories } = useCatalogOptions();
+  const laptopIds = useMemo(() => laptopCategoryIds(categories), [categories]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -98,9 +101,10 @@ const Header = () => {
       }
       if (searchQuery.trim().length >= 2) {
         try {
-          const response = await productService.getProducts({ keyword: searchQuery.trim(), limit: 5 });
-          if (active && response && response.data && response.data.danhSachSanPham) {
-            setSuggestions(response.data.danhSachSanPham.map(toProductCard));
+          const response = await productService.getProducts({ keyword: searchQuery.trim(), limit: 20 });
+          if (active && response?.data?.danhSachSanPham) {
+            setSuggestions(response.data.danhSachSanPham.map(toProductCard)
+              .filter(product => isLaptopProduct(product, laptopIds)).slice(0, 5));
             setShowSuggestions(true);
           }
         } catch (error) {
@@ -117,7 +121,7 @@ const Header = () => {
     }, 500);
 
     return () => { active = false; clearTimeout(timer); };
-  }, [searchQuery]);
+  }, [searchQuery, laptopIds]);
 
   const handleLogout = async () => {
     try {
@@ -401,32 +405,7 @@ const Header = () => {
             <ul className="nav-links">
               <CatalogNavigation />
 
-              {/* ================= BUILD PC ================= */}
-              <NavMenu label="Build PC" to="/build-pc">
-                  <div className="mega-menu-content">
-                    <div className="mega-col">
-                      <ul>
-                        <li>
-                          <span aria-disabled="true" title="Chưa có chế độ gợi ý theo ngân sách">Build PC theo Ngân sách</span>
-                        </li>
 
-                        <li>
-                          <span aria-disabled="true" title="Chưa có chế độ gợi ý theo nhu cầu">Build PC theo Nhu cầu</span>
-                        </li>
-
-                        <li>
-                          <Link to="/category/pc-build">
-                            PC build sẵn
-                          </Link>
-                        </li>
-
-                        <li>
-                          <span aria-disabled="true" title="Chưa có danh mục PC văn phòng riêng">PC Văn phòng lắp ráp sẵn</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-              </NavMenu>
 
               {/* ================= KHÁC ================= */}
               <li>

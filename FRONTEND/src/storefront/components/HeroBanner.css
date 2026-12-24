@@ -248,3 +248,14 @@
   padding: 4px 0;
   z-index: 4;
 }
+
+.hero-section .side-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.hero-section .hero-grid--full {
+  grid-template-columns: minmax(0, 1fr);
+}

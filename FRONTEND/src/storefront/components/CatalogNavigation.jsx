@@ -1,10 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, Cpu, Laptop, LayoutGrid, Monitor, Mouse, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, Laptop, LayoutGrid, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useCatalogOptions from '../hooks/useCatalogOptions';
 import './CatalogNavigation.css';
-
-const icons = { laptop: Laptop, 'linh-kien-may-tinh': Cpu, 'gaming-gear': Mouse, 'man-hinh': Monitor };
 
 const desktopQuery = '(min-width: 993px) and (min-height: 560px)';
 const isDesktop = () => window.matchMedia(desktopQuery).matches;
@@ -39,13 +37,19 @@ function buildCategoryTree(items) {
 }
 
 function getCatalogGroups(categories) {
-  return buildCategoryTree(categories).map(({ item, children }) => ({
-    slug: item.duongDanUrl,
-    title: item.tenDanhMuc,
-    url: categoryUrl(item.duongDanUrl),
-    tree: children,
-    icon: icons[item.duongDanUrl] || LayoutGrid,
-  }));
+  const laptop = buildCategoryTree(categories).find(node => node.item.duongDanUrl === 'laptop');
+  const sections = ['laptop-theo-nhu-cau', 'laptop-theo-khoang-gia'];
+  const groups = sections.flatMap(slug => {
+    const node = laptop?.children.find(child => child.item.duongDanUrl === slug);
+    return node ? [{
+      slug,
+      title: node.item.tenDanhMuc,
+      url: categoryUrl(slug === 'laptop-theo-khoang-gia' ? 'laptop' : slug),
+      tree: node.children.filter(child => child.item.duongDanUrl !== 'laptop-tren-50-trieu'
+        || !node.children.some(sibling => sibling.item.duongDanUrl === 'tren-50-trieu')),
+    }] : [];
+  });
+  return [...groups, { slug: 'laptop-theo-thuong-hieu', title: 'Laptop theo thương hiệu', url: '/category/laptop', tree: [], brands: true }];
 }
 
 function CategoryBranch({ node, onNavigate }) {
@@ -174,23 +178,9 @@ export default function CatalogNavigation() {
           </button>
         </div>
         <ul className="catalog-groups">
-          {catalogGroups.map(({ slug, title, url, tree, icon: Icon }) => {
+          {catalogGroups.map(({ slug, title, url, tree, brands: brandGroup }) => {
             const active = slug === activeSlug;
             const groupId = `${panelId}-${slug}`;
-            if (!tree.length) return (
-              <li key={slug}>
-                <Link className="catalog-group-trigger" to={url} onClick={close}
-                  onFocus={() => desktop && setSelectedSlug(slug)}
-                  onPointerEnter={() => desktop && setSelectedSlug(slug)}>
-                  <Icon size={19} aria-hidden="true" /><span>{title}</span>
-                </Link>
-                {desktop && active && <section className="catalog-group-detail">
-                  <h2>{title}</h2><BrandLinks brands={brands} url={url} close={close} />
-                </section>}
-                {!desktop && brands.length > 0 && <details><summary>Thương hiệu {title}</summary>
-                  <BrandLinks brands={brands} url={url} close={close} /></details>}
-              </li>
-            );
             return (
               <li key={slug}>
                 <button id={`${groupId}-trigger`} type="button" className="catalog-group-trigger"
@@ -201,7 +191,7 @@ export default function CatalogNavigation() {
                     }
                   }}
                   onClick={() => setSelectedSlug(!desktop && active ? null : slug)}>
-                  <Icon size={19} aria-hidden="true" />
+                  <Laptop size={19} aria-hidden="true" />
                   <span>{title}</span>
                   <ChevronRight size={15} aria-hidden="true" />
                 </button>
@@ -212,10 +202,9 @@ export default function CatalogNavigation() {
                       Xem tất cả <ArrowRight size={15} aria-hidden="true" />
                     </Link>
                   </div>
-                  {tree.length > 0 ? <ul className="catalog-category-links">
+                  {brandGroup ? <BrandLinks brands={brands} url={url} close={close} /> : tree.length > 0 ? <ul className="catalog-category-links">
                     {tree.map(node => <CategoryBranch key={node.item.id} node={node} onNavigate={close} />)}
                   </ul> : feedback || <p className="catalog-feedback">Chưa có danh mục con.</p>}
-                  <BrandLinks brands={brands} url={url} close={close} />
                 </section>
               </li>
             );

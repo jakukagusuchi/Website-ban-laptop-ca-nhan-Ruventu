@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
 import Home from './pages/Home';
 import ToastContainer from './components/ToastContainer';
@@ -30,22 +30,13 @@ function StorefrontApp() {
   const fontPreference = useQaTypography();
   const { key, pathname, search, hash } = useLocation();
   const navigationType = useNavigationType();
-  const [homeTabs, setHomeTabs] = useState(() => new Map());
-
-  const selectHomeTab = (section, category) => {
-    setHomeTabs(previous => new Map(previous).set(key, {
-      ...previous.get(key),
-      [section]: category,
-    }));
-  };
-
   return (
     <FontPreferenceContext.Provider value={fontPreference}>
       <div className="app storefront-app" style={{ fontFamily: fontPreference.font.family, '--font-family-base': fontPreference.font.family, '--project-font-family': fontPreference.font.family, '--project-font-scale': fontPreference.fontSize / 14 }}>
         <ToastContainer />
         <Suspense fallback={<p role="status">Đang tải trang…</p>}>
           <Routes>
-            <Route path="/" element={<Home selectedTabs={homeTabs.get(key)} onSelectTab={selectHomeTab} />} />
+            <Route path="/" element={<Home />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/category/:slug" element={<CategoryPage />} />
             <Route path="/login" element={<Login />} />

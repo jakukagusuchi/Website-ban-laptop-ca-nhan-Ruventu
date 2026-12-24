@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile } from 'node:fs/promises';
+import { useViteModules } from '../../../../tests/helpers/viteModules.js';
 import { dateRange, validateDates, cashbookQuery, businessChartData, CASH_FILTERS } from './dashboardModel.js';
+
+const loadModule = useViteModules();
 
 test('kỳ Việt Nam, bộ lọc quỹ, dữ liệu biểu đồ và tải Excel không che lỗi', async () => {
   const now = new Date('2026-10-07T18:00:00Z');
@@ -22,9 +24,7 @@ test('kỳ Việt Nam, bộ lọc quỹ, dữ liệu biểu đồ và tải Exce
   assert.deepEqual(chart.datasets[0].data, [0, null]);
   assert.deepEqual(chart.datasets[1].data, [3, 4]);
 
-  // Nạp cùng hàm xác thực, thay cấu hình Vite để chạy bằng Node.
-  const source = (await readFile(new URL('../../../auth/backendAuth.js', import.meta.url), 'utf8')).replace('import.meta.env.VITE_RUVENTU_API_URL', "''");
-  const { apiRequest } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+  const { apiRequest } = await loadModule('/src/auth/backendAuth.js');
   const originalFetch = globalThis.fetch;
   const originalStorage = globalThis.localStorage;
   const tokens = new Map([['accessToken', 'test-token']]);
@@ -51,42 +51,55 @@ test('kỳ Việt Nam, bộ lọc quỹ, dữ liệu biểu đồ và tải Exce
     assert.equal(await (await apiRequest('/export', options)).text(), 'refreshed xlsx');
   } finally { globalThis.fetch = originalFetch; globalThis.localStorage = originalStorage; }
 
-  const returnsSource = (await readFile(new URL('../../../data/customerReturns.js', import.meta.url), 'utf8')).replace(/^import[^;]+;/gm, '');
-  const { matchesReturnStatus } = await import(`data:text/javascript;base64,${Buffer.from(returnsSource).toString('base64')}`);
-  const pending = { trangThai: 'DA_NHAN_HANG', lineItems: [{ thanhTienHoan: 500 }] };
-  assert.equal(matchesReturnStatus(pending, 'CHO_HOAN_TIEN'), true);
-  assert.equal(matchesReturnStatus({ ...pending, lineItems: [] }, 'CHO_HOAN_TIEN'), false);
-  assert.equal(matchesReturnStatus({ trangThai: 'CHO_TIEP_NHAN' }, 'CAN_XU_LY'), true);
-  assert.equal(matchesReturnStatus({ ...pending, trangThai: 'DA_HOAN_TIEN' }, 'CAN_XU_LY'), false);
-
-  const orderSource = (await readFile(new URL('../orders/api/orderApi.js', import.meta.url), 'utf8')).replace(/^import[\s\S]*?from[^;]+;/gm, '');
   const requests = [];
-  globalThis.uc035Request = async path => {
+  const { getOrders } = await loadModule('/src/features/admin/orders/api/orderApi.js');
+  globalThis.localStorage = { getItem: () => 'test-token' };
+  globalThis.fetch = async path => {
     const params = new URL(path, 'http://localhost').searchParams;
     requests.push(params);
     const row = (status, age) => ({ trang_thai_don_hang: status, ngay_tao: new Date(Date.now() - age * 60000).toISOString() });
-    return { items: params.get('page') === '0' ? [row('CHO_DUYET', 150), row('CHO_DONG_GOI', 5)] : [row('HOAN_THANH', 300), row('CHO_LAY_HANG', 200)], pagination: { total_pages: 2 } };
+    const items = params.get('page') === '0'
+      ? [row('CHO_DUYET', 150), row('CHO_DONG_GOI', 5)]
+      : [row('HOAN_THANH', 300), row('CHO_LAY_HANG', 200)];
+    return Response.json({ data: { items, pagination: { total_pages: 2 } } });
   };
   try {
-    const { getOrders } = await import(`data:text/javascript;base64,${Buffer.from('const adminRequest = globalThis.uc035Request; const formatDateTimeVN = x => x;\n' + orderSource).toString('base64')}`);
     const data = await getOrders({ cho_lau_phut: '120', loai_don_hang: 'ONLINE', page: 1, limit: 1 });
     assert.equal(data.pagination.total_elements, 2);
     assert.equal(data.items[0].trang_thai_don_hang, 'CHO_LAY_HANG');
     assert.equal(requests.length, 2);
     assert.ok(requests.every(params => !params.has('cho_lau_phut') && params.get('loai_don_hang') === 'ONLINE' && params.get('limit') === '100'));
-  } finally { delete globalThis.uc035Request; }
+  } finally { globalThis.fetch = originalFetch; globalThis.localStorage = originalStorage; }
 
-  const inventorySource = (await readFile(new URL('../catalog/products/api/versionApi.js', import.meta.url), 'utf8')).replace(/^import[^;]+;/gm, '');
-  globalThis.uc035InventoryRequest = async path => {
-    if (path.includes('/warehouses?')) return { items: [{ id: 3, ten_kho: 'Kho' }], pagination: { total_pages: 1 } };
-    if (path.includes('/products/')) return { trang_thai: 1 };
-    if (path.includes('/inventory/items?')) return { items: [2, 0, 1, 5].map((stock, i) => ({ doi_tuong_id: i + 1, loai_doi_tuong: 'PHIEN_BAN', ton_co_the_ban: stock, canh_bao: true })), pagination: { total_pages: 1 } };
-    const id = Number(path.match(/items\/(\d+)/)[1]);
-    return { phien_ban: { san_pham_id: id, trang_thai: id === 3 ? 0 : 1 }, ton_kho_theo_kho: [{ kho_hang_id: 3, ton_co_the_ban: [2, 0, 1, 5][id - 1], muc_ton_toi_thieu: 5 }] };
+  const { getAllVersions } = await loadModule('/src/features/admin/catalog/products/api/versionApi.js');
+  const stocks = [2, 0, 1, 5];
+  globalThis.localStorage = { getItem: () => 'test-token' };
+  globalThis.fetch = async path => {
+    let data;
+    if (path.includes('/warehouses?')) {
+      data = { items: [{ id: 3, ten_kho: 'Kho' }], pagination: { total_pages: 1 } };
+    } else if (path.includes('/products/')) {
+      data = { trang_thai: 1 };
+    } else if (path.includes('/inventory/items?')) {
+      const items = stocks.map((stock, i) => ({ doi_tuong_id: i + 1, loai_doi_tuong: 'PHIEN_BAN', ton_co_the_ban: stock, canh_bao: true }));
+      data = { items, pagination: { total_pages: 1 } };
+    } else {
+      const id = Number(path.match(/items\/(\d+)/)[1]);
+      data = { phien_ban: { san_pham_id: id, trang_thai: id === 3 ? 0 : 1 }, ton_kho_theo_kho: [{ kho_hang_id: 3, ton_co_the_ban: stocks[id - 1], muc_ton_toi_thieu: 5 }] };
+    }
+    return Response.json({ data });
   };
   try {
-    const { getAllVersions } = await import(`data:text/javascript;base64,${Buffer.from('const request = globalThis.uc035InventoryRequest;\n' + inventorySource).toString('base64')}`);
     assert.deepEqual((await getAllVersions('3', undefined, true, 'HET_HANG')).versions.map(item => item.id), [2]);
     assert.deepEqual((await getAllVersions('3', undefined, true, 'DUOI_TOI_THIEU')).versions.map(item => item.id), [1, 2]);
-  } finally { delete globalThis.uc035InventoryRequest; }
+  } finally { globalThis.fetch = originalFetch; globalThis.localStorage = originalStorage; }
+});
+
+test('dashboard return filters distinguish pending refund and returns requiring action', async () => {
+  const { matchesReturnStatus } = await loadModule('/src/data/customerReturns.js');
+  const pending = { trangThai: 'DA_NHAN_HANG', lineItems: [{ thanhTienHoan: 500 }] };
+  assert.equal(matchesReturnStatus(pending, 'CHO_HOAN_TIEN'), true);
+  assert.equal(matchesReturnStatus({ ...pending, lineItems: [] }, 'CHO_HOAN_TIEN'), false);
+  assert.equal(matchesReturnStatus({ trangThai: 'CHO_TIEP_NHAN' }, 'CAN_XU_LY'), true);
+  assert.equal(matchesReturnStatus({ ...pending, trangThai: 'DA_HOAN_TIEN' }, 'CAN_XU_LY'), false);
 });

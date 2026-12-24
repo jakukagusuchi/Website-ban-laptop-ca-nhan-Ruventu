@@ -1,20 +1,38 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { createServer } from 'vite';
+import { once } from 'node:events';
+import { useViteModules } from '../helpers/viteModules.js';
+import mock from './mock/default.js';
 import { actions, actionBody } from '../../src/features/admin/warranty/data/warrantyActions.js';
 
 const requests = JSON.parse(await readFile(new URL('./requests.json', import.meta.url), 'utf8'));
-let vite, api;
-const origin = process.env.WARRANTY_SIMULATION_URL || 'http://127.0.0.1:4900/warranty';
+let server, api;
+let origin = process.env.WARRANTY_SIMULATION_URL;
+const loadModule = useViteModules({ apiUrl: () => origin });
+
 before(async () => {
+  if (!origin) {
+    server = mock.createWarrantyServer();
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    origin = `http://127.0.0.1:${server.address().port}`;
+  }
+
   globalThis.localStorage = { getItem: () => 'warranty-simulation-token' };
   globalThis.window = { dispatchEvent() {} };
-  vite = await createServer({ root: fileURLToPath(new URL('../../', import.meta.url)), configFile: false, envDir: false, cacheDir: 'node_modules/.vite-warranty-api-test', define: { 'import.meta.env.VITE_RUVENTU_API_URL': JSON.stringify(origin) }, server: { middlewareMode: true, ws: false }, appType: 'custom' });
-  api = await vite.ssrLoadModule('/src/features/admin/warranty/api/warrantyApi.js');
+  api = await loadModule('/src/features/admin/warranty/api/warrantyApi.js');
 });
-after(async () => { await vite?.close(); delete globalThis.localStorage; delete globalThis.window; });
+
+after(async () => {
+  if (server?.listening) {
+    const closed = once(server, 'close');
+    server.close();
+    await closed;
+  }
+  delete globalThis.localStorage;
+  delete globalThis.window;
+});
 
 test('real HTTP client reads list, lookup, detail and combined processing filters', async () => {
   const list = await api.getWarranties({ page: 0, limit: 20 });

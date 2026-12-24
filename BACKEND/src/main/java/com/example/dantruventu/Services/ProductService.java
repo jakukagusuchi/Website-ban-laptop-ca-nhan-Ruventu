@@ -123,7 +123,7 @@ public class ProductService {
             .toList();
 
     List<ProductDetailResponse.PhienBanResponse> variants =
-        productDetailRepository.findActiveProductVariants(productId).stream()
+        productDetailRepository.findActiveProductVariants(productId, warehouseId).stream()
             .map(this::toProductVariantResponse)
             .toList();
 
@@ -187,7 +187,7 @@ public class ProductService {
 
     var variant =
         productDetailRepository
-            .findActiveProductVariantDetail(productId, variantId)
+            .findActiveProductVariantDetail(productId, variantId, warehouseId)
             .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND));
 
     long actualStock = variant.getTonThucTe() == null ? 0L : variant.getTonThucTe();

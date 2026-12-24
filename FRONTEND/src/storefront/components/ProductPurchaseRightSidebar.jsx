@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShoppingCart, ShieldCheck, Truck, Tag, ChevronRight } from 'lucide-react';
 import { cartService } from '../../shared/services/cartService';
@@ -8,37 +8,42 @@ import ProductHighlights from './ProductHighlights';
 import StockInterestActions from './StockInterestActions';
 
 const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
-  const [quantity, setQuantity] = useState(1);
+  const [requestedQuantity, setQuantity] = useState(1);
+  const adding = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [purchaseError, setPurchaseError] = useState(null);
   const [quantityInCart, setQuantityInCart] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!selectedVariantId) {
-      setQuantityInCart(0);
-      return;
-    }
+    let active = true;
+    let request = 0;
+    setQuantity(1);
+    setQuantityInCart(0);
+    setPurchaseError(null);
+
     const fetchCart = async () => {
+      const currentRequest = ++request;
       try {
         const res = await cartService.getCurrentCart();
         const items = res?.data?.data?.items || [];
-        const item = items.find((i) => i.phienBanId === selectedVariantId);
-        if (item) {
-          setQuantityInCart(item.soLuong);
-        } else {
-          setQuantityInCart(0);
-        }
-      } catch (e) {
-        console.error('Lỗi fetch giỏ hàng trong sidebar', e);
+        const item = items.find(i => String(i.phienBanId) === String(selectedVariantId));
+        if (active && currentRequest === request) setQuantityInCart(Number(item?.soLuong) || 0);
+      } catch {
+        // The cart endpoint still validates the quantity when the customer submits.
       }
     };
-    fetchCart();
+    if (selectedVariantId != null) fetchCart();
     window.addEventListener('cartUpdated', fetchCart);
-    return () => window.removeEventListener('cartUpdated', fetchCart);
+    return () => {
+      active = false;
+      window.removeEventListener('cartUpdated', fetchCart);
+    };
   }, [selectedVariantId]);
 
   if (!product) return null;
 
-  const activeVariant = product.variants?.find((v) => v.id === selectedVariantId) || null;
+  const activeVariant = product.variants?.find((v) => String(v.id) === String(selectedVariantId)) || null;
   const currentPrice = activeVariant
     ? (activeVariant.giaBanLe ?? activeVariant.currentPrice ?? 0)
     : product.currentPrice;
@@ -50,7 +55,7 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
 
   const rawStock = isCombo
     ? activeVariant?.soBoCoTheLap
-    : (activeVariant?.tonCoTheBan ?? activeVariant?.stock ?? product.stock);
+    : (activeVariant?.tonCoTheBan ?? activeVariant?.stock);
 
   const stockKnown =
     rawStock !== null && rawStock !== undefined && Number.isFinite(Number(rawStock));
@@ -60,6 +65,7 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
   const isOutOfStock = Boolean(activeVariant) && stockKnown && stock === 0;
 
   const canSell =
+    Boolean(activeVariant) &&
     stockKnown &&
     stock > 0 &&
     (isCombo ? activeVariant?.coTheBan === true : activeVariant?.coTheBan !== false);
@@ -76,44 +82,32 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
 
   const availableStock = canSell ? Math.max(0, Math.min(stock, 99) - quantityInCart) : 0;
 
-  const increaseQuantity = () => setQuantity((prev) => (prev < availableStock ? prev + 1 : prev));
-  const decreaseQuantity = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
+  const quantity = Math.min(requestedQuantity, availableStock);
+  const increaseQuantity = () => setQuantity(Math.min(quantity + 1, availableStock));
+  const decreaseQuantity = () => setQuantity(Math.max(quantity - 1, 1));
 
-  const handleAddToCart = async () => {
-    if (!canSell || availableStock <= 0) return;
-    if (!selectedVariantId) {
-      alert('Vui lòng chọn một phiên bản sản phẩm!');
-      return;
-    }
+  const submitPurchase = async (buyNow) => {
+    if (adding.current || !activeVariant || quantity <= 0) return;
+    adding.current = true;
+    setPending(true);
+    setPurchaseError(null);
 
     try {
-      await cartService.addItem(selectedVariantId, quantity);
+      const response = await cartService.addItem(activeVariant.id, quantity);
       window.dispatchEvent(new CustomEvent('cartUpdated', { detail: { quantity } }));
-    } catch (err) {
-      console.error(err);
-      alert(
-        err.response?.data?.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng. Vui lòng thử lại.'
-      );
-    }
-  };
-
-  const handleBuyNow = async () => {
-    if (!canSell || availableStock <= 0) return;
-    if (!selectedVariantId) {
-      alert('Vui lòng chọn một phiên bản sản phẩm!');
-      return;
-    }
-
-    try {
-      const res = await cartService.addItem(selectedVariantId, quantity);
-      const cartItemId = res.data?.data?.cartItemId || res.data?.data?.id;
-      if (cartItemId) {
-        navigate('/checkout', { state: { cartItemIds: [cartItemId] } });
-      } else {
-        navigate('/cart');
+      if (buyNow) {
+        const item = response.data?.data;
+        const cartItemId = item?.cartItemId ?? item?.id;
+        if (cartItemId) navigate('/checkout', { state: { cartItemIds: [cartItemId] } });
+        else navigate('/cart');
       }
-    } catch (err) {
-      alert(err.response?.data?.message || 'Có lỗi xảy ra khi xử lý mua ngay.');
+    } catch (error) {
+      setPurchaseError({ variantId: activeVariant.id, message: error.response?.data?.message ||
+        error.message || 'Không thể thêm sản phẩm vào giỏ. Vui lòng thử lại.' });
+      window.dispatchEvent(new Event('cartUpdated'));
+    } finally {
+      adding.current = false;
+      setPending(false);
     }
   };
 
@@ -233,8 +227,8 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
             <button
               type="button"
               className="sidebar-btn-buy-now"
-              disabled={availableStock <= 0}
-              onClick={handleBuyNow}
+              disabled={pending || availableStock <= 0}
+              onClick={() => submitPurchase(true)}
             >
               <ChevronRight size={20} className="btn-icon" />
 
@@ -244,8 +238,8 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
             <button
               type="button"
               className="sidebar-btn-add-cart"
-              disabled={availableStock <= 0}
-              onClick={handleAddToCart}
+              disabled={pending || availableStock <= 0}
+              onClick={() => submitPurchase(false)}
             >
               <ShoppingCart size={20} className="btn-icon" />
 
@@ -258,6 +252,8 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
           </>
         )}
       </div>
+
+      {purchaseError?.variantId === activeVariant?.id && purchaseError && <p role="alert">{purchaseError.message}</p>}
 
       <div className="policy-grid">
         {product.policies.map((policy, index) => (

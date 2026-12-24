@@ -10,33 +10,24 @@ const CatalogNavigation = (await vite.ssrLoadModule('/src/storefront/components/
 const { categoryService } = await vite.ssrLoadModule('/src/shared/services/categoryService.js');
 after(() => vite.close());
 
-test('one catalog menu retains every category, nested link and group brand filter', t => {
+test('one catalog menu keeps laptop needs, budgets and brand routes', t => {
   t.mock.method(categoryService, 'getCachedOptions', () => ({
     danhMuc: [
       { id: 1, tenDanhMuc: 'CPU', duongDanUrl: 'cpu' },
-      { id: 2, tenDanhMuc: 'RAM', duongDanUrl: 'ram' },
-      { id: 3, tenDanhMuc: 'Phụ kiện', duongDanUrl: 'phu-kien' },
-      { id: 4, tenDanhMuc: 'Chuột', duongDanUrl: 'chuot', danhMucChaId: 3 },
-      { id: 5, tenDanhMuc: 'Màn hình', duongDanUrl: 'man-hinh' },
       { id: 6, tenDanhMuc: 'Laptop', duongDanUrl: 'laptop' },
-      { id: 8, tenDanhMuc: 'Chuột không dây', duongDanUrl: 'chuot-khong-day', danhMucChaId: '4' },
-      { id: 9, tenDanhMuc: 'Chuột Bluetooth', duongDanUrl: 'chuot-bluetooth', danhMucChaId: 8 },
-      { id: 10, tenDanhMuc: 'Ổ cứng', duongDanUrl: 'o-cung', danhMucChaId: 99 },
+      { id: 8, tenDanhMuc: 'Laptop theo nhu cầu', duongDanUrl: 'laptop-theo-nhu-cau', danhMucChaId: 6 },
+      { id: 9, tenDanhMuc: 'Laptop Gaming', duongDanUrl: 'laptop-gaming', danhMucChaId: 8 },
+      { id: 10, tenDanhMuc: 'Laptop theo khoảng giá', duongDanUrl: 'laptop-theo-khoang-gia', danhMucChaId: 6 },
+      { id: 11, tenDanhMuc: 'Laptop dưới 15 triệu', duongDanUrl: 'laptop-duoi-15-trieu', danhMucChaId: 10 },
     ],
     thuongHieu: [{ id: 7, tenThuongHieu: 'ASUS' }],
   }));
   const markup = renderToStaticMarkup(React.createElement(MemoryRouter, null,
     React.createElement('ul', null, React.createElement(CatalogNavigation))));
   assert.equal((markup.match(/class="catalog-trigger"/g) || []).length, 1);
-  for (const slug of ['cpu', 'ram', 'o-cung', 'phu-kien', 'man-hinh', 'laptop']) {
-    assert.match(markup, new RegExp(`href="/category/${slug}\\?thuong_hieu_id=7"`));
-  }
-  for (const slug of ['cpu', 'ram', 'chuot', 'man-hinh', 'laptop']) {
-    assert.match(markup, new RegExp(`href="/category/${slug}"`));
-  }
-  assert.doesNotMatch(markup, /href="\/search\?thuong_hieu_id=/);
-  assert.match(markup, /title="ASUS"/);
-  assert.match(markup, /href="\/category\/o-cung"/);
-  assert.match(markup, /href="\/category\/chuot-khong-day"/);
-  assert.equal((markup.match(/href="\/category\/chuot-bluetooth"/g) || []).length, 1);
+  assert.match(markup, /Laptop theo thương hiệu/);
+  assert.ok(markup.includes('/category/laptop?thuong_hieu_id=7'));
+  assert.ok(markup.includes('/category/laptop-gaming'));
+  assert.ok(markup.includes('/category/laptop-duoi-15-trieu'));
+  assert.ok(!markup.includes('/category/cpu'));
 });
