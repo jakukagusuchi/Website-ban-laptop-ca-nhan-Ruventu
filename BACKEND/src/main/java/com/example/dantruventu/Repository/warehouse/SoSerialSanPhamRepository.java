@@ -36,6 +36,17 @@ public interface SoSerialSanPhamRepository
   @Query("SELECT s FROM SoSerialSanPham s WHERE s.id = :id")
   Optional<SoSerialSanPham> findByIdForUpdate(@Param("id") Long id);
 
+  @Query(
+      """
+      SELECT s FROM SoSerialSanPham s
+      JOIN FETCH s.phienBan v JOIN FETCH v.sanPham
+      LEFT JOIN FETCH s.donNhapHang
+      LEFT JOIN FETCH s.donHang
+      LEFT JOIN FETCH s.chiTietDongGoi
+      WHERE s.id IN :ids
+      """)
+  List<SoSerialSanPham> findMaintenanceByIds(@Param("ids") Collection<Long> ids);
+
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query(
       """

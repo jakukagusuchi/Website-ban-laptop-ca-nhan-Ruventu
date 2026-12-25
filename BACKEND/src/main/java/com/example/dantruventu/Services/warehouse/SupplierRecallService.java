@@ -298,6 +298,10 @@ public class SupplierRecallService {
             var serial = row("SELECT * FROM so_serial_san_pham WHERE id = ? FOR UPDATE", serialId);
 
             require(
+                !"DA_HUY".equals(Objects.toString(serial.get("trang_thai"), "")),
+                "Serial đã hủy, không được đưa vào phạm vi thu hồi.");
+
+            require(
                 Objects.equals(id(serial.get("don_nhap_hang_id")), request.purchaseId())
                     && variantIds.contains(id(serial.get("phien_ban_id"))),
                 "Nguồn serial vừa thay đổi; mở lại phạm vi.");

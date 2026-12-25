@@ -121,7 +121,8 @@ public class WarrantyLookupRepository {
           AND line.phien_ban_id = serial.phien_ban_id
           AND EXISTS (SELECT 1 FROM phien_ban_san_pham sv JOIN san_pham sp ON sp.id = sv.san_pham_id
                       WHERE sv.id = line.phien_ban_id AND sp.loai_san_pham = 'DON')
-        WHERE NOT EXISTS (SELECT 1 FROM thiet_bi_bao_hanh tracked WHERE tracked.so_serial_id = serial.id)
+        WHERE serial.trang_thai <> 'DA_HUY'
+          AND NOT EXISTS (SELECT 1 FROM thiet_bi_bao_hanh tracked WHERE tracked.so_serial_id = serial.id)
         GROUP BY serial.id, orders.id, serial.phien_ban_id, orders.ma_don_hang,
                  serial.so_serial, orders.sdt_nguoi_nhan, customer.so_dien_thoai
         UNION ALL

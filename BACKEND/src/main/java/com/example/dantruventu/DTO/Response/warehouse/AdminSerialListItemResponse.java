@@ -2,6 +2,7 @@ package com.example.dantruventu.DTO.Response.warehouse;
 
 import com.example.dantruventu.Enum.TrangThaiSerial;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.time.OffsetDateTime;
 import lombok.*;
 
@@ -11,6 +12,8 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class AdminSerialListItemResponse {
+
+  @JsonUnwrapped private AdminSerialMaintenanceResponse.Permissions thaoTac;
 
   private Long id;
 
