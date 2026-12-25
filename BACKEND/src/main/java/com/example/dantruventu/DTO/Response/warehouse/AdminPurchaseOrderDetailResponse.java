@@ -3,6 +3,7 @@ package com.example.dantruventu.DTO.Response.warehouse;
 import com.example.dantruventu.Enum.TrangThaiNhapHang;
 import com.example.dantruventu.Enum.TrangThaiThanhToanNhap;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -88,6 +89,8 @@ public class AdminPurchaseOrderDetailResponse {
   @AllArgsConstructor
   @Builder
   public static class ReceivedSerial {
+
+    @JsonUnwrapped private AdminSerialMaintenanceResponse.Permissions thaoTac;
 
     private Long id;
 

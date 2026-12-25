@@ -23,6 +23,7 @@ public interface SoSerialSanPhamMapper {
   @Mapping(target = "tenPhienBan", source = "phienBan.tenPhienBan")
   @Mapping(target = "maVach", source = "phienBan.maVach")
   @Mapping(target = "donHangId", expression = "java(visibleOrderId(entity))")
+  @Mapping(target = "thaoTac", ignore = true)
   AdminSerialListItemResponse toListItem(SoSerialSanPham entity, @Context ZoneId timeZone);
 
   @Mapping(target = "phienBanId", source = "phienBan.id")
@@ -33,6 +34,7 @@ public interface SoSerialSanPhamMapper {
   @Mapping(target = "donHang", expression = "java(visibleOrder(entity))")
   @Mapping(target = "sanPhamId", source = "phienBan.sanPham.id")
   @Mapping(target = "xuLyNcc", ignore = true)
+  @Mapping(target = "thaoTac", ignore = true)
   AdminSerialDetailResponse toDetail(SoSerialSanPham entity, @Context ZoneId timeZone);
 
   @Mapping(target = "donHangId", ignore = true)
