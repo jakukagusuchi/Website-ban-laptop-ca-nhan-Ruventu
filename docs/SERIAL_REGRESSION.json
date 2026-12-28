@@ -1,0 +1,393 @@
+{
+  "base_commit": "f0134569b13879134e3d030df27d8306b59342cf",
+  "excluded_context_test": "DantRuventuApplicationTests",
+  "baseline": {
+    "tests": 943,
+    "failures": 44,
+    "errors": 18,
+    "skipped": 0
+  },
+  "after": {
+    "tests": 1009,
+    "failures": 44,
+    "errors": 18,
+    "skipped": 0
+  },
+  "new_failure_cases": [],
+  "resolved_failure_cases": [],
+  "same_failure_identities_and_types": true,
+  "baseline_failures": [
+    {
+      "class": "com.example.dantruventu.Services.PcBuilderCompatibilityTest",
+      "test": "productsKeepFullTechnicalSpecificationsAndRemainSelectableWithoutSupportLine",
+      "kind": "error",
+      "type": "com.example.dantruventu.Error.AppException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.PcBuilderCpuSupportTest",
+      "test": "productsUseDirectionalDatabaseFiltersBeforePaginationAndReportCandidateStatus",
+      "kind": "error",
+      "type": "com.example.dantruventu.Error.AppException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.PcBuilderExportHttpTest",
+      "test": "productsAcceptNewFilterAndLegacyAliasAndRejectConflictingFlags",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminDeliveryPaymentTest",
+      "test": "deliveryDetailReturnsTheSameCatalogImageAsOrderDetail",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminDeliveryPaymentTest",
+      "test": "successfulCodRequiresAcknowledgmentAndRecordsCustomerPaymentOnly(boolean)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminDeliveryPaymentTest",
+      "test": "successfulCodRequiresAcknowledgmentAndRecordsCustomerPaymentOnly(boolean)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "cancellationBeforeExportReleasesReservationAndCancelsWaitingDelivery",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffCreatesDeliveryWithCorrectCodAndRepeatedRequestsDoNotDuplicate(boolean)[1]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffCreatesDeliveryWithCorrectCodAndRepeatedRequestsDoNotDuplicate(boolean)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffRejectsMissingConfirmationInvalidFeesAndInactivePartners",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffRejectsPickupOrInvalidPackingAndExportStagesBeforeCreatingDelivery",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "handoffReusesAndUpdatesWaitingLegacyDelivery",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "packingAndExportDeferDeliveryUntilHandoff(boolean)[1]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "packingAndExportDeferDeliveryUntilHandoff(boolean)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[4]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[5]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[6]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "prepaidOrderStillCannotBeApprovedFromAnotherStage(TrangThaiDonHang)[7]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "rejectsEveryPackingChangeAfterExportEvenForLegacyReversedOrders(TrangThaiXuatKho)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "rejectsEveryPackingChangeAfterExportEvenForLegacyReversedOrders(TrangThaiXuatKho)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "rejectsPrepaidApprovalUnderMainTestPaymentRules",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderExportedPackingTest",
+      "test": "unpaidOrderCannotBeApprovedWithoutAvailableStock",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "acceptsCodRemittanceOnlyAfterSuccessfulDeliveryAndKeepsCustomerPaymentMethod",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "blocksDirectCollectionAfterHandoff(TrangThaiGiaoHangEnum)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "blocksDirectCollectionAfterHandoff(TrangThaiGiaoHangEnum)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "blocksDirectCollectionAfterHandoff(TrangThaiGiaoHangEnum)[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "blocksDirectCollectionAfterHandoff(TrangThaiGiaoHangEnum)[4]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "customerReceiptMovesWaitingPaymentOrderToPacking",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "receiptFailureDoesNotMarkPaid",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "recordsActualReceiptAndClearsWaitingCodWithoutChangingOrderOrStock",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "rejectsDuplicateConfirmationAndMissingReceiptAcknowledgment",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "rejectsUnapprovedOrCancelled(TrangThaiDonHang)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "rejectsUnapprovedOrCancelled(TrangThaiDonHang)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "requiresExactPositiveAmount(int)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "requiresExactPositiveAmount(int)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "requiresExactPositiveAmount(int)[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "storedLineMismatchBlocksCollection",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminOrderPaymentTest",
+      "test": "zeroTotalDoesNotCreateReceiptOrMarkPaidThroughPaymentApi",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[4]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[5]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[6]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminReturnDetailTest",
+      "test": "returnsEachDocumentedStateWithExplicitNullsAndSavedSnapshots(String)[7]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "codReceiptStatusSurvivesReload(boolean)[1]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "codReceiptStatusSurvivesReload(boolean)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "orderDetailUsesCatalogImagesForAllLinesInOneLookup(LoaiDonHang)[1]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "orderDetailUsesCatalogImagesForAllLinesInOneLookup(LoaiDonHang)[2]",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.AdminSalesOrderDetailTest",
+      "test": "posDetailReadsThePersistedReceiptWithoutInventingTenderedCashOrChange",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.CustomerOrderDetailTest",
+      "test": "detailLoadsImagesInOneBatchPreferringPrimaryAndKeepingMissingImagesNull",
+      "kind": "error",
+      "type": "java.lang.NullPointerException"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.WarrantyReservationInventoryTest",
+      "test": "releasingSaleReservationDoesNotReleaseWarrantyUnit",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.order.WarrantyReservationInventoryTest",
+      "test": "salesReservationExcludesWarrantyHeldUnits",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e01F01F02CollectDepositAndRemainderUsingCurrentInvoice",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e03E06F06F07F08ProviderExpenseIndependentOfCustomer()[1]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e03E06F06F07F08ProviderExpenseIndependentOfCustomer()[2]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e03E06F06F07F08ProviderExpenseIndependentOfCustomer()[3]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyMoneyServiceTest",
+      "test": "e03E06F06F07F08ProviderExpenseIndependentOfCustomer()[4]",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    },
+    {
+      "class": "com.example.dantruventu.Services.warranty.AdminWarrantyQuoteEventServiceTest",
+      "test": "auditEveryFixedWarrantySuccessAndErrorMessageWithoutAddingAProjectFile",
+      "kind": "failure",
+      "type": "org.opentest4j.AssertionFailedError"
+    }
+  ]
+}

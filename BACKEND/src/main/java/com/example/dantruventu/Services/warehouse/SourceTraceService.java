@@ -365,6 +365,7 @@ public class SourceTraceService {
                                             SELECT s.id
                                             FROM so_serial_san_pham s
                                             WHERE s.so_serial = ?
+                                              AND s.trang_thai <> 'DA_HUY'
                                               AND s.phien_ban_id = ?
                                               AND s.don_nhap_hang_id = ?
                                               AND NOT EXISTS (

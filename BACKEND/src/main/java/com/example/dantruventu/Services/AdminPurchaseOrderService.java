@@ -253,6 +253,7 @@ public class AdminPurchaseOrderService {
                         FROM SoSerialSanPham s
                         JOIN FETCH s.phienBan v
                         WHERE s.donNhapHang.id = :purchaseId
+                          AND s.trangThai <> com.example.dantruventu.Enum.TrangThaiSerial.DA_HUY
                         ORDER BY v.id, s.id
                         """,
             SoSerialSanPham.class)

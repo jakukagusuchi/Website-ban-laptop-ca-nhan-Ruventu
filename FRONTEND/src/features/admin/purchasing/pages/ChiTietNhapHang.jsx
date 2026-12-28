@@ -1,3 +1,4 @@
+import { SerialActions, SerialHistory } from '../../inventory/components/SerialMaintenance';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AdminLink from '../../../../shared/components/ui/AdminLink';
@@ -187,6 +188,8 @@ export default function ChiTietNhapHang() {
   const navigate = useNavigate();
   const [order, setOrder] = useState(null);
   const [modal, setModal] = useState('');
+  const [serialRevision, setSerialRevision] = useState(0);
+  const [serialNotice, setSerialNotice] = useState('');
   const [detailTab, setDetailTab] = useState('overview');
   const [loading, setLoading] = useState(true);
 
@@ -559,7 +562,7 @@ export default function ChiTietNhapHang() {
         {[
           ['overview', 'Sản phẩm và nhập kho'],
           ['sources', 'Nguồn nhận'],
-          ['cases', 'Hồ sơ Nhà Cung Cấp'],
+          ['cases', 'Hồ sơ nhà cung cấp'],
           ['documents', 'Chứng từ'],
           ['money', 'Thanh toán và công nợ'],
         ].map(([value, label]) => (
@@ -662,7 +665,7 @@ export default function ChiTietNhapHang() {
               order.items.some((item) => item.serialManaged === true)) && (
               <PurchaseCard title="SERIAL ĐÃ NHẬN THEO ĐƠN NHẬP">
                 <p className="purchase-received-serials__count">
-                  {order.receivedSerials.length} mã serial đã tiếp nhận
+                  {order.receivedSerials.length} mã serial còn hiệu lực
                 </p>
                 <div className="purchase-received-serials">
                   <table className="purchase-received-serial-table">
@@ -672,17 +675,22 @@ export default function ChiTietNhapHang() {
                         <th>PHIÊN BẢN</th>
                         <th>SERIAL</th>
                         <th>TRẠNG THÁI HIỆN TẠI</th>
+                        <th>THAO TÁC</th>
                       </tr>
                     </thead>
                     <tbody>
                       {!order.receivedSerials.length ? (
                         <tr>
-                          <td colSpan={4}>Chưa có serial đã nhận.</td>
+                          <td colSpan={5}>Chưa có serial còn hiệu lực.</td>
                         </tr>
                       ) : (
                         serialsPagination.visibleItems.map((serial, index) => (
                           <tr key={serial.id}>
-                            <td>{(serialsPagination.currentPage - 1) * 5 + index + 1}</td>
+                            <td>
+                              {(serialsPagination.currentPage - 1) * serialsPagination.pageSize +
+                                index +
+                                1}
+                            </td>
                             <td>{serial.name}</td>
                             <td>
                               <AdminLink to={`/kho-hang/danh-sach-serial/${serial.id}`}>
@@ -700,6 +708,18 @@ export default function ChiTietNhapHang() {
                                 <small className="is-recall-blocked">Thuộc phạm vi thu hồi</small>
                               )}
                             </td>
+                            <td>
+                              <SerialActions
+                                key={serial.id}
+                                item={serial}
+                                disabled={busy || loading}
+                                onRefresh={(message) => {
+                                  setSerialNotice(message || 'Đã lưu thao tác serial.');
+                                  setSerialRevision((v) => v + 1);
+                                  load();
+                                }}
+                              />
+                            </td>
                           </tr>
                         ))
                       )}
@@ -714,8 +734,18 @@ export default function ChiTietNhapHang() {
                   onPageSizeChange={serialsPagination.onPageSizeChange}
                   idPrefix="purchase-serials"
                 />
+                {serialNotice && (
+                  <p className="sm-notice" role="status">
+                    {serialNotice}
+                  </p>
+                )}
               </PurchaseCard>
             )}
+            <SerialHistory
+              key={order.id + ':' + serialRevision}
+              orderId={order.id}
+              revision={serialRevision}
+            />
           </section>
 
           <section className="purchase-section" hidden={detailTab !== 'sources'}>
@@ -763,7 +793,11 @@ export default function ChiTietNhapHang() {
               <div className="purchase-finance">
                 <dl className="purchase-finance__rows">
                   <div>
-                    <dt>{order.vatIncluded ? "GIÁ TRỊ ĐƠN BAN ĐẦU (ĐÃ GỒM VAT)" : "GIÁ TRỊ ĐƠN BAN ĐẦU"}</dt>
+                    <dt>
+                      {order.vatIncluded
+                        ? 'GIÁ TRỊ ĐƠN BAN ĐẦU (ĐÃ GỒM VAT)'
+                        : 'GIÁ TRỊ ĐƠN BAN ĐẦU'}
+                    </dt>
                     <dd>{order.total == null ? 'Chưa xác định' : money(order.total)}</dd>
                   </div>
 

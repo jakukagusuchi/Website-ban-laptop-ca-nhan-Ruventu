@@ -4,8 +4,10 @@ import com.example.dantruventu.DTO.Request.warehouse.*;
 import com.example.dantruventu.DTO.Response.ApiResponse;
 import com.example.dantruventu.DTO.Response.warehouse.*;
 import com.example.dantruventu.Services.AdminPurchaseOrderService;
+import com.example.dantruventu.Services.warehouse.SerialMaintenanceService;
 import com.example.dantruventu.Services.warehouse.WarehouseOperations;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ public class AdminPurchaseOrderController {
 
   private final AdminPurchaseOrderService service;
   private final WarehouseOperations warehouseOperations;
+  private final SerialMaintenanceService serialMaintenance;
 
   @GetMapping
   public ApiResponse<AdminPurchaseOrderListResponse> getList(
@@ -41,10 +44,17 @@ public class AdminPurchaseOrderController {
   @GetMapping("/{id}")
   public ApiResponse<AdminPurchaseOrderDetailResponse> getDetail(@PathVariable Long id) {
 
+    var data = service.getDetail(id);
+    if (data.getSerialDaNhan() != null && !data.getSerialDaNhan().isEmpty()) {
+      var permissions =
+          serialMaintenance.permissions(
+              data.getSerialDaNhan().stream().map(item -> item.getId()).toList());
+      data.getSerialDaNhan().forEach(item -> item.setThaoTac(permissions.get(item.getId())));
+    }
     return ApiResponse.<AdminPurchaseOrderDetailResponse>builder()
         .status(200)
         .message("Lấy chi tiết đơn nhập hàng thành công")
-        .data(service.getDetail(id))
+        .data(data)
         .build();
   }
 
@@ -156,6 +166,24 @@ public class AdminPurchaseOrderController {
         .status(200)
         .message("Lấy serial có thể trả nhà cung cấp thành công")
         .data(service.getReturnSerials(id, detailId))
+        .build();
+  }
+
+  @GetMapping("/{id}/serial-history")
+  public ApiResponse<AdminSerialMaintenanceResponse.HistoryPage> serialHistory(
+      @PathVariable Long id,
+      @RequestParam(required = false) String keyword,
+      @RequestParam(name = "hanh_dong", required = false) String action,
+      @RequestParam(name = "nguoi_thuc_hien_id", required = false) Long actorId,
+      @RequestParam(name = "tu_ngay", required = false) LocalDate from,
+      @RequestParam(name = "den_ngay", required = false) LocalDate to,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "20") int limit) {
+    return ApiResponse.<AdminSerialMaintenanceResponse.HistoryPage>builder()
+        .status(200)
+        .message("Lấy lịch sử sửa/hủy serial của đơn nhập thành công")
+        .data(
+            serialMaintenance.purchaseHistory(id, keyword, action, actorId, from, to, page, limit))
         .build();
   }
 }

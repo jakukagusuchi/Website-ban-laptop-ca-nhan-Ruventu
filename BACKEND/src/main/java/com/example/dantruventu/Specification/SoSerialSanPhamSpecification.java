@@ -50,6 +50,9 @@ public final class SoSerialSanPhamSpecification {
         if (trangThai == TrangThaiSerial.TRONG_KHO) {
           predicates.add(cb.isNull(root.get("donHang")));
         }
+      } else {
+        // Mã đã hủy chỉ hiện khi quản trị viên lọc rõ DA_HUY; không quay lại danh sách chọn mã.
+        predicates.add(cb.notEqual(root.get("trangThai"), TrangThaiSerial.DA_HUY));
       }
 
       if (phienBanId != null) {
