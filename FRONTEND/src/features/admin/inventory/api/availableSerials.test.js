@@ -42,7 +42,7 @@ test('scrolling options include serials beyond the first backend page and retain
     const params = new URL(url, 'http://localhost').searchParams;
     calls.push({ params, signal: options.signal });
     const page = Number(params.get('page'));
-    const items = Array.from({ length: page === 0 ? 100 : 1 }, (_, index) => ({ id: page * 100 + index + 1, so_serial: `SN-${page * 100 + index + 1}` }));
+    const items = Array.from({ length: page === 0 ? 100 : 1 }, (_, index) => ({ trang_thai: 'TRONG_KHO', id: page * 100 + index + 1, so_serial: `SN-${page * 100 + index + 1}` }));
     return new Response(JSON.stringify({ data: { items, pagination: { total_elements: 101, total_pages: 2 } } }));
   });
   const result = await getAvailableSerials(418, ' SN ', signal);

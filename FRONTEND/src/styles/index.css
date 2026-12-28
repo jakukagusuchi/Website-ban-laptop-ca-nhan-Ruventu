@@ -778,6 +778,7 @@ html:has(.storefront-app) {
 }
 
 .admin-app .purchase-detail-page.ruventu-ops .purchase-crumb {
+  color: #454b54;
   gap: 6px;
   margin-bottom: 12px;
   font-size: 11px;
@@ -843,17 +844,56 @@ html:has(.storefront-app) {
 /* Thanh chuyển nội dung */
 .admin-app .purchase-detail-page.ruventu-ops .purchase-detail-tabs {
   margin: 16px 24px 0;
+  gap: 0;
+  border: 1px solid #c4c8ce;
+  background: #fff;
+  box-shadow: 0 2px 4px #1111;
 }
 
 .admin-app .purchase-detail-page.ruventu-ops .purchase-detail-tabs > button {
-  padding: 10px 12px;
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 10px 14px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
+  color: #353a42;
+  box-shadow: inset -1px 0 #e1e3e6;
+  cursor: pointer;
+}
+
+.admin-app .purchase-detail-page.ruventu-ops .purchase-detail-tabs > button:hover:not(.is-active) {
+  background: #f3f4f6;
+  color: #bd151d;
+}
+
+.admin-app .purchase-detail-page.ruventu-ops .purchase-detail-tabs > button:focus-visible {
+  outline: 2px solid var(--color-brand-red);
+  outline-offset: -3px;
 }
 
 .admin-app .purchase-detail-page.ruventu-ops .purchase-detail-tabs > button.is-active {
-  color: #111;
+  background: #111;
+  box-shadow: inset 0 -2px var(--color-brand-red);
+  border-bottom-color: var(--color-brand-red);
+  color: #fff;
   font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .admin-app .purchase-detail-page.ruventu-ops .purchase-detail-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-app .purchase-detail-page.ruventu-ops .purchase-detail-tabs > button {
+    padding: 8px;
+    white-space: normal;
+    box-shadow: inset -1px -1px #e1e3e6;
+  }
+
+  .admin-app .purchase-detail-page.ruventu-ops .purchase-detail-tabs > button:first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Nội dung bên trái rộng gấp đôi cột thông tin */

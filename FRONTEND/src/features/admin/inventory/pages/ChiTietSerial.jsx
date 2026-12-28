@@ -1,3 +1,4 @@
+import { SerialActions, SerialHistory } from '../components/SerialMaintenance';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import AdminLink from '../../../../shared/components/ui/AdminLink';
@@ -138,6 +139,8 @@ export default function ChiTietSerial() {
   const statusBusy = useRef(false);
   const statusAttempt = useRef(null);
 
+  const [revision, setRevision] = useState(0);
+  const [notice, setNotice] = useState('');
   const [serial, setSerial] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -148,6 +151,7 @@ export default function ChiTietSerial() {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    setSerial(null);
     setError('');
     getSerialDetail(serialId, controller.signal)
       .then(setSerial)
@@ -159,7 +163,7 @@ export default function ChiTietSerial() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [serialId]);
+  }, [serialId, revision]);
 
   useEffect(() => {
     if (!modalOpen) return undefined;
@@ -225,6 +229,7 @@ export default function ChiTietSerial() {
       }));
 
       setModalOpen(false);
+      setRevision((v) => v + 1);
     } catch (cause) {
       setError(cause.message || 'Không thể cập nhật trạng thái serial.');
     } finally {
@@ -282,6 +287,15 @@ export default function ChiTietSerial() {
         )}
 
         <SerialOverview serial={serial} />
+        {notice && <p role="status">{notice}</p>}
+        <SerialActions
+          item={serial}
+          onRefresh={(message) => {
+            setNotice(message || 'Đã lưu thao tác serial.');
+            setRevision((v) => v + 1);
+          }}
+        />
+        <SerialHistory key={serialId} serialId={serialId} revision={revision} />
 
         <SerialTracePanel serialId={serialId} refreshKey={serial.status} />
       </div>

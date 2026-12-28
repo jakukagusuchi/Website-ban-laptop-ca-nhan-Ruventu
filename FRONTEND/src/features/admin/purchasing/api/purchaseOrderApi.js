@@ -1,3 +1,4 @@
+import { permissions } from '../../inventory/api/serialMaintenance.js';
 import {
   adminRequest,
   getAllVersions,
@@ -84,6 +85,7 @@ export function normalizePurchaseOrder(item) {
     createdAtLabel: formatDate(item.ngay_tao),
 
     receivedSerials: (item.serial_da_nhan || []).map((serial) => ({
+      ...permissions(serial),
       id: number(serial.id),
       versionId: number(serial.phien_ban_id),
       name: serial.ten_phien_ban || '',

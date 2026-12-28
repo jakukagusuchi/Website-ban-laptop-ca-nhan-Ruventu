@@ -1,3 +1,4 @@
+import { permissions } from './serialMaintenance.js';
 import { adminRequest } from '../../catalog/products/api/versionApi.js';
 export { nextWarehouseStatus, SERIAL_STATUS_META } from './serialStatus.js';
 
@@ -20,6 +21,7 @@ const formatDate = (value) => {
 };
 
 const normalize = (item) => ({
+  ...permissions(item),
   id: Number(item.id),
   versionId: Number(item.phien_ban_id),
   productCode: item.ma_san_pham || '',

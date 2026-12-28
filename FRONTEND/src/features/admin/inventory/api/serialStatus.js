@@ -1,4 +1,5 @@
 export const SERIAL_STATUS_META = {
+  DA_HUY: { label: 'Đã hủy', key: 'cancelled', description: 'Mã đã hủy, chỉ giữ để đối soát.' },
   DANG_GUI_NCC: {
     label: 'Đang gửi NCC',
     key: 'warranty',
