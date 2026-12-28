@@ -1,11 +1,74 @@
+import { createPortal } from 'react-dom';
+import { FormDropdown } from '../../../../shared/components/ui/FilterDropdown';
 import FormCard from '../../../../shared/components/ui/FormCard';
 import DetailTablePagination from '../../../../shared/components/ui/DetailTablePagination';
-import { Pencil, Ban, Search, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { CircleHelp, Pencil, Ban, Search, RotateCcw } from 'lucide-react';
+import { useId, useEffect, useRef, useState } from 'react';
 import { readCurrentUser } from '../../../../auth/backendAuth';
 import { withIdempotency } from '../../../../shared/services/mutationUtils';
 import { changeSerial, serialBody, getHistory } from '../api/serialMaintenance';
 import './SerialMaintenance.css';
+
+function SerialLockHint({ item }) {
+  const id = useId();
+  const trigger = useRef(null);
+  const [position, setPosition] = useState(null);
+  const reasons = [...new Set([
+    !item.canRename && (item.renameReason || 'Chưa thể sửa mã'),
+    !item.canCancel && (item.cancelReason || 'Chưa thể hủy mã'),
+  ].filter(Boolean))];
+
+  useEffect(() => {
+    if (!position) return;
+    const close = () => setPosition(null);
+    const escape = (event) => {
+      if (event.key === 'Escape') close();
+    };
+    const outside = (event) => {
+      if (!trigger.current?.contains(event.target)) close();
+    };
+    window.addEventListener('pointerdown', outside);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    window.addEventListener('keydown', escape);
+    return () => {
+      window.removeEventListener('pointerdown', outside);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('keydown', escape);
+    };
+  }, [position]);
+
+  if (!reasons.length) return null;
+  function show(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const above = rect.top > window.innerHeight / 2;
+    setPosition({
+      left: Math.max(8, Math.min(rect.left, window.innerWidth - 288)),
+      ...(above ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }),
+    });
+  }
+  return (
+    <button type="button" ref={trigger} className="sm-lock" aria-label="Lý do khóa"
+      aria-describedby={position ? id : undefined}
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse') show(event); }} onMouseLeave={() => setPosition(null)}
+      onFocus={show} onBlur={() => setPosition(null)}
+      onPointerDown={(event) => {
+        if (event.pointerType === 'touch') {
+          event.preventDefault();
+          if (position) setPosition(null);
+          else show(event);
+        }
+      }}>
+      <CircleHelp size={17} aria-hidden="true" />
+      {position && createPortal(
+        <div id={id} role="tooltip" className="sm-lock-tip" style={position}>
+          {reasons.map(reason => <div key={reason}>{reason}</div>)}
+        </div>, document.body
+      )}
+    </button>
+  );
+}
 
 export function SerialActions({ item, onRefresh, disabled }) {
   const dialog = useRef(null),
@@ -57,14 +120,13 @@ export function SerialActions({ item, onRefresh, disabled }) {
   return (
     <div className="sm-actions">
       {[
-        ['rename', 'Sửa mã', item.canRename, item.renameReason],
-        ['cancel', 'Hủy mã', item.canCancel, item.cancelReason],
-      ].map(([action, label, allowed, why]) => (
+        ['rename', 'Sửa mã', item.canRename],
+        ['cancel', 'Hủy mã', item.canCancel],
+      ].map(([action, label, allowed]) => (
         <div key={action}>
           <button
             type="button"
             className={'sm-btn sm-' + action}
-            title={!allowed ? why : label}
             disabled={disabled || busy || !allowed}
             onClick={() => open(action)}
           >
@@ -73,21 +135,7 @@ export function SerialActions({ item, onRefresh, disabled }) {
           </button>
         </div>
       ))}
-      {(!item.canRename || !item.canCancel) && (
-        <details>
-          <summary>Lý do khóa</summary>
-          {[
-            ...new Set(
-              [
-                !item.canRename && (item.renameReason || 'Chưa thể sửa mã'),
-                !item.canCancel && (item.cancelReason || 'Chưa thể hủy mã'),
-              ].filter(Boolean)
-            ),
-          ].map((reason) => (
-            <small key={reason}>{reason}</small>
-          ))}
-        </details>
-      )}
+      <SerialLockHint item={item} />
       <dialog
         className="sm-dialog"
         ref={dialog}
@@ -143,6 +191,7 @@ export function SerialActions({ item, onRefresh, disabled }) {
 }
 
 export function SerialHistory({ orderId, serialId, revision }) {
+  const [action, setAction] = useState('');
   const [filters, updateFilters] = useState({ page: 0 }),
     [data, setData] = useState(null),
     [error, setError] = useState('');
@@ -175,11 +224,11 @@ export function SerialHistory({ orderId, serialId, revision }) {
         }}
       >
         <input name="keyword" aria-label="Mã cũ hoặc mới" placeholder="Mã cũ hoặc mới" />
-        <select name="hanh_dong" aria-label="Thao tác">
+        <FormDropdown value={action} onChange={(e) => setAction(e.target.value)} name="hanh_dong" aria-label="Thao tác">
           <option value="">Mọi thao tác</option>
           <option value="SUA_MA">Sửa mã</option>
           <option value="HUY_MA">Hủy mã</option>
-        </select>
+        </FormDropdown>
         <input
           name="nguoi_thuc_hien_id"
           type="number"
@@ -197,7 +246,7 @@ export function SerialHistory({ orderId, serialId, revision }) {
           <Search size={14} />
           Lọc
         </button>
-        <button type="reset" className="sm-btn" onClick={() => setFilters({ page: 0 })}>
+        <button type="reset" className="sm-btn" onClick={() => { setAction(''); setFilters({ page: 0 }); }}>
           <RotateCcw size={14} />
           Đặt lại
         </button>
