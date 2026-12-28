@@ -386,17 +386,17 @@ export default function QuanLyPhienBan() {
                           <span className="version-location">{item.location}</span>
                         </td>
                         <td>
-                          <AdminLink
-                            className="version-detail-btn"
-                            to={
-                              isCombo
-                                ? `/kho-hang/combo-san-pham/chi-tiet/${item.comboId}`
-                                : `/kho-hang/quan-ly-phien-ban/chi-tiet/${encodeURIComponent(item.id)}`
-                            }
-                          >
-                            <HiOutlineEye size={15} aria-hidden="true" />
-                            {isCombo ? 'Thành phần' : 'Chi tiết'}
-                          </AdminLink>
+                          {isCombo ? (
+                            <AdminLink className="version-detail-btn" to={`/kho-hang/combo-san-pham/chi-tiet/${item.comboId}`}>
+                              <HiOutlineEye size={15} aria-hidden="true" />
+                              Thành phần
+                            </AdminLink>
+                          ) : (
+                            <Link className="version-detail-btn" to={`/kho-hang/quan-ly-phien-ban/chi-tiet/${encodeURIComponent(item.id)}`}>
+                              <HiOutlineEye size={15} aria-hidden="true" />
+                              Chi tiết
+                            </Link>
+                          )}
                         </td>
                       </tr>
                     );

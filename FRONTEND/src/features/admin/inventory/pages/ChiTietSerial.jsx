@@ -266,6 +266,13 @@ export default function ChiTietSerial() {
             >
               <HiOutlineArrowLeft /> QUAY LẠI
             </button>
+            <SerialActions
+              item={serial}
+              onRefresh={(message) => {
+                setNotice(message || 'Đã lưu thao tác serial.');
+                setRevision((v) => v + 1);
+              }}
+            />
             {canEdit && (
               <button type="button" className="serial-edit" onClick={openModal}>
                 <HiOutlinePencilAlt /> SỬA TRẠNG THÁI
@@ -288,13 +295,6 @@ export default function ChiTietSerial() {
 
         <SerialOverview serial={serial} />
         {notice && <p role="status">{notice}</p>}
-        <SerialActions
-          item={serial}
-          onRefresh={(message) => {
-            setNotice(message || 'Đã lưu thao tác serial.');
-            setRevision((v) => v + 1);
-          }}
-        />
         <SerialHistory key={serialId} serialId={serialId} revision={revision} />
 
         <SerialTracePanel serialId={serialId} refreshKey={serial.status} />

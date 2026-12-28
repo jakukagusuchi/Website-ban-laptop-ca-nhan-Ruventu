@@ -355,8 +355,18 @@
   font-size: 12px;
   font-weight: 750;
 }
+.serial-detail-actions .sm-actions .sm-btn {
+  height: 40px;
+  padding: 0 15px;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
 .serial-detail-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 9px;
 }
 .serial-back,

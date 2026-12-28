@@ -8,35 +8,60 @@
   flex-wrap: wrap;
 }
 .sm-actions {
-  min-width: 164px;
   gap: 6px;
+  flex-wrap: nowrap;
+  width: max-content;
 }
-.serial-page .sm-actions {
-  margin: 14px 0;
+.sm-actions .sm-lock {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #444;
+  cursor: help;
 }
-.sm-actions details {
-  flex-basis: 100%;
+.sm-lock-tip {
+  position: fixed;
+  z-index: 10000;
+  width: min(280px, 100vw - 16px);
+  box-sizing: border-box;
+  padding: 9px 12px;
+  background: #202124;
+  color: white;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.sm-lock-tip > div + div {
+  margin-top: 5px;
+}
+.sm-history form .filter-dropdown-container {
+  width: 150px;
+  flex: 0 0 150px;
+}
+.sm-history form .filter-dropdown--form > .filter__dropdown,
+.sm-history form input,
+.sm-history form .sm-btn {
+  height: 34px;
+  min-height: 34px;
+  border-radius: 0;
   font-size: 12px;
-  color: #555;
 }
-.sm-actions summary {
-  cursor: pointer;
-  width: fit-content;
-}
-.sm-actions small {
-  display: block;
-  white-space: normal;
-  max-width: 230px;
-  margin: 4px 0;
+.sm-history form .filter-dropdown--form > .filter__dropdown {
+  padding: 0 10px;
+  border: 1px solid #c6c9ce;
 }
 .sm-btn,
 .sm-history form input,
-.sm-history form select,
 .sm-dialog input {
   font: inherit;
   font-size: 12px;
   border: 1px solid #c6c9ce;
-  border-radius: 4px;
+  border-radius: 0;
   padding: 0 10px;
   min-height: 34px;
   background: #fff;
@@ -224,7 +249,8 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 620px) {
-  .sm-history form > * {
+  .sm-history form > *,
+  .sm-history form .filter-dropdown-container {
     flex: 1 1 100%;
     width: 100%;
   }
