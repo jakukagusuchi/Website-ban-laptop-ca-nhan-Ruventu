@@ -1150,3 +1150,91 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.serial-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.serial-list-page .serial-table .serial-view--edit {
+  border-color: #1d4ed8 !important;
+  color: #1d4ed8;
+}
+
+.serial-list-page .serial-table .serial-view--edit:hover {
+  background: #1d4ed8 !important;
+  color: #fff;
+}
+
+.serial-list-page .serial-table .serial-view--delete {
+  border-color: #c0171d !important;
+  color: #c0171d;
+}
+
+.serial-list-page .serial-table .serial-view--delete:hover {
+  background: #c0171d !important;
+  color: #fff;
+}
+
+.serial-edit-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.serial-edit-modal__body label:not(.serial-edit-checkbox) {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #374151;
+}
+
+.serial-edit-modal__body input[type='text'] {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #cfd1d4;
+  background: #fff;
+  color: #111;
+  font-size: 13px;
+}
+
+.serial-edit-modal__body input[type='text']:focus {
+  outline: none;
+  border-color: #111;
+}
+
+.serial-edit-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+.serial-edit-checkbox input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--color-brand-red, #e31e24);
+}
+
+.serial-edit-error {
+  margin: 2px 0 0;
+  color: #c0171d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.serial-delete-confirm-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1f2937;
+}

@@ -6,7 +6,14 @@ import TablePagination from '../../../../shared/components/ui/TablePagination';
 import FilterDropdown from '../../../../shared/components/ui/FilterDropdown';
 import LoadingSpinner from '../../../../shared/components/ui/LoadingSpinner';
 import { getAllVersions } from '../../catalog/products/api/versionApi';
-import { getSerialCounts, getSerialPage, SERIAL_STATUS_META } from '../api/serialApi';
+import {
+  deleteSerialLocal,
+  getSerialCounts,
+  getSerialPage,
+  SERIAL_STATUS_META,
+  updateSerialLocal,
+} from '../api/serialApi';
+import { SerialDeleteModal, SerialEditModal } from '../components/SerialEditDeleteModals';
 import './SerialPages.css';
 import '../recall/Recall.css';
 import AdminPageAction from '../../../../shared/components/ui/AdminPageAction';
@@ -48,6 +55,8 @@ export default function DanhSachSerial() {
   const [countsError, setCountsError] = useState('');
   const [versionsError, setVersionsError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [editingSerial, setEditingSerial] = useState(null);
+  const [deletingSerial, setDeletingSerial] = useState(null);
   const comboName = searchParams.get('combo');
 
   useEffect(() => {
@@ -100,6 +109,22 @@ export default function DanhSachSerial() {
     setCurrentPage(1);
   };
   const openDetail = (id) => navigate(`/kho-hang/danh-sach-serial/${encodeURIComponent(id)}`);
+  const handleSaveEdit = (patch) => {
+    if (!editingSerial) return;
+    const updated = updateSerialLocal(editingSerial, patch);
+    setRows((prev) => prev.map((row) => (row.id === updated.id ? updated : row)));
+    setEditingSerial(null);
+    setReloadKey((value) => value + 1);
+  };
+  const handleConfirmDelete = () => {
+    if (!deletingSerial) return;
+    const deletedId = deletingSerial.id;
+    deleteSerialLocal(deletingSerial);
+    setRows((prev) => prev.filter((row) => row.id !== deletedId));
+    setTotalItems((prev) => Math.max(0, prev - 1));
+    setDeletingSerial(null);
+    setReloadKey((value) => value + 1);
+  };
   const exportExcel = () => {
     const headers = [
       'Sản phẩm',
@@ -340,16 +365,38 @@ export default function DanhSachSerial() {
                         <td>{item.activatedAt}</td>
                         <td>{item.warrantyUntil}</td>
                         <td className="serial-actions-cell">
-                          <button
-                            type="button"
-                            className="serial-view"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              openDetail(item.id);
-                            }}
-                          >
-                            XEM CHI TIẾT
-                          </button>
+                          <div className="serial-row-actions">
+                            <button
+                              type="button"
+                              className="serial-view"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                openDetail(item.id);
+                              }}
+                            >
+                              XEM CHI TIẾT
+                            </button>
+                            <button
+                              type="button"
+                              className="serial-view serial-view--edit"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setEditingSerial(item);
+                              }}
+                            >
+                              SỬA
+                            </button>
+                            <button
+                              type="button"
+                              className="serial-view serial-view--delete"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setDeletingSerial(item);
+                              }}
+                            >
+                              XÓA
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -368,6 +415,17 @@ export default function DanhSachSerial() {
           />
         </div>
       </div>
+
+      <SerialEditModal
+        serialItem={editingSerial}
+        onClose={() => setEditingSerial(null)}
+        onSave={handleSaveEdit}
+      />
+      <SerialDeleteModal
+        serialItem={deletingSerial}
+        onClose={() => setDeletingSerial(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </main>
   );
 }

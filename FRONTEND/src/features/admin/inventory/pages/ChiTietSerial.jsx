@@ -4,11 +4,14 @@ import AdminLink from '../../../../shared/components/ui/AdminLink';
 import { HiX } from 'react-icons/hi';
 import LoadingSpinner from '../../../../shared/components/ui/LoadingSpinner';
 import {
+  deleteSerialLocal,
   getSerialDetail,
   nextWarehouseStatus,
   SERIAL_STATUS_META,
+  updateSerialLocal,
   updateSerialStatus,
 } from '../api/serialApi';
+import { SerialDeleteModal, SerialEditModal } from '../components/SerialEditDeleteModals';
 import SerialTracePanel from '../recall/SerialTracePanel';
 import { withIdempotency } from '../../../../shared/services/mutationUtils';
 import './SerialPages.css';
@@ -148,6 +151,8 @@ export default function ChiTietSerial() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -271,6 +276,12 @@ export default function ChiTietSerial() {
             {canEdit && (
               <AdminPageAction variant="operation" icon="edit" onClick={openModal}>SỬA TRẠNG THÁI</AdminPageAction>
             )}
+            <AdminPageAction icon="edit" onClick={() => setEditModalOpen(true)}>
+              SỬA
+            </AdminPageAction>
+            <AdminPageAction variant="danger" icon="delete" onClick={() => setDeleteModalOpen(true)}>
+              XÓA
+            </AdminPageAction>
           </div>
         </div>
 
@@ -353,6 +364,30 @@ export default function ChiTietSerial() {
             </footer>
           </section>
         </div>
+      )}
+
+      {editModalOpen && (
+        <SerialEditModal
+          serialItem={serial}
+          onClose={() => setEditModalOpen(false)}
+          onSave={(patch) => {
+            const updated = updateSerialLocal(serial, patch);
+            setSerial(updated);
+            setEditModalOpen(false);
+          }}
+        />
+      )}
+
+      {deleteModalOpen && (
+        <SerialDeleteModal
+          serialItem={serial}
+          onClose={() => setDeleteModalOpen(false)}
+          onConfirm={() => {
+            deleteSerialLocal(serial);
+            setDeleteModalOpen(false);
+            navigate('/kho-hang/danh-sach-serial');
+          }}
+        />
       )}
     </main>
   );

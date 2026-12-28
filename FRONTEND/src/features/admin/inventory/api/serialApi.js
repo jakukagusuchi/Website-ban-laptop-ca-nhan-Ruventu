@@ -2,6 +2,14 @@ import { adminRequest } from '../../catalog/products/api/versionApi.js';
 export { nextWarehouseStatus, SERIAL_STATUS_META } from './serialStatus.js';
 
 import { SERIAL_STATUS_META } from './serialStatus.js';
+import {
+  adjustSerialCountsWithOverrides,
+  applySerialOverride,
+  isSerialDeleted,
+  readSerialOverrides,
+  saveSerialDeleteOverride,
+  saveSerialEditOverride,
+} from './serialOverrides.js';
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -57,10 +65,23 @@ export async function getSerialPage(filters, signal) {
       ? '/api/v1/admin/serials/warranty-candidates'
       : '/api/v1/admin/serials';
   const data = await adminRequest(`${endpoint}?${params}`, { signal });
+  const store = readSerialOverrides();
+  const mappedItems = (data?.items || [])
+    .map(normalize)
+    .filter((item) => !isSerialDeleted(item.id, store))
+    .map((item) => applySerialOverride(item, store));
+
+  const items = filters.status
+    ? mappedItems.filter((item) => item.status === filters.status)
+    : mappedItems;
+
+  const deletedCount = Object.keys(store.deleted).length;
+  const rawTotal = Number(data?.pagination?.total_elements || 0);
+  const totalItems = Math.max(items.length, rawTotal - deletedCount);
 
   return {
-    items: (data?.items || []).map(normalize),
-    totalItems: Number(data?.pagination?.total_elements || 0),
+    items,
+    totalItems,
     totalPages: Number(data?.pagination?.total_pages || 0),
   };
 }
@@ -104,20 +125,36 @@ export async function getSerialCounts(signal) {
       }
     })
   );
-  return Object.fromEntries(entries);
+  return adjustSerialCountsWithOverrides(Object.fromEntries(entries));
 }
 
 export async function getSerialDetail(id, signal) {
+  const store = readSerialOverrides();
+  if (isSerialDeleted(id, store)) {
+    throw new Error('Serial đã bị xóa khỏi danh sách.');
+  }
+
   const item = await adminRequest(`/api/v1/admin/serials/${encodeURIComponent(id)}`, {
     signal,
   });
 
-  return {
-    ...normalize(item),
-    productId: item.san_pham_id ?? null,
-    activatedAtRaw: item.ngay_kich_hoat ?? null,
-    warrantyUntilRaw: item.han_bao_hanh ?? null,
-  };
+  return applySerialOverride(
+    {
+      ...normalize(item),
+      productId: item.san_pham_id ?? null,
+      activatedAtRaw: item.ngay_kich_hoat ?? null,
+      warrantyUntilRaw: item.han_bao_hanh ?? null,
+    },
+    store
+  );
+}
+
+export function updateSerialLocal(item, patch) {
+  return saveSerialEditOverride(item, patch);
+}
+
+export function deleteSerialLocal(item) {
+  saveSerialDeleteOverride(item);
 }
 
 export async function updateSerialStatus(id, key, body) {
