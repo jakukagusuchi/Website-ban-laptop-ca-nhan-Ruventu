@@ -6,7 +6,7 @@ import { CircleHelp, Pencil, Ban, Search, RotateCcw } from 'lucide-react';
 import { useId, useEffect, useRef, useState } from 'react';
 import { readCurrentUser } from '../../../../auth/backendAuth';
 import { withIdempotency } from '../../../../shared/services/mutationUtils';
-import { changeSerial, serialBody, getHistory } from '../api/serialMaintenance';
+import { changeSerial, serialBody, getHistory, duplicateSerialError } from '../api/serialMaintenance';
 import './SerialMaintenance.css';
 
 function SerialLockHint({ item }) {
@@ -71,6 +71,8 @@ function SerialLockHint({ item }) {
 }
 
 export function SerialActions({ item, onRefresh, disabled }) {
+  const fieldId = useId();
+  const [invalid, setInvalid] = useState('');
   const dialog = useRef(null),
     attempt = useRef(null);
   const [mode, setMode] = useState(''),
@@ -86,13 +88,29 @@ export function SerialActions({ item, onRefresh, disabled }) {
     }
     setError('');
 
+    setInvalid('');
     setMode(action);
     dialog.current.showModal();
   }
   async function submit(e) {
     e.preventDefault();
     if (busy) return;
+    const fields = e.currentTarget.elements;
     const form = new FormData(e.currentTarget);
+    function warn(name, message) {
+      setInvalid(name);
+      setError(message);
+      fields.namedItem(name).focus();
+    }
+    if (rename) {
+      const next = form.get('next').trim();
+      if (!next) return warn('next', 'Vui lòng nhập mã serial mới.');
+      if (next.length > 100) return warn('next', 'Mã serial không được vượt quá 100 ký tự.');
+      if (next.toUpperCase() === code.trim().toUpperCase())
+        return warn('next', 'Mã serial mới phải khác mã hiện tại.');
+    }
+    if (!form.get('reason').trim()) return warn('reason', 'Vui lòng nhập lý do.');
+    setInvalid('');
     setBusy(true);
     setError('');
     try {
@@ -104,7 +122,9 @@ export function SerialActions({ item, onRefresh, disabled }) {
 
       onRefresh();
     } catch (err) {
-      if ([404, 409, 403].includes(err.status)) {
+      if (rename && duplicateSerialError(err)) {
+        warn('next', 'Mã serial này đã tồn tại hoặc đã bị hủy. Vui lòng nhập mã khác.');
+      } else if ([404, 409, 403].includes(err.status)) {
         dialog.current.close();
 
         onRefresh(err.message);
@@ -148,7 +168,9 @@ export function SerialActions({ item, onRefresh, disabled }) {
         }}
       >
         {mode && (
-          <form onSubmit={submit}>
+          <form noValidate onSubmit={submit} onInput={event => {
+            if (event.target.name === invalid) { setInvalid(''); setError(''); }
+          }}>
             <h2>{rename ? 'Sửa mã serial' : 'Hủy mã serial'}</h2>
             <label>
               Mã hiện tại
@@ -157,7 +179,9 @@ export function SerialActions({ item, onRefresh, disabled }) {
             {rename ? (
               <label>
                 Mã mới
-                <input required name="next" maxLength={100} />
+                <input required name="next" readOnly={busy} aria-invalid={invalid === 'next'}
+                  aria-describedby={invalid === 'next' ? fieldId : undefined} />
+                {invalid === 'next' && <span id={fieldId} role="alert">{error}</span>}
               </label>
             ) : (
               <p>
@@ -167,9 +191,11 @@ export function SerialActions({ item, onRefresh, disabled }) {
             )}
             <label>
               Lý do (bắt buộc)
-              <input name="reason" required maxLength={150} />
+              <input name="reason" required maxLength={150} readOnly={busy}
+                aria-invalid={invalid === 'reason'} aria-describedby={invalid === 'reason' ? fieldId : undefined} />
+              {invalid === 'reason' && <span id={fieldId} role="alert">{error}</span>}
             </label>
-            {error && <p role="alert">{error}</p>}
+            {error && !invalid && <p role="alert">{error}</p>}
             <footer>
               <button
                 type="button"

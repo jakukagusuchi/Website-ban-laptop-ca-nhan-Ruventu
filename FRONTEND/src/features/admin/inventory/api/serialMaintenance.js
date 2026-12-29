@@ -8,6 +8,9 @@ export function permissions(row) {
     cancelReason: row.ly_do_khong_the_xoa,
   };
 }
+export function duplicateSerialError(error) {
+  return error.status === 409 && /^Mã serial (đã tồn tại|bị trùng)/i.test(error.message);
+}
 export function serialBody(current, next, reason) {
   const validate = (value, max, label) => {
     if (!value.trim() || value.trim().length > max || /[\p{Cc}]/u.test(value))
