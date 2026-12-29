@@ -17,6 +17,12 @@ public class AdminPromotionVariantItemResponse {
 
   private Long id;
 
+  @JsonProperty("danh_muc_id")
+  private Long danhMucId;
+
+  @JsonProperty("thuong_hieu_id")
+  private Long thuongHieuId;
+
   @JsonProperty("san_pham_id")
   private Long sanPhamId;
 

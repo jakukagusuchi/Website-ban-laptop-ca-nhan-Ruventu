@@ -360,7 +360,7 @@ export default function ChiTietKhuyenMai() {
                         </span>
                     </div>
                     <p>
-                        {promo.name} <span className="w-text-divider">/</span> {promo.method} · {promo.target}
+                        {promo.name} <span className="w-text-divider">/</span> {promo.method} · {promo.target}{promo.scopeName && ` · ${promo.scopeName}`}
                     </p>
                 </div>
 
@@ -464,7 +464,7 @@ export default function ChiTietKhuyenMai() {
                                                     {promo.method}
                                                 </span>
                                             )],
-                                            ['Phạm vi áp dụng', <span className="promo-target-tag">{promo.target}</span>],
+                                            ['Phạm vi áp dụng', <span className="promo-target-tag">{promo.target}{promo.scopeName && ` · ${promo.scopeName}`}</span>],
                                             ['Cờ quản lý', (
                                                 <span className={`status-pill status-pill--${promo.savedStatus === 0 ? 'paused' : 'active'}`}>
                                                     {promo.savedStatus === 0 ? '⏸ Tạm dừng (0)' : '● Đang bật (1)'}
@@ -614,15 +614,15 @@ export default function ChiTietKhuyenMai() {
                                 <WarrantyPanel
                                     title="CẤU HÌNH ƯU ĐÃI ĐANG ĐƯỢC LƯU"
                                     note={isGiftMethod
-                                        ? 'Một đơn đủ điều kiện nhận một bộ quà gồm tất cả dòng tặng; mọi điều kiện mua theo phiên bản phải thỏa mãn. Lịch sử đơn dùng snapshot riêng, không tính lại theo cấu hình này.'
-                                        : 'Áp dụng chiết khấu tự động cho đơn hàng thỏa mãn điều kiện mua; lịch sử đơn áp dụng snapshot riêng.'}
+                                        ? 'Một đơn đủ điều kiện nhận một bộ quà. Khách cần mua đủ số lượng của từng phiên bản đã chọn.'
+                                        : 'Chỉ hàng thuộc phạm vi đã chọn được tính vào điều kiện mua. Đơn đã chốt giữ nguyên mức ưu đãi tại thời điểm bán.'}
                                 >
                                     <WarrantyFields
                                         fields={[
                                             ['Phương thức', promo.method],
                                             ['Loại chiết khấu', isGiftMethod ? 'Không cấu hình' : (promo.discountType || 'Không cấu hình')],
-                                            ['Phạm vi', promo.target],
-                                            ['Ưu đãi', isGiftMethod ? 'TẶNG BỘ QUÀ' : (promo.discountValue != null ? (Number(promo.discountValue) <= 100 && promo.discountType?.includes('phần trăm') ? `GIẢM ${promo.discountValue}%` : `GIẢM ${Number(promo.discountValue).toLocaleString('vi-VN')} đ`) : 'GIẢM TIỀN')],
+                                            ['Phạm vi', [promo.target, promo.scopeName].filter(Boolean).join(' · ')],
+                                            ['Ưu đãi', isGiftMethod ? 'TẶNG BỘ QUÀ' : (promo.discountValue != null ? (promo.discountKind === 'PERCENT' ? `GIẢM ${promo.discountValue}%` : `GIẢM ${Number(promo.discountValue).toLocaleString('vi-VN')} đ`) : 'GIẢM TIỀN')],
                                             ['Mức giảm tối đa', promo.maxDiscount ? formatMoney(promo.maxDiscount) : 'Không cấu hình'],
                                             ['Giá trị hàng tối thiểu', promo.minOrderValue ? formatMoney(promo.minOrderValue) : 'Không cấu hình'],
                                             ['Số lượng mua tối thiểu', promo.minQuantity ? promo.minQuantity : 'Không cấu hình'],
@@ -633,42 +633,46 @@ export default function ChiTietKhuyenMai() {
                                 </WarrantyPanel>
 
                                 {/* Bảng phiên bản mua / áp dụng */}
-                                <WarrantyPanel
-                                    title="PHIÊN BẢN MUA / ÁP DỤNG"
-                                    note="Danh sách phiên bản sản phẩm khách hàng cần mua để kích hoạt ưu đãi."
-                                >
-                                    <WarrantyTable
-                                        columns={['SẢN PHẨM / PHIÊN BẢN', 'SKU / MÃ VẠCH', 'SỐ LƯỢNG MUA']}
-                                        rows={buyProducts.map(p => [
-                                            <div key={p.sku || p.name}>
-                                                <strong>{p.name}</strong>
-                                                <div className="w-reference-tag">{p.version}</div>
-                                            </div>,
-                                            p.sku || p.code || '—',
-                                            p.reqQuantity || p.quantity || 1
-                                        ])}
-                                        empty="Không có dòng mua theo phiên bản trong cấu hình trả về."
-                                    />
-                                </WarrantyPanel>
+                                {promo.raw.doi_tuong_khuyen_mai === 'TUNG_SAN_PHAM' && (
+                                    <WarrantyPanel
+                                        title="PHIÊN BẢN MUA / ÁP DỤNG"
+                                        note="Danh sách phiên bản sản phẩm khách hàng cần mua để kích hoạt ưu đãi."
+                                    >
+                                        <WarrantyTable
+                                            columns={['SẢN PHẨM / PHIÊN BẢN', 'SKU / MÃ VẠCH', 'SỐ LƯỢNG MUA']}
+                                            rows={buyProducts.map(p => [
+                                                <div key={p.sku || p.name}>
+                                                    <strong>{p.name}</strong>
+                                                    <div className="w-reference-tag">{p.version}</div>
+                                                </div>,
+                                                p.sku || p.code || '—',
+                                                p.reqQuantity || p.quantity || 1
+                                            ])}
+                                            empty="Không có dòng mua theo phiên bản trong cấu hình trả về."
+                                        />
+                                    </WarrantyPanel>
+                                )}
 
                                 {/* Bảng quà tặng nếu có */}
-                                <WarrantyPanel
-                                    title="BỘ QUÀ CẤU HÌNH"
-                                    note="Danh sách sản phẩm quà tặng được tặng kèm khi đơn thỏa mãn điều kiện."
-                                >
-                                    <WarrantyTable
-                                        columns={['SẢN PHẨM / PHIÊN BẢN', 'SKU / MÃ VẠCH', 'SỐ LƯỢNG TẶNG']}
-                                        rows={giftProducts.map(p => [
-                                            <div key={p.sku || p.name}>
-                                                <strong>{p.name}</strong>
-                                                <div className="w-reference-tag">{p.version}</div>
-                                            </div>,
-                                            p.sku || p.code || '—',
-                                            p.giftQuantity || p.quantity || 1
-                                        ])}
-                                        empty="Không có sản phẩm tặng trong cấu hình."
-                                    />
-                                </WarrantyPanel>
+                                {isGiftMethod && (
+                                    <WarrantyPanel
+                                        title="BỘ QUÀ CẤU HÌNH"
+                                        note="Danh sách sản phẩm quà tặng được tặng kèm khi đơn thỏa mãn điều kiện."
+                                    >
+                                        <WarrantyTable
+                                            columns={['SẢN PHẨM / PHIÊN BẢN', 'SKU / MÃ VẠCH', 'SỐ LƯỢNG TẶNG']}
+                                            rows={giftProducts.map(p => [
+                                                <div key={p.sku || p.name}>
+                                                    <strong>{p.name}</strong>
+                                                    <div className="w-reference-tag">{p.version}</div>
+                                                </div>,
+                                                p.sku || p.code || '—',
+                                                p.giftQuantity || p.quantity || 1
+                                            ])}
+                                            empty="Không có sản phẩm tặng trong cấu hình."
+                                        />
+                                    </WarrantyPanel>
+                                )}
                             </>
                         )}
 

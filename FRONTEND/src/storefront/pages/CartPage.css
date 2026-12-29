@@ -431,3 +431,10 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.coupon-box .cart-voucher-error {
+  margin: 8px 0 0;
+  color: #b91c1c;
+  font-size: 14px;
+  line-height: 1.4;
+}

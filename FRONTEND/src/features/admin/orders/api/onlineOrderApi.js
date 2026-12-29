@@ -145,7 +145,7 @@ export function buildPosCheckoutBody(
   order,
   options,
   preview,
-  paymentDate = new Date().toISOString()
+  paymentDate
 ) {
   const cash = order.paymentMethod === 'cash';
   const usedSerialIds = new Set();
@@ -195,7 +195,8 @@ export function buildPosCheckoutBody(
         card: 'THE',
       }[order.paymentMethod],
       ...(cash ? { tien_khach_dua: order.paid } : { so_tien_da_nhan: order.paid }),
-      ngay_thanh_toan: paymentDate,
+      // Nếu không chỉ định ngày, POS dùng thời điểm BE ghi nhận giao dịch.
+      ...(paymentDate == null ? {} : { ngay_thanh_toan: paymentDate }),
       ma_giao_dich: cash ? null : order.transactionCode?.trim() || null,
       xac_nhan_da_nhan_tien: Boolean(order.paymentReceived),
     },

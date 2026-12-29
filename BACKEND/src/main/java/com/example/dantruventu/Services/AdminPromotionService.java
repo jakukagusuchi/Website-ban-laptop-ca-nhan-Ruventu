@@ -4,6 +4,7 @@ import com.example.dantruventu.Config.SalesProperties;
 import com.example.dantruventu.DTO.Request.promotion.AdminPromotionCreateRequest;
 import com.example.dantruventu.DTO.Request.promotion.AdminPromotionStatusRequest;
 import com.example.dantruventu.DTO.Response.PaginationResponse;
+import com.example.dantruventu.DTO.Response.promotion.AdminPromotionCriteria;
 import com.example.dantruventu.DTO.Response.promotion.AdminPromotionDeleteResponse;
 import com.example.dantruventu.DTO.Response.promotion.AdminPromotionDetailLineResponse;
 import com.example.dantruventu.DTO.Response.promotion.AdminPromotionDetailResponse;
@@ -15,14 +16,19 @@ import com.example.dantruventu.DTO.Response.promotion.AdminPromotionStatusRespon
 import com.example.dantruventu.DTO.Response.promotion.AdminPromotionVariantItemResponse;
 import com.example.dantruventu.DTO.Response.promotion.AdminPromotionVariantListResponse;
 import com.example.dantruventu.Entity.ChiTietKhuyenMai;
+import com.example.dantruventu.Entity.DanhMuc;
 import com.example.dantruventu.Entity.KhuyenMai;
 import com.example.dantruventu.Entity.PhienBanSanPham;
+import com.example.dantruventu.Entity.ThuongHieu;
 import com.example.dantruventu.Enum.DoiTuongKhuyenMai;
 import com.example.dantruventu.Enum.LoaiApDungKhuyenMai;
+import com.example.dantruventu.Enum.LoaiChietKhau;
 import com.example.dantruventu.Enum.PhuongThucKhuyenMai;
 import com.example.dantruventu.Enum.TrangThaiCoBanEnum;
 import com.example.dantruventu.Error.AppException;
 import com.example.dantruventu.Error.ErrorCode;
+import com.example.dantruventu.Repository.DanhMucRepository;
+import com.example.dantruventu.Repository.ThuongHieuRepository;
 import com.example.dantruventu.Repository.product.PhienBanSanPhamRepository;
 import com.example.dantruventu.Repository.promotion.AdminPromotionDetailRepository;
 import com.example.dantruventu.Repository.promotion.AdminPromotionRepository;
@@ -38,6 +44,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -59,6 +66,8 @@ public class AdminPromotionService {
   private final AdminPromotionDetailRepository adminPromotionDetailRepository;
   private final PhienBanSanPhamRepository variantRepository;
   private final SalesProperties salesProperties;
+  private final DanhMucRepository categories;
+  private final ThuongHieuRepository brands;
 
   @Transactional
   public AdminPromotionMutationResponse createPromotion(AdminPromotionCreateRequest request) {
@@ -68,11 +77,11 @@ public class AdminPromotionService {
             .toUpperCase(Locale.ROOT);
     String name = requireText(request.getTenChuongTrinh(), "Tên chương trình không được để trống");
 
-    if (code.length() > 255) {
-      throw invalid("Mã chương trình tối đa 255 ký tự");
+    if (code.length() > 50) {
+      throw invalid("Mã chương trình tối đa 50 ký tự");
     }
-    if (name.length() > 255) {
-      throw invalid("Tên chương trình tối đa 255 ký tự");
+    if (name.length() > 150) {
+      throw invalid("Tên chương trình tối đa 150 ký tự");
     }
 
     Integer usageLimit = request.getSoLuongApDung();
@@ -95,11 +104,7 @@ public class AdminPromotionService {
 
     List<AdminPromotionCreateRequest.PromotionLine> requestedLines = request.getChiTietKhuyenMai();
 
-    validateConfiguration(
-        request.getPhuongThucKhuyenMai(),
-        request.getDoiTuongKhuyenMai(),
-        request.getGiaTriKhuyenMai(),
-        requestedLines);
+    var criteria = validateConfiguration(request, null);
 
     Map<Long, PhienBanSanPham> variants = loadActiveVariants(requestedLines);
 
@@ -122,11 +127,8 @@ public class AdminPromotionService {
             .trangThai(TrangThaiCoBanEnum.HOAT_DONG)
             .build();
 
-    try {
-      promotion = adminPromotionRepository.saveAndFlush(promotion);
-    } catch (DataIntegrityViolationException exception) {
-      throw conflict("Mã chương trình đã tồn tại");
-    }
+    criteria.applyTo(promotion);
+    promotion = savePromotion(promotion);
 
     List<ChiTietKhuyenMai> details = new ArrayList<>();
     for (AdminPromotionCreateRequest.PromotionLine line : requestedLines) {
@@ -164,11 +166,11 @@ public class AdminPromotionService {
             .toUpperCase(Locale.ROOT);
     String name = requireText(request.getTenChuongTrinh(), "Tên chương trình không được để trống");
 
-    if (code.length() > 255) {
-      throw invalid("Mã chương trình tối đa 255 ký tự");
+    if (code.length() > 50) {
+      throw invalid("Mã chương trình tối đa 50 ký tự");
     }
-    if (name.length() > 255) {
-      throw invalid("Tên chương trình tối đa 255 ký tự");
+    if (name.length() > 150) {
+      throw invalid("Tên chương trình tối đa 150 ký tự");
     }
 
     Integer usageLimit = request.getSoLuongApDung();
@@ -190,11 +192,7 @@ public class AdminPromotionService {
     }
 
     List<AdminPromotionCreateRequest.PromotionLine> requestedLines = request.getChiTietKhuyenMai();
-    validateConfiguration(
-        request.getPhuongThucKhuyenMai(),
-        request.getDoiTuongKhuyenMai(),
-        request.getGiaTriKhuyenMai(),
-        requestedLines);
+    var criteria = validateConfiguration(request, promotion);
 
     int used = promotion.getSoLuongDaDung() == null ? 0 : promotion.getSoLuongDaDung();
     if (used < 0) {
@@ -208,14 +206,20 @@ public class AdminPromotionService {
       throw conflict("Mã chương trình đã tồn tại");
     }
 
-    if (used > 0
-        && configurationChanged(promotion, existingDetails, code, start, request, requestedLines)) {
+    boolean changed =
+        !criteria.matches(promotion)
+            || configurationChanged(
+                promotion, existingDetails, code, start, request, requestedLines);
+    if (used > 0 && changed) {
       throw conflict(
-          "Khuyến mại đã được sử dụng, không thể sửa mã, giá trị " + "hoặc cấu hình sản phẩm");
+          "Khuyến mại đã được sử dụng, không thể sửa mã, giá trị " + "hoặc điều kiện áp dụng");
     }
 
     Map<Long, PhienBanSanPham> variants = loadActiveVariants(requestedLines);
 
+    if (changed) {
+      promotion.setPhienBanCauHinh(promotion.getPhienBanCauHinh() + 1);
+    }
     promotion.setMaChuongTrinh(code);
     promotion.setTenChuongTrinh(name);
     promotion.setPhuongThucKhuyenMai(request.getPhuongThucKhuyenMai());
@@ -226,14 +230,11 @@ public class AdminPromotionService {
     promotion.setNgayBatDau(start);
     promotion.setNgayKetThuc(end);
 
-    try {
-      promotion = adminPromotionRepository.saveAndFlush(promotion);
-    } catch (DataIntegrityViolationException exception) {
-      throw conflict("Mã chương trình đã tồn tại");
-    }
+    criteria.applyTo(promotion);
+    promotion = savePromotion(promotion);
 
     List<ChiTietKhuyenMai> responseDetails = existingDetails;
-    if (used == 0) {
+    if (used == 0 && changed) {
       if (!existingDetails.isEmpty()) {
         adminPromotionDetailRepository.deleteAll(existingDetails);
         adminPromotionDetailRepository.flush();
@@ -366,6 +367,14 @@ public class AdminPromotionService {
                         AdminPromotionVariantItemResponse.builder()
                             .id(variant.getId())
                             .sanPhamId(variant.getSanPham().getId())
+                            .danhMucId(
+                                variant.getSanPham().getDanhMuc() == null
+                                    ? null
+                                    : variant.getSanPham().getDanhMuc().getId())
+                            .thuongHieuId(
+                                variant.getSanPham().getThuongHieu() == null
+                                    ? null
+                                    : variant.getSanPham().getThuongHieu().getId())
                             .maSanPham(variant.getSanPham().getMaSanPham())
                             .tenSanPham(variant.getSanPham().getTenSanPham())
                             .tenPhienBan(variant.getTenPhienBan())
@@ -415,7 +424,105 @@ public class AdminPromotionService {
         .build();
   }
 
-  private void validateConfiguration(
+  private KhuyenMai savePromotion(KhuyenMai promotion) {
+    try {
+      return adminPromotionRepository.saveAndFlush(promotion);
+    } catch (DataIntegrityViolationException exception) {
+      if (exception.getMostSpecificCause() instanceof java.sql.SQLException sql
+          && sql.getErrorCode() == 1062) {
+        throw conflict("Mã chương trình đã tồn tại");
+      }
+      throw exception;
+    }
+  }
+
+  private record Criteria(
+      LoaiChietKhau kind,
+      BigDecimal cap,
+      BigDecimal minimum,
+      int quantity,
+      DanhMuc category,
+      ThuongHieu brand) {
+    void applyTo(KhuyenMai promotion) {
+      promotion.setLoaiChietKhau(kind);
+      promotion.setMucGiamToiDa(cap);
+      promotion.setGiaTriHangToiThieu(minimum);
+      promotion.setSoLuongMuaToiThieu(quantity);
+      promotion.setDanhMuc(category);
+      promotion.setThuongHieu(brand);
+    }
+
+    boolean matches(KhuyenMai promotion) {
+      return kind == promotion.getLoaiChietKhau()
+          && sameMoney(cap, promotion.getMucGiamToiDa())
+          && sameMoney(minimum, promotion.getGiaTriHangToiThieu())
+          && Objects.equals(quantity, promotion.getSoLuongMuaToiThieu())
+          && Objects.equals(
+              category == null ? null : category.getId(),
+              promotion.getDanhMuc() == null ? null : promotion.getDanhMuc().getId())
+          && Objects.equals(
+              brand == null ? null : brand.getId(),
+              promotion.getThuongHieu() == null ? null : promotion.getThuongHieu().getId());
+    }
+  }
+
+  private Criteria validateConfiguration(AdminPromotionCreateRequest request, KhuyenMai current) {
+    var method = request.getPhuongThucKhuyenMai();
+    var target = request.getDoiTuongKhuyenMai();
+    var discountValue = request.getGiaTriKhuyenMai();
+    var lines = request.getChiTietKhuyenMai();
+    var kind = request.getLoaiChietKhau();
+    var cap = request.getMucGiamToiDa();
+    var minimum = request.getGiaTriHangToiThieu();
+    var minUnits = request.getSoLuongMuaToiThieu();
+    boolean discount = method == PhuongThucKhuyenMai.CHIET_KHAU;
+    // Các client cũ chỉ gửi số tiền. Khi sửa, giữ nguyên cấu hình đã lưu.
+    if (discount && kind == null) {
+      kind = current == null ? LoaiChietKhau.SO_TIEN : current.getLoaiChietKhau();
+      if (kind == null) throw invalid("Vui lòng chọn loại chiết khấu");
+      if (current != null && cap == null) cap = current.getMucGiamToiDa();
+    }
+    if (minimum == null)
+      minimum = current == null ? BigDecimal.ZERO : current.getGiaTriHangToiThieu();
+    int quantity;
+    try {
+      quantity =
+          minUnits == null
+              ? (current == null ? 0 : current.getSoLuongMuaToiThieu())
+              : minUnits.intValueExact();
+    } catch (ArithmeticException ex) {
+      throw invalid("Số lượng mua tối thiểu phải là số nguyên hợp lệ");
+    }
+    if (quantity < 0 || minimum.signum() < 0) throw invalid("Ngưỡng mua tối thiểu không được âm");
+    if (!discount && kind != null) throw invalid("Quà tặng không nhận loại chiết khấu");
+    if (kind == LoaiChietKhau.PHAN_TRAM
+        && discountValue != null
+        && discountValue.compareTo(BigDecimal.valueOf(100)) > 0)
+      throw invalid("Tỷ lệ giảm không được vượt quá 100%");
+    if (cap != null && (kind != LoaiChietKhau.PHAN_TRAM || cap.signum() <= 0))
+      throw invalid("Mức giảm tối đa phải dương và chỉ dùng cho chiết khấu phần trăm");
+    if ((target == DoiTuongKhuyenMai.DANH_MUC) != (request.getDanhMucId() != null)
+        || (target == DoiTuongKhuyenMai.THUONG_HIEU) != (request.getThuongHieuId() != null))
+      throw invalid("Danh mục hoặc thương hiệu không khớp với phạm vi áp dụng");
+    var category =
+        request.getDanhMucId() == null
+            ? null
+            : categories
+                .findById(request.getDanhMucId())
+                .filter(c -> c.getTrangThai() == TrangThaiCoBanEnum.HOAT_DONG)
+                .orElseThrow(() -> invalid("Danh mục không tồn tại hoặc đã ngừng hoạt động"));
+    var brand =
+        request.getThuongHieuId() == null
+            ? null
+            : brands
+                .findById(request.getThuongHieuId())
+                .filter(b -> b.getTrangThai() == TrangThaiCoBanEnum.HOAT_DONG)
+                .orElseThrow(() -> invalid("Thương hiệu không tồn tại hoặc đã ngừng hoạt động"));
+    validateLines(method, target, discountValue, lines);
+    return new Criteria(kind, cap, minimum, quantity, category, brand);
+  }
+
+  private void validateLines(
       PhuongThucKhuyenMai method,
       DoiTuongKhuyenMai target,
       BigDecimal discountValue,
@@ -461,12 +568,14 @@ public class AdminPromotionService {
 
     if (method == PhuongThucKhuyenMai.CHIET_KHAU) {
       if (discountValue == null || discountValue.signum() <= 0) {
-        throw invalid("Khuyến mại chiết khấu yêu cầu giá trị tiền dương");
+        throw invalid("Khuyến mại chiết khấu yêu cầu giá trị dương");
       }
 
-      if (target == DoiTuongKhuyenMai.TONG_DON) {
+      if (target == DoiTuongKhuyenMai.TONG_DON
+          || target == DoiTuongKhuyenMai.DANH_MUC
+          || target == DoiTuongKhuyenMai.THUONG_HIEU) {
         if (!lines.isEmpty()) {
-          throw invalid("Khuyến mại toàn đơn không nhận chi tiết sản phẩm");
+          throw invalid("Phạm vi này không nhận chi tiết phiên bản");
         }
         return;
       }
@@ -536,7 +645,7 @@ public class AdminPromotionService {
         || !existingSignatures.equals(requestedSignatures);
   }
 
-  private boolean sameMoney(BigDecimal first, BigDecimal second) {
+  private static boolean sameMoney(BigDecimal first, BigDecimal second) {
     if (first == null || second == null) {
       return first == null && second == null;
     }
@@ -574,6 +683,21 @@ public class AdminPromotionService {
     return variants;
   }
 
+  private AdminPromotionCriteria criteriaResponse(KhuyenMai promotion) {
+    var category = promotion.getDanhMuc();
+    var brand = promotion.getThuongHieu();
+    return new AdminPromotionCriteria(
+        promotion.getLoaiChietKhau(),
+        promotion.getMucGiamToiDa(),
+        promotion.getGiaTriHangToiThieu(),
+        promotion.getSoLuongMuaToiThieu(),
+        category == null ? null : category.getId(),
+        category == null ? null : category.getTenDanhMuc(),
+        brand == null ? null : brand.getId(),
+        brand == null ? null : brand.getTenThuongHieu(),
+        promotion.getPhienBanCauHinh());
+  }
+
   private AdminPromotionMutationResponse toMutationResponse(
       KhuyenMai promotion, List<ChiTietKhuyenMai> details) {
 
@@ -590,6 +714,7 @@ public class AdminPromotionService {
         .tenChuongTrinh(promotion.getTenChuongTrinh())
         .phuongThucKhuyenMai(promotion.getPhuongThucKhuyenMai())
         .doiTuongKhuyenMai(promotion.getDoiTuongKhuyenMai())
+        .criteria(criteriaResponse(promotion))
         .soLuongApDung(promotion.getSoLuongApDung())
         .soLuongDaDung(used)
         .soLuongConLai(remaining)
@@ -633,6 +758,7 @@ public class AdminPromotionService {
         .tenChuongTrinh(promotion.getTenChuongTrinh())
         .phuongThucKhuyenMai(promotion.getPhuongThucKhuyenMai())
         .doiTuongKhuyenMai(promotion.getDoiTuongKhuyenMai())
+        .criteria(criteriaResponse(promotion))
         .soLuongApDung(promotion.getSoLuongApDung())
         .soLuongDaDung(used)
         .soLuongConLai(remaining)
@@ -681,11 +807,13 @@ public class AdminPromotionService {
             : Math.max(0, promotion.getSoLuongApDung() - used);
 
     return AdminPromotionListItemResponse.builder()
+        .giaTriKhuyenMai(promotion.getGiaTriKhuyenMai())
         .id(promotion.getId())
         .maChuongTrinh(promotion.getMaChuongTrinh())
         .tenChuongTrinh(promotion.getTenChuongTrinh())
         .phuongThucKhuyenMai(promotion.getPhuongThucKhuyenMai())
         .doiTuongKhuyenMai(promotion.getDoiTuongKhuyenMai())
+        .criteria(criteriaResponse(promotion))
         .soLuongApDung(promotion.getSoLuongApDung())
         .soLuongDaDung(used)
         .soLuongConLai(remaining)

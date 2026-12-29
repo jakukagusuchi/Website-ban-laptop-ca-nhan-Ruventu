@@ -244,8 +244,7 @@ public final class AdminSalesRequest {
     @JsonProperty("so_tien_da_nhan")
     private BigDecimal soTienDaNhan;
 
-    @NotNull
-    @PastOrPresent
+    @PastOrPresent(message = "Ngày thanh toán không được nằm trong tương lai")
     @JsonProperty("ngay_thanh_toan")
     private OffsetDateTime ngayThanhToan;
 

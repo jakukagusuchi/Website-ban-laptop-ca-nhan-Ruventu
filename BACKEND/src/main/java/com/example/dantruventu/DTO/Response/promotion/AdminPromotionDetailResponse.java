@@ -3,6 +3,7 @@ package com.example.dantruventu.DTO.Response.promotion;
 import com.example.dantruventu.Enum.DoiTuongKhuyenMai;
 import com.example.dantruventu.Enum.PhuongThucKhuyenMai;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -20,6 +21,8 @@ import lombok.Setter;
 public class AdminPromotionDetailResponse {
 
   private Long id;
+
+  @JsonUnwrapped private AdminPromotionCriteria criteria;
 
   @JsonProperty("ma_chuong_trinh")
   private String maChuongTrinh;

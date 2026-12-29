@@ -129,6 +129,16 @@ class FixedVatSalesCalculationTest {
 
   @Test
   void mixedExistingZeroAndTenPercentProductsBothUseEight() {
+    var request = mixedOrder();
+    var data = service.calculate(request, LoaiDonHang.ONLINE, false).data();
+    money("20108000", data.getTongThanhToan());
+    money("1489481", data.getTongTienVat());
+    assertTrue(
+        data.getSanPham().stream()
+            .allMatch(row -> row.thueVat().compareTo(new BigDecimal("8")) == 0));
+  }
+
+  private AdminSalesRequest.Preview mixedOrder() {
     var secondProduct =
         SanPham.builder()
             .id(3L)
@@ -161,12 +171,40 @@ class FixedVatSalesCalculationTest {
     line.setPhienBanId(4L);
     line.setSoLuong(1);
     request.setSanPham(List.of(request.getSanPham().getFirst(), line));
-    var data = service.calculate(request, LoaiDonHang.ONLINE, false).data();
-    money("20108000", data.getTongThanhToan());
-    money("1489481", data.getTongTienVat());
-    assertTrue(
-        data.getSanPham().stream()
-            .allMatch(row -> row.thueVat().compareTo(new BigDecimal("8")) == 0));
+    return request;
+  }
+
+  @ParameterizedTest
+  @CsvSource({"ONLINE,THUONG_HIEU", "TAI_QUAY,DANH_MUC"})
+  void promotionCountsOnlyMatchingLaptops(LoaiDonHang channel, DoiTuongKhuyenMai scope) {
+    var promo = voucher(LoaiChietKhau.PHAN_TRAM, "10");
+    var brand = ThuongHieu.builder().id(7L).build();
+    var root = DanhMuc.builder().id(8L).build();
+    product.setThuongHieu(brand);
+    product.setDanhMuc(DanhMuc.builder().id(9L).danhMucCha(root).build());
+    promo.setDoiTuongKhuyenMai(scope);
+    if (scope == DoiTuongKhuyenMai.DANH_MUC) promo.setDanhMuc(root);
+    else promo.setThuongHieu(brand);
+    promo.setSoLuongMuaToiThieu(2);
+    promo.setGiaTriHangToiThieu(BigDecimal.valueOf(20000000));
+    promo.setMucGiamToiDa(BigDecimal.valueOf(1500000));
+    var request = mixedOrder();
+    request.setMaChuongTrinh("TEST");
+    // One qualifying laptop worth 20M plus one other item cannot meet the quantity.
+    assertThrows(
+        com.example.dantruventu.Error.AppException.class,
+        () -> service.calculate(request, channel, false));
+    request.getSanPham().getFirst().setSoLuong(2);
+    variant.setGiaBanLe(BigDecimal.valueOf(9999999));
+    assertThrows(
+        com.example.dantruventu.Error.AppException.class,
+        () -> service.calculate(request, channel, false));
+    variant.setGiaBanLe(BigDecimal.valueOf(10000000));
+    var data = service.calculate(request, channel, false).data();
+    money("1500000", data.getTienGiamDaGomVat());
+    money("18608000", data.getTongThanhToan());
+    promo.setMucGiamToiDa(null);
+    money("2000000", service.calculate(request, channel, false).data().getTienGiamDaGomVat());
   }
 
   @Test
@@ -522,7 +560,7 @@ class FixedVatSalesCalculationTest {
   @SuppressWarnings("unchecked")
   void quotePublishesExactSavingsAndStillRejectsPriceChanges() {
     variant.setGiaBanLe(new BigDecimal("2000000"));
-    voucher(LoaiChietKhau.SO_TIEN, "150000");
+    var promotion = voucher(LoaiChietKhau.SO_TIEN, "150000");
     when(entityManager.find(PhienBanSanPham.class, 2L)).thenReturn(variant);
     var request = request(2);
     request.setMaChuongTrinh("TEST");
@@ -547,6 +585,13 @@ class FixedVatSalesCalculationTest {
         () ->
             quotes.require(
                 data.getMaXacNhanGia(), "USER:1", SalesQuoteService.ADMIN_CREATE, request, plan));
+    promotion.setPhienBanCauHinh(2);
+    assertThrows(
+        com.example.dantruventu.Error.AppException.class,
+        () ->
+            quotes.require(
+                data.getMaXacNhanGia(), "USER:1", SalesQuoteService.ADMIN_CREATE, request, plan));
+    promotion.setPhienBanCauHinh(1);
     variant.setGiaBanLe(new BigDecimal("3000000"));
     assertThrows(
         com.example.dantruventu.Error.AppException.class,

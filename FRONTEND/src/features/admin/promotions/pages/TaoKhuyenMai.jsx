@@ -3,25 +3,11 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { createPromotion, getPromotionVariants } from '../api/promotionApi.js';
-import { createPromotionBody } from '../promotionModel.js';
+import { createPromotionBody, promotionErrors, promotionCatalog } from '../promotionModel.js';
 import { getAllCategories } from '../../catalog/categories/api/categoryApi.js';
 import { getAllBrands } from '../../catalog/brands/api/brandApi.js';
-import { seedProductCategories } from '../../../../data/productCategories.js';
 import './TaoKhuyenMai.css';
 import { FormDropdown } from "../../../../shared/components/ui/FilterDropdown";
-
-const FALLBACK_BRANDS = [
-    { id: 1, name: 'ASUS' },
-    { id: 2, name: 'MSI' },
-    { id: 3, name: 'Gigabyte' },
-    { id: 4, name: 'Corsair' },
-    { id: 5, name: 'Logitech' },
-    { id: 6, name: 'Razer' },
-    { id: 7, name: 'Intel' },
-    { id: 8, name: 'AMD' },
-    { id: 9, name: 'Kingston' },
-    { id: 10, name: 'Samsung' }
-];
 
 function buildCategoryHierarchy(rawCategories) {
     if (!rawCategories || rawCategories.length === 0) return [];
@@ -106,8 +92,8 @@ export default function TaoKhuyenMai() {
 
     // 03 / PHẠM VI & ĐIỀU KIỆN
     const [scope, setScope] = useState('TOAN_DON'); // 'TOAN_DON' | 'PHIEN_BAN' | 'DANH_MUC' | 'THUONG_HIEU'
-    const minOrderValue = '0';
-    const minQuantity = '0';
+    const [minOrderValue, setMinOrderValue] = useState('0');
+    const [minQuantity, setMinQuantity] = useState('0');
 
     // Variants for BUY (SẢN PHẨM CẦN MUA / PHIÊN BẢN ÁP DỤNG)
     const [selectedBuyVariantIds, setSelectedBuyVariantIds] = useState([]);
@@ -145,55 +131,39 @@ export default function TaoKhuyenMai() {
     const [errors, setErrors] = useState({});
     const [saving, setSaving] = useState(false);
 
-    // Fetch categories and brands on load
-    useEffect(() => {
-        let active = true;
-        getAllCategories()
-            .then(data => {
-                if (active && data && data.length > 0) {
-                    setCategoriesList(buildCategoryHierarchy(data));
-                } else if (active) {
-                    setCategoriesList(buildCategoryHierarchy(seedProductCategories));
-                }
-            })
-            .catch(() => {
-                if (active) {
-                    setCategoriesList(buildCategoryHierarchy(seedProductCategories));
-                }
-            });
-
-        getAllBrands()
-            .then(data => {
-                if (active && data && data.length > 0) {
-                    setBrandsList(data);
-                } else if (active) {
-                    setBrandsList(FALLBACK_BRANDS);
-                }
-            })
-            .catch(() => {
-                if (active) {
-                    setBrandsList(FALLBACK_BRANDS);
-                }
-            });
-
-        return () => { active = false; };
-    }, []);
-
+    const [reload, setReload] = useState(0);
+    const [catalogStatus, setCatalogStatus] = useState('loading');
     useEffect(() => {
         const controller = new AbortController();
-        getPromotionVariants('', controller.signal)
-            .then(list => {
+        Promise.all([getAllCategories(), getAllBrands(), getPromotionVariants('', controller.signal)])
+            .then(data => {
                 if (controller.signal.aborted) return;
-                setVariantsList(list);
-                setVariantsCache(Object.fromEntries(list.map(item => [item.id, item])));
+                const { categories, brands, variants } = promotionCatalog(...data);
+                setCategoriesList(buildCategoryHierarchy(categories));
+                setBrandsList(brands);
+                setVariantsList(variants);
+                setVariantsCache(Object.fromEntries(variants.map(item => [item.id, item])));
+                setCatalogStatus(variants.length ? 'ready' : 'empty');
             })
-            .catch(error => {
-                if (!controller.signal.aborted) {
-                    setErrors(previous => ({ ...previous, save: error.message || 'Không tải được phiên bản sản phẩm.' }));
-                }
+            .catch(() => {
+                if (!controller.signal.aborted) setCatalogStatus('error');
             });
         return () => controller.abort();
-    }, []);
+    }, [reload]);
+
+    const changeScope = next => {
+        if (scope === next) return;
+        setScope(next);
+        setIsBuyPickerOpen(false);
+        setBuySearchQuery('');
+        setBuyFilterCat('');
+        setBuyFilterBrand('');
+        setSelectedBrand('');
+        setSelectedCategory('');
+        setSelectedBuyVariantIds([]);
+        setBuyVariantQuantities({});
+        setErrors({});
+    };
 
     const generateCode = () => {
         const randomCode = `SALE${Math.floor(100 + Math.random() * 900)}K`;
@@ -202,10 +172,13 @@ export default function TaoKhuyenMai() {
     };
 
     const handleMethodChange = (newMethod) => {
+        if (method === newMethod) return;
         setMethod(newMethod);
+        setIsBuyPickerOpen(false);
+        setIsGiftPickerOpen(false);
         setErrors(prev => ({ ...prev, method: null, gift: null, buy: null }));
         if (newMethod === 'TẶNG SẢN PHẨM') {
-            setScope('PHIEN_BAN');
+            changeScope('PHIEN_BAN');
         }
     };
 
@@ -289,10 +262,10 @@ export default function TaoKhuyenMai() {
                 const matchBar = item.ma_vach?.toLowerCase().includes(q);
                 if (!matchName && !matchVer && !matchCode && !matchBar) return false;
             }
-            if (catId && item.danh_muc_id && String(item.danh_muc_id) !== String(catId)) {
+            if (catId && !item.categoryPath.includes(Number(catId))) {
                 return false;
             }
-            if (brandId && item.thuong_hieu_id && String(item.thuong_hieu_id) !== String(brandId)) {
+            if (brandId && String(item.thuong_hieu_id) !== String(brandId)) {
                 return false;
             }
             return true;
@@ -344,27 +317,22 @@ export default function TaoKhuyenMai() {
     };
 
     const handleSave = async () => {
-        const errs = {};
+        const settings = { method, scope, discountKind, discountValue, discountPercent, maxDiscount,
+            minOrderValue, minQuantity, selectedCategory, selectedBrand };
+        const errs = promotionErrors(settings);
+        if (!fromDate || !toDate || fromDate >= toDate) errs.date = 'Chọn ngày kết thúc sau ngày bắt đầu.';
+        if (scope !== 'TOAN_DON' && catalogStatus !== 'ready') errs.catalog = 'Cần tải dữ liệu laptop trước khi lưu.';
         if (!code.trim()) errs.code = 'Vui lòng nhập mã chương trình';
         if (!name.trim()) errs.name = 'Vui lòng nhập tên chương trình';
 
         if (method === 'CHIẾT KHẤU') {
-            if (discountKind === 'AMOUNT' && (!discountValue || Number(discountValue) <= 0)) {
-                errs.discountValue = 'Vui lòng nhập số tiền giảm hợp lệ';
-            }
-            if (discountKind === 'PERCENT' && (!discountPercent || Number(discountPercent) <= 0)) {
-                errs.discountPercent = 'Vui lòng nhập tỷ lệ phần trăm hợp lệ';
-            }
-            if (scope === 'DANH_MUC' && !selectedCategory) {
-                errs.category = 'Vui lòng chọn danh mục áp dụng';
-            }
-            if (scope === 'THUONG_HIEU' && !selectedBrand) {
-                errs.brand = 'Vui lòng chọn thương hiệu áp dụng';
-            }
             if (scope === 'PHIEN_BAN' && selectedBuyVariantIds.length === 0) {
                 errs.variant = 'Vui lòng chọn ít nhất 1 phiên bản áp dụng';
             }
         } else if (method === 'TẶNG SẢN PHẨM') {
+            if (selectedGiftVariantIds.some(id => selectedBuyVariantIds.includes(id))) {
+                errs.gift = 'Phiên bản tặng phải khác phiên bản mua.';
+            }
             if (selectedGiftVariantIds.length === 0) {
                 errs.gift = 'Vui lòng chọn ít nhất 1 sản phẩm quà tặng';
             }
@@ -373,13 +341,13 @@ export default function TaoKhuyenMai() {
             }
         }
 
-        if (!unlimited && (!limit || Number(limit) <= 0)) {
-            errs.limit = 'Vui lòng nhập số lượt áp dụng hoặc chọn Không giới hạn';
+        if (!unlimited && (!Number.isInteger(Number(limit)) || Number(limit) <= 0 || Number(limit) > 2147483647)) {
+            errs.limit = 'Nhập số lượt nguyên dương hoặc chọn Không giới hạn';
         }
 
         if (Object.keys(errs).length > 0) {
             setErrors(errs);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            requestAnimationFrame(() => document.querySelector('.error-tip')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
             return;
         }
 
@@ -388,9 +356,8 @@ export default function TaoKhuyenMai() {
 
         try {
             const body = createPromotionBody({
-                name, code, limit, unlimited, fromDate, toDate, description, method,
-                scope, discountKind, discountValue, minOrderValue, minQuantity, maxDiscount,
-                discountType: scope === 'TOAN_DON' ? 'TOTAL' : 'PRODUCT',
+                ...settings, name, code, limit, unlimited, fromDate, toDate, description,
+                buyQuantities: buyVariantQuantities,
                 selectedDiscountProducts: selectedBuyVariantIds,
                 giftBuyQuantities: buyVariantQuantities,
                 selectedGiftBuyProducts: selectedBuyVariantIds,
@@ -403,7 +370,13 @@ export default function TaoKhuyenMai() {
                 state: { successMessage: `Đã tạo thành công chương trình ${saved.ma_chuong_trinh}!` },
             });
         } catch (err) {
-            setErrors({ save: err.message || 'Lỗi khi lưu chương trình' });
+            if (/mã chương trình đã tồn tại/i.test(err.message)) {
+                setErrors({ code: 'Mã chương trình đã tồn tại. Hãy nhập mã khác.' });
+                document.getElementById('promotion-code')?.focus();
+            } else {
+                setErrors({ save: err.message || 'Lỗi khi lưu chương trình' });
+                requestAnimationFrame(() => document.querySelector('.create-error-banner')?.scrollIntoView({ block: 'center' }));
+            }
         } finally {
             setSaving(false);
         }
@@ -427,13 +400,6 @@ export default function TaoKhuyenMai() {
                     </div>
                     <div className="variant-price-line">
                         Giá bán lẻ hiện tại: {formatMoney(variant.gia_ban_le)}
-                    </div>
-                    <div className="variant-stock-line">
-                        {variant.so_luong_ton > 0 ? `Tồn có thể bán: ${variant.so_luong_ton}` : 'HẾT HÀNG - CÓ THỂ CẤU HÌNH'}
-                    </div>
-                    <div className="variant-tags-line">
-                        {variant.serial ? 'Quản lý serial' : 'Không quản lý serial'}
-                        {variant.extra ? ` · ${variant.extra}` : ''}
                     </div>
                 </div>
 
@@ -537,7 +503,9 @@ export default function TaoKhuyenMai() {
                                             <td style={{ width: '40px', textAlign: 'center' }}>
                                                 <input
                                                     type="checkbox"
+                                                    aria-label={`Chọn ${item.ten_san_pham} / ${item.ten_phien_ban}`}
                                                     checked={isChecked}
+                                                    onClick={event => event.stopPropagation()}
                                                     onChange={() => onToggle(item)}
                                                 />
                                             </td>
@@ -547,9 +515,6 @@ export default function TaoKhuyenMai() {
                                                 </div>
                                                 <div className="picker-item-sub">
                                                     {item.ma_san_pham} · {item.ma_vach}
-                                                </div>
-                                                <div className="picker-item-status">
-                                                    {item.so_luong_ton > 0 ? `Tồn có thể bán: ${item.so_luong_ton}` : 'HẾT HÀNG - CÓ THỂ CẤU HÌNH'}
                                                 </div>
                                             </td>
                                             <td style={{ textAlign: 'right', fontWeight: 'bold' }}>
@@ -617,7 +582,7 @@ export default function TaoKhuyenMai() {
                             <div className="create-input-with-btn">
                                 <input
                                     type="text"
-                                    placeholder="VD: SALE100K"
+                                    id="promotion-code" maxLength={50} placeholder="VD: SALE100K"
                                     value={code}
                                     onChange={(e) => {
                                         setCode(e.target.value.toUpperCase());
@@ -630,7 +595,7 @@ export default function TaoKhuyenMai() {
                                 </button>
                             </div>
                             <div className="field-hint">
-                                Tự sinh chỉ gợi ý mã; tính duy nhất được kiểm tra khi lưu.
+                                Hệ thống kiểm tra trùng mã khi lưu.
                             </div>
                             {errors.code && <div className="error-tip">{errors.code}</div>}
                         </div>
@@ -639,7 +604,7 @@ export default function TaoKhuyenMai() {
                             <label>TÊN CHƯƠNG TRÌNH <span>*</span></label>
                             <input
                                 type="text"
-                                placeholder="VD: Giảm 10% danh mục CPU"
+                                maxLength={150} placeholder="VD: Giảm 10% laptop gaming"
                                 value={name}
                                 onChange={(e) => {
                                     setName(e.target.value);
@@ -702,8 +667,7 @@ export default function TaoKhuyenMai() {
                                         <button
                                             type="button"
                                             className={`btn-toggle-large ${discountKind === 'PERCENT' ? 'active' : ''}`}
-                                            disabled
-                                            title="Chưa hỗ trợ khi lưu chương trình"
+                                            onClick={() => setDiscountKind('PERCENT')}
                                         >
                                             PHẦN TRĂM
                                         </button>
@@ -715,7 +679,7 @@ export default function TaoKhuyenMai() {
                                         <label>GIÁ TRỊ GIẢM (đ) <span>*</span></label>
                                         <input
                                             type="number"
-                                            placeholder="100000"
+                                            min="0.01" step="0.01" placeholder="100000"
                                             value={discountValue}
                                             onChange={(e) => {
                                                 setDiscountValue(e.target.value);
@@ -724,7 +688,7 @@ export default function TaoKhuyenMai() {
                                             className={errors.discountValue ? 'input-error' : ''}
                                         />
                                         <div className="field-hint">
-                                            Giảm số tiền cố định. Với phạm vi phiên bản, mức giảm áp dụng cho mỗi đơn vị đủ điều kiện.
+                                            {scope === 'TOAN_DON' ? 'Giảm một lần trên tổng đơn.' : 'Giảm cho mỗi máy đủ điều kiện.'}
                                         </div>
                                         {errors.discountValue && <div className="error-tip">{errors.discountValue}</div>}
                                     </div>
@@ -734,7 +698,7 @@ export default function TaoKhuyenMai() {
                                             <label>TỶ LỆ GIẢM (%) <span>*</span></label>
                                             <input
                                                 type="number"
-                                                placeholder="10"
+                                                min="0.01" max="100" step="0.01" placeholder="10"
                                                 value={discountPercent}
                                                 onChange={(e) => {
                                                     setDiscountPercent(e.target.value);
@@ -750,8 +714,14 @@ export default function TaoKhuyenMai() {
                                                 type="number"
                                                 placeholder="VD: 300000"
                                                 value={maxDiscount}
-                                                onChange={(e) => setMaxDiscount(e.target.value)}
+                                                min="0.01" step="0.01"
+                                                className={errors.maxDiscount ? 'input-error' : ''}
+                                                onChange={e => {
+                                                    setMaxDiscount(e.target.value);
+                                                    setErrors(prev => ({ ...prev, maxDiscount: null }));
+                                                }}
                                             />
+                                            {errors.maxDiscount && <div className="error-tip">{errors.maxDiscount}</div>}
                                             <div className="field-hint">
                                                 Giảm phần trăm trên giá trị hàng đủ điều kiện, không vượt mức tối đa nếu đã cấu hình.
                                             </div>
@@ -784,35 +754,50 @@ export default function TaoKhuyenMai() {
                                     type="button"
                                     className={`btn-scope-item ${scope === 'TOAN_DON' ? 'active' : ''}`}
                                     disabled={method === 'TẶNG SẢN PHẨM'}
-                                    onClick={() => setScope('TOAN_DON')}
+                                    onClick={() => changeScope('TOAN_DON')}
                                 >
                                     TOÀN ĐƠN
                                 </button>
                                 <button
                                     type="button"
                                     className={`btn-scope-item ${scope === 'PHIEN_BAN' ? 'active' : ''}`}
-                                    onClick={() => setScope('PHIEN_BAN')}
+                                    onClick={() => changeScope('PHIEN_BAN')}
                                 >
                                     PHIÊN BẢN SẢN PHẨM
                                 </button>
                                 <button
                                     type="button"
                                     className={`btn-scope-item ${scope === 'DANH_MUC' ? 'active' : ''}`}
-                                    disabled
-                                    title="Chưa hỗ trợ khi lưu chương trình"
+                                    disabled={method === 'TẶNG SẢN PHẨM'}
+                                    onClick={() => changeScope('DANH_MUC')}
                                 >
                                     DANH MỤC
                                 </button>
                                 <button
                                     type="button"
                                     className={`btn-scope-item ${scope === 'THUONG_HIEU' ? 'active' : ''}`}
-                                    disabled
-                                    title="Chưa hỗ trợ khi lưu chương trình"
+                                    disabled={method === 'TẶNG SẢN PHẨM'}
+                                    onClick={() => changeScope('THUONG_HIEU')}
                                 >
                                     THƯƠNG HIỆU
                                 </button>
                             </div>
                     </div>
+
+                    {scope !== 'TOAN_DON' && catalogStatus !== 'ready' && (
+                        <div role="status" className="field-hint">
+                            {catalogStatus === 'loading' ? 'Đang tải dữ liệu laptop…' : (
+                                <>
+                                    {catalogStatus === 'empty' ? 'Chưa có laptop đang bán.' : 'Không tải được dữ liệu laptop.'}
+                                    <button type="button" className="btn-auto-code" onClick={() => {
+                                        setCatalogStatus('loading');
+                                        setReload(n => n + 1);
+                                    }}>Tải lại</button>
+                                </>
+                            )}
+                        </div>
+                    )}
+                    {errors.catalog && catalogStatus !== 'ready' && <div className="error-tip">{errors.catalog}</div>}
 
                     {/* Scope === 'DANH_MUC' (Only when CHIẾT KHẤU) */}
                     {method === 'CHIẾT KHẤU' && scope === 'DANH_MUC' && (
@@ -874,28 +859,32 @@ export default function TaoKhuyenMai() {
                         </div>
                     )}
 
-                    {/* Thresholds */}
                     <div className="threshold-grid">
                         <div className="create-form-field">
-                            <label>GIÁ TRỊ HÀNG TỐI THIỂU (đ)</label>
-                            <input
-                                type="number"
-                                value={minOrderValue}
-                                disabled
-                            />
+                            <label htmlFor="minimum-value">GIÁ TRỊ HÀNG TỐI THIỂU (đ)</label>
+                            <input id="minimum-value" type="number" min="0" step="0.01"
+                                value={minOrderValue} placeholder="0"
+                                className={errors.minOrderValue ? 'input-error' : ''}
+                                onChange={e => {
+                                    setMinOrderValue(e.target.value);
+                                    setErrors(prev => ({ ...prev, minOrderValue: null }));
+                                }} />
+                            {errors.minOrderValue && <div className="error-tip">{errors.minOrderValue}</div>}
                         </div>
                         <div className="create-form-field">
-                            <label>SỐ LƯỢNG MUA TỐI THIỂU</label>
-                            <input
-                                type="number"
-                                value={minQuantity}
-                                disabled
-                            />
+                            <label htmlFor="minimum-quantity">SỐ LƯỢNG MUA TỐI THIỂU MỖI ĐƠN</label>
+                            <input id="minimum-quantity" type="number" min="0" step="1"
+                                value={minQuantity} placeholder="0"
+                                className={errors.minQuantity ? 'input-error' : ''}
+                                onChange={e => {
+                                    setMinQuantity(e.target.value);
+                                    setErrors(prev => ({ ...prev, minQuantity: null }));
+                                }} />
+                            {errors.minQuantity && <div className="error-tip">{errors.minQuantity}</div>}
                         </div>
                     </div>
-
-                    <div className="create-left-quote">
-                        API quản trị hiện chưa hỗ trợ lưu ngưỡng tối thiểu tại đây.
+                    <div className="field-hint">
+                        Chỉ tính hàng thuộc phạm vi đã chọn. Nhập 0 để bỏ điều kiện tương ứng.
                     </div>
 
                     {/* CASE 1: CHIẾT KHẤU + PHIÊN BẢN SẢN PHẨM */}
@@ -1012,7 +1001,7 @@ export default function TaoKhuyenMai() {
                             <input
                                 type="datetime-local"
                                 value={fromDate}
-                                onChange={(e) => setFromDate(e.target.value)}
+                                onChange={e => { setFromDate(e.target.value); setErrors(prev => ({ ...prev, date: null })); }}
                             />
                         </div>
                         <div className="create-form-field">
@@ -1020,14 +1009,15 @@ export default function TaoKhuyenMai() {
                             <input
                                 type="datetime-local"
                                 value={toDate}
-                                onChange={(e) => setToDate(e.target.value)}
+                                onChange={e => { setToDate(e.target.value); setErrors(prev => ({ ...prev, date: null })); }}
                             />
                         </div>
                     </div>
 
+                    {errors.date && <div className="error-tip">{errors.date}</div>}
                     <div className="limit-input-group" style={{ marginTop: '16px' }}>
                         <div className="create-form-field" style={{ maxWidth: '300px' }}>
-                            <label>SỐ LƯỢT ÁP DỤNG <span>*</span></label>
+                            <label>SỐ LƯỢT ÁP DỤNG TOÀN CHƯƠNG TRÌNH <span>*</span></label>
                             <input
                                 type="number"
                                 placeholder="VD: 100"
@@ -1127,7 +1117,7 @@ export default function TaoKhuyenMai() {
                         /* Header tiêu đề tóm tắt động cho Chiết khấu */
                         <div className="summary-main-header">
                             <div className="summary-title-bold">{getSummaryTitle()}</div>
-                            <div className="summary-desc-muted">Trên tổng đơn khi chương trình được áp dụng.</div>
+                            <div className="summary-desc-muted">{scope === 'TOAN_DON' ? 'Áp dụng một lần trên tổng đơn.' : discountKind === 'AMOUNT' ? 'Áp dụng cho mỗi máy đủ điều kiện.' : 'Tính trên tổng giá trị hàng đủ điều kiện.'}</div>
                         </div>
                     )}
 
@@ -1195,7 +1185,7 @@ export default function TaoKhuyenMai() {
             </div>
 
             {/* Bottom Actions Row (Image 3) */}
-            {errors.save && <div className="create-error-banner">{errors.save}</div>}
+            {errors.save && <div role="alert" className="create-error-banner">{errors.save}</div>}
             <div className="create-bottom-actions">
                 <button
                     type="button"
