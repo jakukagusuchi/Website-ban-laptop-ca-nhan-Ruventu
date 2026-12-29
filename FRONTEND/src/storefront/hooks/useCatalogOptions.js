@@ -8,7 +8,7 @@ export default function useCatalogOptions() {
   });
   useEffect(() => {
     let active = true;
-    categoryService.getOptions().then(data => {
+    categoryService.getOptions({ force: true }).then(data => {
       if (active) setState({ categories: data.danhMuc, brands: data.thuongHieu, loading: false, error: '' });
     }).catch(error => {
       if (active) setState(current => ({ ...current, loading: false, error: error.response?.data?.message || error.message || 'Không tải được danh mục và thương hiệu.' }));

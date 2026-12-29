@@ -15,7 +15,7 @@ import logo from "../assets/reventu.png";
 import CartDrawer from "./CartDrawer";
 import CatalogNavigation from "./CatalogNavigation";
 import FontSwitcher from "../../shared/components/ui/FontSwitcher";
-import { productService, toProductCard } from "../../shared/services/productService";
+import { productService } from "../../shared/services/productService";
 import { cartService } from "../../shared/services/cartService";
 import useCatalogOptions from '../hooks/useCatalogOptions';
 import { isLaptopProduct, laptopCategoryIds } from '../pages/catalogModel';
@@ -101,9 +101,9 @@ const Header = () => {
       }
       if (searchQuery.trim().length >= 2) {
         try {
-          const response = await productService.getProducts({ keyword: searchQuery.trim(), limit: 20 });
-          if (active && response?.data?.danhSachSanPham) {
-            setSuggestions(response.data.danhSachSanPham.map(toProductCard)
+          const products = await productService.getAllProducts({ keyword: searchQuery.trim() }, { force: true });
+          if (active) {
+            setSuggestions(products
               .filter(product => isLaptopProduct(product, laptopIds)).slice(0, 5));
             setShowSuggestions(true);
           }
@@ -198,6 +198,7 @@ const Header = () => {
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
+                    setSuggestions([]);
                     setShowSuggestions(true);
                   }}
                   onFocus={() => {

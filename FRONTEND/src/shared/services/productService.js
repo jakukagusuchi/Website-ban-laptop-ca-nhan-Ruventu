@@ -29,14 +29,14 @@ function getCachedAllProducts(params = {}) {
   return Array.isArray(items) ? items : null;
 }
 
-function getProductData(path, params = {}) {
+function getProductData(path, params = {}, options) {
   return productCache.load(productKey(path, params), async () => {
     const response = await axios.get(`${API_BASE_URL}${path}`, { params });
     if (!response.data?.data || (path === '/products' && !Array.isArray(response.data.data.danhSachSanPham))) {
       throw new Error('Dữ liệu sản phẩm không hợp lệ.');
     }
     return response.data;
-  });
+  }, options);
 }
 
 export function toProductCard(product) {
@@ -113,9 +113,9 @@ export const productService = {
   getCachedProductDetail: id => productCache.peek(productKey(`/products/${encodeURIComponent(id)}`)),
   clearCache: () => { catalogCache.clear(); productCache.clear(); },
   // shortcut: filters read every page; move them to the API when the catalog grows.
-  getAllProducts: (params = {}) => catalogCache.load(catalogQueryKey(params), async () => {
+  getAllProducts: (params = {}, options) => catalogCache.load(catalogQueryKey(params), async () => {
     const readPage = async page => {
-      const response = await productService.getProducts({ ...params, page, limit: 100 });
+      const response = await productService.getProducts({ ...params, page, limit: 100 }, options);
       const data = response?.data;
       if (!Array.isArray(data?.danhSachSanPham)) throw new Error("Dữ liệu sản phẩm không hợp lệ.");
       return data;
@@ -128,10 +128,10 @@ export const productService = {
       for (const data of batch) items.push(...data.danhSachSanPham);
     }
     return items.map(toProductCard);
-  }),
-  getProducts: (params = {}) => getProductData("/products", params),
+  }, options),
+  getProducts: (params = {}, options) => getProductData("/products", params, options),
 
-  getProductDetail: (id) => getProductData(`/products/${encodeURIComponent(id)}`),
+  getProductDetail: (id, options) => getProductData(`/products/${encodeURIComponent(id)}`, {}, options),
 
   getProductVariantDetail: (productId, variantId) =>
     getProductData(`/products/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}`),
