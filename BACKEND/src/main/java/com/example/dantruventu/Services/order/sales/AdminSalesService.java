@@ -34,6 +34,7 @@ import com.example.dantruventu.Specification.SalesSpecification;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.OffsetDateTime;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -695,7 +696,10 @@ public class AdminSalesService {
             .donHang(order)
             .soTien(order.getTongThanhToan())
             .phuongThucThanhToan(payment.getPhuongThuc())
-            .ngayGhiNhan(payment.getNgayThanhToan())
+            .ngayGhiNhan(
+                payment.getNgayThanhToan() == null
+                    ? OffsetDateTime.now(properties.zone())
+                    : payment.getNgayThanhToan())
             .moTa(
                 "Thu bán hàng tại quầy"
                     + (transactionCode == null ? "" : "; Mã giao dịch: " + transactionCode))

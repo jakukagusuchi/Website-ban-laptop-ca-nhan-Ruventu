@@ -65,10 +65,51 @@ test('computed status filter paginates the whole result, including matches beyon
     assert.equal(paginateDisplayStatus(items, 'TAM_DUNG', 0, 10).pagination.total_elements, 0);
 });
 
-test('does not publish a different offer when the admin form uses unsupported settings', () => {
-    assert.throws(() => createPromotionBody({ ...form, discountKind: 'PERCENT' }), /số tiền cố định/);
-    assert.throws(() => createPromotionBody({ ...form, scope: 'DANH_MUC' }), /tổng đơn hoặc phiên bản/);
-    assert.throws(() => createPromotionBody({ ...form, minOrderValue: '200000' }), /ngưỡng tối thiểu/);
+test('percent by brand preserves only its own settings across read and edit', () => {
+    const payload = createPromotionBody({ ...form, scope: 'THUONG_HIEU', selectedBrand: '3', selectedCategory: '7',
+        discountKind: 'PERCENT', discountPercent: '10', maxDiscount: '1500000', minQuantity: '2',
+        minOrderValue: '20000000', unlimited: true });
+    assert.equal(payload.thuong_hieu_id, 3);
+    assert.equal(payload.danh_muc_id, null);
+    assert.equal(payload.gia_tri_khuyen_mai, 10);
+    assert.equal(payload.loai_chiet_khau, 'PHAN_TRAM');
+    assert.equal(payload.muc_giam_toi_da, 1500000);
+    assert.equal(payload.so_luong_mua_toi_thieu, 2);
+    assert.equal(payload.gia_tri_hang_toi_thieu, 20000000);
+    assert.equal(payload.so_luong_ap_dung, null);
+    assert.deepEqual(payload.chi_tiet_khuyen_mai, []);
+    const item = normalizePromotion({ ...payload, ten_thuong_hieu: 'ASUS', phien_ban_cau_hinh: 3 });
+    assert.equal(item.scopeName, 'ASUS');
+    assert.equal(item.discountKind, 'PERCENT');
+    assert.equal(item.minQuantity, 2);
+    assert.equal(item.configVersion, 3);
+    const edit = editPromotionBody(item.raw, { name: 'Đổi tên', limit: '', endDate: form.toDate, description: '' });
+    assert.deepEqual(edit, { ...payload, ten_chuong_trinh: 'Đổi tên' });
+});
+
+test('switch scope and kind without carrying obsolete selections or dropping variant quantities', () => {
+    const selected = { ...form, discountType: 'PRODUCT', selectedBrand: '3', selectedCategory: '7',
+        discountKind: 'AMOUNT', maxDiscount: '1500000', discountPercent: '10', buyQuantities: { 101: 2 } };
+    const category = createPromotionBody({ ...selected, scope: 'DANH_MUC' });
+    assert.equal(category.danh_muc_id, 7);
+    assert.equal(category.thuong_hieu_id, null);
+    assert.equal(category.loai_chiet_khau, 'SO_TIEN');
+    assert.equal(category.muc_giam_toi_da, null);
+    assert.deepEqual(category.chi_tiet_khuyen_mai, []);
+    const total = createPromotionBody({ ...selected, scope: 'TOAN_DON' });
+    assert.equal(total.doi_tuong_khuyen_mai, 'TONG_DON');
+    assert.equal(total.thuong_hieu_id, null);
+    assert.equal(total.danh_muc_id, null);
+    assert.equal(createPromotionBody({ ...selected, scope: 'PHIEN_BAN' }).chi_tiet_khuyen_mai[0].so_luong, 2);
+});
+
+test('reject missing targets and invalid thresholds, percent and cap', () => {
+    for (const invalid of [{ scope: 'THUONG_HIEU' }, { scope: 'DANH_MUC' }, { scope: 'unknown' },
+        { minQuantity: '1.5' }, { minOrderValue: '-1' }, { minQuantity: -1 }, { discountValue: 0 },
+        ...['0', '101', '1.234'].map(discountPercent => ({ discountKind: 'PERCENT', discountPercent })),
+        { discountKind: 'PERCENT', discountPercent: '10', maxDiscount: '0' }]) {
+        assert.throws(() => createPromotionBody({ ...form, ...invalid }));
+    }
 });
 
 test('an unlimited promotion remains unlimited after editing', () => {
@@ -78,4 +119,18 @@ test('an unlimited promotion remains unlimited after editing', () => {
 
 test('a whole-order gift cannot silently become a variant offer', () => {
     assert.throws(() => createPromotionBody({ ...form, method: 'TẶNG SẢN PHẨM', scope: 'TOAN_DON' }), /phiên bản/);
+});
+test('only active laptop categories with real variants and their brands appear in the pickers', async () => {
+    const { promotionCatalog } = await import('./promotionModel.js');
+    const { categories, brands, variants } = promotionCatalog([
+        { id: 7, slug: 'laptop', status: 'active' }, { id: 9, parentId: 7, status: 'active' },
+        { id: 10, slug: 'cpu', status: 'active' }, { id: 11, parentId: 7, status: 'inactive' },
+    ], [{ id: 2, status: 'active' }, { id: 4, status: 'active' }], [
+        { id: 1, danh_muc_id: 9, thuong_hieu_id: 2 }, { id: 2, danh_muc_id: 10, thuong_hieu_id: 4 },
+        { id: 3, danh_muc_id: 11, thuong_hieu_id: 4 },
+    ]);
+    assert.deepEqual(categories.map(c => c.id), [7, 9]);
+    assert.deepEqual(brands.map(b => b.id), [2]);
+    assert.deepEqual(variants.map(v => v.id), [1]);
+    assert.deepEqual(variants[0].categoryPath, [9, 7]);
 });

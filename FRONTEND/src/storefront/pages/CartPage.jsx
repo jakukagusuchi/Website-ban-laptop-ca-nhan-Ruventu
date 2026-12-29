@@ -21,12 +21,17 @@ const CartPage = () => {
   const [selectionPricing, setSelectionPricing] = useState(null);
 
   const [voucherCode, setVoucherCode] = useState('');
+  const [voucherError, setVoucherError] = useState('');
+  const [applyingVoucher, setApplyingVoucher] = useState(false);
 
-  const loadCart = async () => {
+  const latestLoad = React.useRef(0);
+  const loadCart = async ({ force = false } = {}) => {
+    const request = ++latestLoad.current;
     setCartLoading(true);
 
     try {
-      const response = await cartService.getCurrentCart();
+      const response = await cartService.getCurrentCart({ force });
+      if (request !== latestLoad.current) return;
       const data = response.data?.data;
 
       if (!data || !Array.isArray(data.items)) {
@@ -57,16 +62,19 @@ const CartPage = () => {
         })
       );
     } catch (error) {
-      setCartError(errorMessage(error));
+      if (request === latestLoad.current) setCartError(errorMessage(error));
     } finally {
-      setCartLoading(false);
+      if (request === latestLoad.current) setCartLoading(false);
     }
   };
 
   useEffect(() => {
     loadCart();
     window.addEventListener('cartUpdated', loadCart);
-    return () => window.removeEventListener('cartUpdated', loadCart);
+    return () => {
+      latestLoad.current++;
+      window.removeEventListener('cartUpdated', loadCart);
+    };
   }, []);
 
   const saveCart = (newItems) => {
@@ -95,13 +103,20 @@ const CartPage = () => {
   };
 
   const handleApplyVoucher = async () => {
-    if (!voucherCode) return;
+    if (applyingVoucher) return;
+    if (!voucherCode.trim()) {
+      setVoucherError('Vui lòng nhập mã giảm giá.');
+      return;
+    }
+    setApplyingVoucher(true);
+    setVoucherError('');
     try {
-      await cartService.applyPromotion(voucherCode);
-      loadCart();
-      alert('Áp dụng mã giảm giá thành công!');
+      await cartService.applyPromotion(voucherCode.trim());
+      await loadCart({ force: true });
     } catch (err) {
-      alert(err.response?.data?.message || 'Mã giảm giá không hợp lệ hoặc đã hết hạn.');
+      setVoucherError(errorMessage(err));
+    } finally {
+      setApplyingVoucher(false);
     }
   };
 
@@ -445,13 +460,22 @@ const CartPage = () => {
                   type="text"
                   placeholder="Nhập mã giảm giá..."
                   value={voucherCode}
-                  onChange={(event) => setVoucherCode(event.target.value)}
+                  aria-invalid={Boolean(voucherError)}
+                  aria-describedby={voucherError ? 'voucher-error' : undefined}
+                  disabled={applyingVoucher}
+                  onChange={(event) => {
+                    setVoucherCode(event.target.value);
+                    setVoucherError('');
+                  }}
                 />
 
-                <button type="button" onClick={handleApplyVoucher} disabled={cartLoading}>
+                <button type="button" onClick={handleApplyVoucher} disabled={cartLoading || applyingVoucher}>
                   ÁP DỤNG
                 </button>
               </div>
+            )}
+            {!appliedPromotionCode && voucherError && (
+              <p id="voucher-error" className="cart-voucher-error" role="alert">{voucherError}</p>
             )}
           </div>
 

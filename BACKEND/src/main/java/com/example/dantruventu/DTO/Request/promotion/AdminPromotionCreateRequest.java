@@ -2,6 +2,7 @@ package com.example.dantruventu.DTO.Request.promotion;
 
 import com.example.dantruventu.Enum.DoiTuongKhuyenMai;
 import com.example.dantruventu.Enum.LoaiApDungKhuyenMai;
+import com.example.dantruventu.Enum.LoaiChietKhau;
 import com.example.dantruventu.Enum.PhuongThucKhuyenMai;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -24,12 +25,12 @@ import lombok.Setter;
 public class AdminPromotionCreateRequest {
 
   @NotBlank(message = "Mã chương trình không được để trống")
-  @Size(max = 255, message = "Mã chương trình tối đa 255 ký tự")
+  @Size(max = 50, message = "Mã chương trình tối đa 50 ký tự")
   @JsonProperty("ma_chuong_trinh")
   private String maChuongTrinh;
 
   @NotBlank(message = "Tên chương trình không được để trống")
-  @Size(max = 255, message = "Tên chương trình tối đa 255 ký tự")
+  @Size(max = 150, message = "Tên chương trình tối đa 150 ký tự")
   @JsonProperty("ten_chuong_trinh")
   private String tenChuongTrinh;
 
@@ -49,6 +50,31 @@ public class AdminPromotionCreateRequest {
   @Digits(integer = 13, fraction = 2, message = "Giá trị khuyến mại không hợp lệ")
   @JsonProperty("gia_tri_khuyen_mai")
   private BigDecimal giaTriKhuyenMai;
+
+  @JsonProperty("loai_chiet_khau")
+  private LoaiChietKhau loaiChietKhau;
+
+  @JsonProperty("muc_giam_toi_da")
+  @Positive(message = "Mức giảm tối đa phải lớn hơn 0")
+  @Digits(integer = 13, fraction = 2, message = "Mức giảm tối đa không hợp lệ")
+  private BigDecimal mucGiamToiDa;
+
+  @JsonProperty("gia_tri_hang_toi_thieu")
+  @DecimalMin(value = "0", message = "Giá trị tối thiểu không được âm")
+  @Digits(integer = 13, fraction = 2, message = "Giá trị tối thiểu không hợp lệ")
+  private BigDecimal giaTriHangToiThieu;
+
+  // Giữ phần thập phân đến khi kiểm tra để tránh tự cắt 1.5 thành 1.
+  @JsonProperty("so_luong_mua_toi_thieu")
+  private BigDecimal soLuongMuaToiThieu;
+
+  @JsonProperty("danh_muc_id")
+  @Positive(message = "Danh mục không hợp lệ")
+  private Long danhMucId;
+
+  @JsonProperty("thuong_hieu_id")
+  @Positive(message = "Thương hiệu không hợp lệ")
+  private Long thuongHieuId;
 
   @Size(max = 10000, message = "Mô tả tối đa 10000 ký tự")
   @JsonProperty("mo_ta")

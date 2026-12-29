@@ -132,6 +132,7 @@ export default function DanhSachKhuyenMai() {
             if (scopeFilter !== 'ALL') {
                 if (scopeFilter === 'TONG_DON' && promo.target !== 'TỔNG ĐƠN HÀNG') return false;
                 if (scopeFilter === 'TUNG_SAN_PHAM' && promo.target !== 'PHIÊN BẢN SẢN PHẨM') return false;
+                if (scopeFilter === 'THUONG_HIEU' && promo.target !== 'THƯƠNG HIỆU') return false;
                 if (scopeFilter === 'DANH_MUC' && promo.target !== 'DANH MỤC') return false;
             }
 
@@ -203,7 +204,7 @@ export default function DanhSachKhuyenMai() {
         if (promo.offer) return promo.offer;
         if (promo.method === 'TẶNG SẢN PHẨM') return 'TẶNG BỘ QUÀ';
         if (promo.discountValue != null) {
-            if (Number(promo.discountValue) <= 100 && (promo.discountType?.includes('phần trăm') || promo.offer?.includes('%'))) {
+            if (promo.discountKind === 'PERCENT') {
                 return `GIẢM ${promo.discountValue}%`;
             }
             return `GIẢM ${Number(promo.discountValue).toLocaleString('vi-VN')} đ`;
@@ -304,6 +305,7 @@ export default function DanhSachKhuyenMai() {
                         <option value="TONG_DON">Tổng đơn hàng</option>
                         <option value="TUNG_SAN_PHAM">Phiên bản sản phẩm</option>
                         <option value="DANH_MUC">Danh mục</option>
+                        <option value="THUONG_HIEU">Thương hiệu</option>
                     </FormDropdown>
                 </div>
 
@@ -415,7 +417,7 @@ export default function DanhSachKhuyenMai() {
 
                                         <td className="promo-col-scope">
                                             <div className="promo-cell-bold">
-                                                {promo.target}
+                                                {promo.target}{promo.scopeName && <div>{promo.scopeName}</div>}
                                             </div>
                                         </td>
 

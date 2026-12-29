@@ -651,40 +651,42 @@ export default function BanHang() {
         className="pos-controls"
         disabled={checkoutBusy || Boolean(checkoutPending)}
       >
-        <div className="pos-toolbar">
-          <button type="button" className="pos-red-button" onClick={newOrder}>
-            <HiOutlinePlus /> TẠO HOÁ ĐƠN
-          </button>
-        </div>
-        <div className="pos-tabs" aria-label="Đơn hàng">
-          {orders.map((item) => (
-            <div
-              key={item.id}
-              className={`pos-order-tab ${item.id === activeId ? "is-active" : ""}`}
-            >
-              <button
-                type="button"
-                aria-pressed={item.id === activeId}
-                onClick={() => {
-                  setActiveId(item.id);
-                  clearSearch();
-                }}
+        <div className="pos-order-bar">
+          <div className="pos-tabs" aria-label="Đơn hàng">
+            {orders.map((item) => (
+              <div
+                key={item.id}
+                className={`pos-order-tab ${item.id === activeId ? "is-active" : ""}`}
               >
-                {item.code}
-              </button>
-              <button
-                type="button"
-                className="pos-close-tab"
-                aria-label={`Đóng đơn ${item.code}`}
-                onClick={() => closeTab(item.id)}
-              >
-                <HiOutlineX />
-              </button>
-            </div>
-          ))}
-          <button type="button" className="pos-new-tab" onClick={newOrder}>
-            <HiOutlinePlus /> ĐƠN MỚI
-          </button>
+                <button
+                  type="button"
+                  aria-pressed={item.id === activeId}
+                  onClick={() => {
+                    setActiveId(item.id);
+                    clearSearch();
+                  }}
+                >
+                  {item.code}
+                </button>
+                <button
+                  type="button"
+                  className="pos-close-tab"
+                  aria-label={`Đóng đơn ${item.code}`}
+                  onClick={() => closeTab(item.id)}
+                >
+                  <HiOutlineX />
+                </button>
+              </div>
+            ))}
+            <button type="button" className="pos-new-tab" onClick={newOrder}>
+              <HiOutlinePlus /> ĐƠN MỚI
+            </button>
+          </div>
+          <div className="pos-toolbar">
+            <button type="button" className="pos-red-button" onClick={newOrder}>
+              <HiOutlinePlus /> TẠO HOÁ ĐƠN
+            </button>
+          </div>
         </div>
         <div className="pos-columns">
           <aside className="pos-left">
