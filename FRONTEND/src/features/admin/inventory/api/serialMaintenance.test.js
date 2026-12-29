@@ -21,6 +21,11 @@ after(async () => {
   await server.close();
 });
 const ok = (data) => new Response(JSON.stringify({ data }));
+test('only duplicate codes are handled as editable serial conflicts', () => {
+  assert.equal(api.duplicateSerialError({status:409,message:'Mã serial đã tồn tại, kể cả mã đã hủy'}), true);
+  assert.equal(api.duplicateSerialError({status:409,message:'Mã serial bị trùng hoặc vừa được giao dịch khác sử dụng'}), true);
+  assert.equal(api.duplicateSerialError({status:409,message:'Mã serial vừa được thay đổi'}), false);
+});
 test('permissions require explicit flags and an active warehouse serial', () => {
   assert.equal(api.permissions({ trang_thai: 'TRONG_KHO' }).canRename, false);
   assert.equal(api.permissions({ trang_thai: 'TRONG_KHO', co_the_sua: true }).canRename, true);

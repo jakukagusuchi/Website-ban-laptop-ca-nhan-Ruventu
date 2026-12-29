@@ -37,7 +37,7 @@ function StorefrontApp() {
         <Suspense fallback={<p role="status">Đang tải trang…</p>}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/search" element={<SearchPage />} />
+            <Route path="/search" element={<SearchPage key={new URLSearchParams(search).get('q')} />} />
             <Route path="/category/:slug" element={<CategoryPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/bao-tri" element={<Navigate to="/login" replace />} />

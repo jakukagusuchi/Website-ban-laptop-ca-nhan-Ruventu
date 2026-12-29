@@ -33,6 +33,21 @@ after(async () => {
   Object.assign(globalThis, { localStorage: original.storage, sessionStorage: original.session, window: original.window, fetch: original.fetch });
 });
 
+test('fresh laptop searches and details bypass both layers of stale stock', async () => {
+  let stock = 0;
+  transport = async config => {
+    const product = { id: 36, tenSanPham: 'Acer Nova', conHang: stock > 0, tonKhoKhaDung: stock };
+    const data = config.url.endsWith('/products') ? { danhSachSanPham: stock ? [product] : [] } : product;
+    return { data: { data }, status: 200, headers: {}, config };
+  };
+  const query = { keyword: 'Nova' };
+  assert.equal((await productService.getAllProducts(query)).length, 0);
+  assert.equal((await productService.getProductDetail(36)).data.tonKhoKhaDung, 0);
+  stock = 2;
+  assert.equal((await productService.getAllProducts(query, { force: true }))[0].outOfStock, false);
+  assert.equal((await productService.getProductDetail(36, { force: true })).data.tonKhoKhaDung, 2);
+});
+
 test('home -> detail -> filtered list -> home -> detail reuses public reads, including after reload', async t => {
   const calls = [];
   transport = async config => {

@@ -313,7 +313,7 @@ const CartPage = () => {
             <span>
               <ShoppingBagIcon /> GIỎ HÀNG
             </span>
-            <span className="cart-count">{totalCartQuantity}</span>
+            {!cartLoading && !cartError && <span className="cart-count">{totalCartQuantity}</span>}
           </div>
           <div className="cart-breadcrumb">
             <Link to="/">TRANG CHỦ</Link> <span>&gt;</span>{' '}
@@ -323,19 +323,16 @@ const CartPage = () => {
       </div>
 
       <div className="cart-page-content container">
+        {cartLoading ? (
+          <p className="cart-pricing-note" role="status">Đang cập nhật giỏ hàng...</p>
+        ) : cartError ? (
+          <div className="cart-pricing-error" role="alert">
+            <p>{cartError}</p>
+            <button type="button" onClick={() => loadCart({ force: true })}>Thử tải lại</button>
+          </div>
+        ) : (
+          <>
         <div className="cart-main">
-          {cartLoading && (
-            <p className="cart-pricing-note" role="status">
-              Đang cập nhật giỏ hàng...
-            </p>
-          )}
-
-          {cartError && (
-            <p className="cart-pricing-error" role="alert">
-              {cartError}
-            </p>
-          )}
-
           {pricingMessage && (
             <p className="cart-pricing-error" role="alert">
               {pricingMessage}
@@ -540,6 +537,8 @@ const CartPage = () => {
             </div>
           </div>
         </div>
+          </>
+        )}
       </div>
 
       <Footer />

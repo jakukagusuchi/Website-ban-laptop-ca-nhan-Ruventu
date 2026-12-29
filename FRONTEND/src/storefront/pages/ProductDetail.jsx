@@ -49,9 +49,9 @@ function ProductDetailContent({ id }) {
   useEffect(() => {
     let active = true;
 
-    async function load() {
+    async function load(background = false) {
       try {
-        const response = await productService.getProductDetail(id);
+        const response = await productService.getProductDetail(id, { force: true });
         const data = response?.data;
 
         if (!data) {
@@ -62,9 +62,10 @@ function ProductDetailContent({ id }) {
 
         if (!active) return;
 
+        setError("");
         setProduct(mapped);
       } catch (reason) {
-        if (active) {
+        if (active && !background) {
           setError(
             reason.response?.data?.message ||
               reason.message ||
@@ -77,9 +78,12 @@ function ProductDetailContent({ id }) {
     }
 
     load();
+    const refresh = () => load(true);
+    window.addEventListener('focus', refresh);
 
     return () => {
       active = false;
+      window.removeEventListener('focus', refresh);
     };
   }, [id]);
 

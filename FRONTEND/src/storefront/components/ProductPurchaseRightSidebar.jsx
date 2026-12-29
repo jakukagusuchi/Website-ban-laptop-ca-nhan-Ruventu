@@ -6,37 +6,38 @@ import { formatProductPrice } from '../../shared/services/productService';
 import './ProductPurchaseRightSidebar.css';
 import ProductHighlights from './ProductHighlights';
 import StockInterestActions from './StockInterestActions';
+import { cartCapacity } from './cartCapacity';
 
 const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
   const [requestedQuantity, setQuantity] = useState(1);
   const adding = useRef(false);
   const [pending, setPending] = useState(false);
   const [purchaseError, setPurchaseError] = useState(null);
-  const [quantityInCart, setQuantityInCart] = useState(0);
+  const [cartItems, setCartItems] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
     let request = 0;
     setQuantity(1);
-    setQuantityInCart(0);
     setPurchaseError(null);
 
     const fetchCart = async () => {
       const currentRequest = ++request;
       try {
-        const res = await cartService.getCurrentCart();
+        const res = await cartService.getCurrentCart({ force: true });
         const items = res?.data?.data?.items || [];
-        const item = items.find(i => String(i.phienBanId) === String(selectedVariantId));
-        if (active && currentRequest === request) setQuantityInCart(Number(item?.soLuong) || 0);
+        if (active && currentRequest === request) setCartItems(items);
       } catch {
         // The cart endpoint still validates the quantity when the customer submits.
       }
     };
     if (selectedVariantId != null) fetchCart();
+    window.addEventListener('focus', fetchCart);
     window.addEventListener('cartUpdated', fetchCart);
     return () => {
       active = false;
+      window.removeEventListener('focus', fetchCart);
       window.removeEventListener('cartUpdated', fetchCart);
     };
   }, [selectedVariantId]);
@@ -80,19 +81,33 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
   const sku = product.maSanPham || product.id;
   const displayTitle = product.name;
 
-  const availableStock = canSell ? Math.max(0, Math.min(stock, 99) - quantityInCart) : 0;
+  const capacity = cartCapacity(cartItems, selectedVariantId, stock);
+  const quantityInCart = capacity.quantity;
+  const availableStock = canSell ? capacity.remaining : 0;
+  const checkoutExisting = canSell && !availableStock && Boolean(capacity.checkoutId);
 
   const quantity = Math.min(requestedQuantity, availableStock);
   const increaseQuantity = () => setQuantity(Math.min(quantity + 1, availableStock));
   const decreaseQuantity = () => setQuantity(Math.max(quantity - 1, 1));
 
   const submitPurchase = async (buyNow) => {
-    if (adding.current || !activeVariant || quantity <= 0) return;
+    if (adding.current || !activeVariant || (!checkoutExisting && quantity <= 0)) return;
     adding.current = true;
     setPending(true);
     setPurchaseError(null);
 
     try {
+      const cart = await cartService.getCurrentCart({ force: true });
+      const items = cart.data.data.items;
+      setCartItems(items);
+      const current = cartCapacity(items, activeVariant.id, stock);
+      if (buyNow && checkoutExisting && current.checkoutId && current.quantity === quantityInCart) {
+        navigate('/checkout', { state: { cartItemIds: [current.checkoutId] } });
+        return;
+      }
+      if (quantity <= 0 || quantity > current.remaining) {
+        throw new Error('Giỏ hàng đã thay đổi. Vui lòng kiểm tra lại số lượng.');
+      }
       const response = await cartService.addItem(activeVariant.id, quantity);
       window.dispatchEvent(new CustomEvent('cartUpdated', { detail: { quantity } }));
       if (buyNow) {
@@ -193,7 +208,7 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
           <input
             type="text"
             className="qty-input"
-            value={availableStock > 0 ? quantity : 0}
+            value={checkoutExisting ? quantityInCart : quantity}
             readOnly
             disabled={availableStock <= 0}
           />
@@ -208,7 +223,7 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
         <div className="total-calc">
           <span className="total-label">TỔNG CỘNG</span>
           <span className="total-price">
-            {formatProductPrice(currentPrice * (availableStock > 0 ? quantity : 0))}
+            {formatProductPrice(currentPrice * (checkoutExisting ? quantityInCart : quantity))}
           </span>
         </div>
       </div>
@@ -227,12 +242,12 @@ const ProductPurchaseRightSidebar = ({ product, selectedVariantId }) => {
             <button
               type="button"
               className="sidebar-btn-buy-now"
-              disabled={pending || availableStock <= 0}
+              disabled={pending || (!checkoutExisting && availableStock <= 0)}
               onClick={() => submitPurchase(true)}
             >
               <ChevronRight size={20} className="btn-icon" />
 
-              {!canSell ? stockStatusText : availableStock <= 0 ? 'ĐÃ ĐẠT GIỚI HẠN' : 'MUA NGAY'}
+              {checkoutExisting ? 'MUA NGAY TỪ GIỎ' : !canSell ? stockStatusText : availableStock <= 0 ? 'ĐÃ ĐẠT GIỚI HẠN' : 'MUA NGAY'}
             </button>
 
             <button

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { cartService } from "../../shared/services/cartService";
 import { formatProductPrice, productService } from "../../shared/services/productService";
 import ProductCardPreview from './ProductCardPreview';
+import { cartCapacity } from './cartCapacity';
 import "./ProductCard.css";
 
 export default function ProductCard({ product, showPreview = false }) {
@@ -14,6 +15,7 @@ export default function ProductCard({ product, showPreview = false }) {
   const addingRef = useRef(false);
   const [isAdding, setIsAdding] = useState(false);
   const [error, setError] = useState("");
+  const [added, setAdded] = useState(false);
 
   const outOfStock = product.outOfStock === true;
   const specs = (product.specs || []).slice(0, 4);
@@ -33,10 +35,11 @@ export default function ProductCard({ product, showPreview = false }) {
 
     addingRef.current = true;
     setIsAdding(true);
+    setAdded(false);
     setError("");
 
     try {
-      const response = await productService.getProductDetail(product.id);
+      const response = await productService.getProductDetail(product.id, { force: true });
 
       const detail = response?.data;
       const variants = detail?.danhSachPhienBan || [];
@@ -63,7 +66,14 @@ export default function ProductCard({ product, showPreview = false }) {
         );
       }
 
+      const cart = await cartService.getCurrentCart({ force: true });
+      const capacity = cartCapacity(cart.data.data.items, variant.id, rawStock);
+      if (!capacity.remaining) {
+        setError(`Bạn đã có ${capacity.quantity} sản phẩm trong giỏ. Vui lòng kiểm tra giỏ hàng trước khi thêm.`);
+        return;
+      }
       await cartService.addItem(variant.id, 1);
+      setAdded(true);
 
       window.dispatchEvent(
         new CustomEvent("cartUpdated", {
@@ -175,6 +185,7 @@ export default function ProductCard({ product, showPreview = false }) {
           <p className="sale-price">{product.priceFrom && "Từ "}{product.price}</p>
         </div>
 
+        {added && <p role="status">Đã thêm vào giỏ hàng.</p>}
         {error && (
           <p className="product-card__error" role="alert">
             {error}

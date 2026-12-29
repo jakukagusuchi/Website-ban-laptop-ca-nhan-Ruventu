@@ -92,7 +92,7 @@ const SearchPage = ({ categorySlug } = {}) => {
       try {
         const catalog = isRecommended
           ? await getRecommendedProducts({ excludeId, params })
-          : await productService.getAllProducts(params);
+          : await productService.getAllProducts(params, { force: true });
         const products = catalog.filter(inScope);
         const recommended = products.length || isCategory || isRecommended || relatedCategoryId || minPrice || maxPrice || stockStatus !== 'all' ? [] : (await productService.getAllProducts({ sort: 'moi_nhat' })).filter(inScope).slice(0, 4);
         if (active) { setSearchProducts(products); setSuggestedProducts(recommended); setPage(1); }
@@ -131,15 +131,15 @@ const SearchPage = ({ categorySlug } = {}) => {
     { value: "bestseller", label: "Bán chạy nhất" },
   ].filter(option => !isRecommended || !['newest', 'bestseller'].includes(option.value));
 
-  const brands = facets(catalogOptions.brands, 'tenThuongHieu', 'brandId');
-  const categories = facets(catalogOptions.categories, 'tenDanhMuc', 'categoryId');
+  const brands = facets(catalogOptions.brands, 'tenThuongHieu', 'brandId').filter(b => b.count || selectedBrands.includes(b.id));
+  const categories = facets(catalogOptions.categories, 'tenDanhMuc', 'categoryId').filter(c => c.count || selectedCategories.includes(c.id));
 
   const suggestedKeywords = [
-    "RTX 4090",
-    "Ryzen 9",
-    "Mainboard Z790",
-    "Chuột gaming",
-    "Bàn phím cơ",
+    "Laptop Gaming",
+    "Laptop văn phòng",
+    "Acer",
+    "ASUS",
+    "Lenovo",
   ];
 
   const handleBrandChange = (brandName) => {

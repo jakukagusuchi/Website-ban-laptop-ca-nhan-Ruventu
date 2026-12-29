@@ -353,80 +353,14 @@ const ProfilePage = () => {
       <div className="list-container">
         <div className="list-item">
           <div className="item-info">
-            <div className="item-title bold">ASUS ROG STRIX RTX 4080 OC</div>
-            <div className="item-meta">
-              <span>
-                Mã bảo hành: <strong>WR-2024-0012</strong>
-              </span>
-              <span>
-                Serial: <strong>G4080S-VN4521</strong>
-              </span>
-              <span>
-                Hết hạn: <strong>01/08/2026</strong>
-              </span>
-            </div>
-          </div>
-          <div
-            className="item-action"
-            style={{ flexDirection: "row", alignItems: "center", gap: "20px" }}
-          >
-            <span className="item-tag tag-light-green">Còn bảo hành</span>
-            <button className="btn-outline">YÊU CẦU BẢO HÀNH</button>
+            <p>Xem serial và thông tin bảo hành trong chi tiết đơn hàng đã mua.</p>
+            <button className="btn-outline" onClick={() => setActiveTab("orders")}>Xem đơn hàng</button>
+            <button className="btn-outline" onClick={() => navigate("/warranty-lookup")}>Tra cứu bảo hành</button>
           </div>
         </div>
         <div className="list-item">
-          <div className="item-info">
-            <div className="item-title bold">AMD RYZEN 9 7900X</div>
-            <div className="item-meta">
-              <span>
-                Mã bảo hành: <strong>WR-2024-0013</strong>
-              </span>
-              <span>
-                Serial: <strong>RZ00-7900X-VN001</strong>
-              </span>
-              <span>
-                Hết hạn: <strong>15/07/2025</strong>
-              </span>
-            </div>
-          </div>
-          <div
-            className="item-action"
-            style={{ flexDirection: "row", alignItems: "center", gap: "20px" }}
-          >
-            <span className="item-tag tag-light-green">Còn bảo hành</span>
-            <button className="btn-outline">YÊU CẦU BẢO HÀNH</button>
-          </div>
+          <a href="tel:19009999">Yêu cầu bảo hành qua tổng đài 1900 9999</a>
         </div>
-        <div className="list-item">
-          <div className="item-info">
-            <div className="item-title bold">SAMSUNG 990 PRO NVME 2TB</div>
-            <div className="item-meta">
-              <span>
-                Mã bảo hành: <strong>WR-2024-0014</strong>
-              </span>
-              <span>
-                Serial: <strong>MZV9P2T0BAH-000</strong>
-              </span>
-              <span>
-                Hết hạn: <strong>20/06/2027</strong>
-              </span>
-            </div>
-          </div>
-          <div
-            className="item-action"
-            style={{ flexDirection: "row", alignItems: "center", gap: "20px" }}
-          >
-            <span className="item-tag tag-light-green">Còn bảo hành</span>
-            <button className="btn-outline">YÊU CẦU BẢO HÀNH</button>
-          </div>
-        </div>
-      </div>
-      <div className="list-footer text-only">
-        <span className="list-footer-text">
-          Để tra cứu bảo hành hoặc yêu cầu hỗ trợ, vui lòng liên hệ hotline{" "}
-          <strong>1800 6018</strong> hoặc email{" "}
-          <strong>support@reventu.com</strong>.
-        </span>
       </div>
     </div>
   );

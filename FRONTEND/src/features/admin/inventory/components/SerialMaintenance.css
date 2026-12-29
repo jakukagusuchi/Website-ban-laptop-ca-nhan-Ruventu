@@ -264,3 +264,7 @@
     width: 100%;
   }
 }
+.sm-dialog input[aria-invalid='true'] {
+  border-color: #bb1922;
+  outline-color: #bb1922;
+}

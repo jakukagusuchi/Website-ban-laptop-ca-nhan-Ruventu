@@ -399,7 +399,20 @@
   color: #e00000;
   font-size: 24px;
 }
+.order-detail-page .order-modal-backdrop {
+  z-index: 1100;
+  padding: 12px;
+}
+.order-detail-page .customer-order-dialog .order-operation-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .order-detail-page .customer-order-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   border: 2px solid #111;
   border-radius: 0;
 }
