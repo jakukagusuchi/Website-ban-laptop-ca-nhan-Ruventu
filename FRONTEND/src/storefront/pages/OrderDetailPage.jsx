@@ -27,6 +27,8 @@ import SoldDevices from '../../shared/components/ui/SoldDevices';
 import ComboContents from '../../shared/components/ui/ComboContents';
 import { FormDropdown } from "../../shared/components/ui/FilterDropdown";
 
+const onlineReturns = import.meta.env.VITE_CUSTOMER_RETURNS === 'true';
+
 const returnLabels = {
   CHO_TIEP_NHAN: 'Chờ tiếp nhận',
   DA_NHAN_HANG: 'Đã nhận hàng',
@@ -51,6 +53,7 @@ export default function OrderDetailPage() {
   const loadReturns = useCallback(
     async (signal) => {
       try {
+        if (!onlineReturns) return;
         const response = await orderService.getReturns(
           {
             don_hang_id: Number(id),
@@ -381,7 +384,7 @@ export default function OrderDetailPage() {
                       >
                         HỦY ĐƠN HÀNG
                       </button>
-                      {canReturn && (
+                      {canReturn && onlineReturns && (
                         <button
                           type="button"
                           className="customer-order-button"
@@ -412,7 +415,10 @@ export default function OrderDetailPage() {
                       {money(item.tong_tien_hoan)}
                     </p>
                   ))}
-                  {!returnsError && returns.length === 0 && <p>Chưa có yêu cầu trả hàng.</p>}
+                  {!onlineReturns && (
+                    <p>Để kiểm tra hoặc yêu cầu trả hàng, gọi <a href="tel:19009999">1900 9999</a> và cung cấp mã đơn {order.ma_don_hang}.</p>
+                  )}
+                  {onlineReturns && !returnsError && returns.length === 0 && <p>Chưa có yêu cầu trả hàng.</p>}
                 </section>
               </div>
               <aside className="customer-order-sidebar" aria-label="Thông tin và chi phí đơn hàng">
@@ -537,6 +543,7 @@ export default function OrderDetailPage() {
       {dialog && (
         <OrderModal
           className="customer-order-dialog"
+          scrollBody
           showClose
           title={dialog.type === 'cancel' ? 'HỦY ĐƠN HÀNG' : 'YÊU CẦU TRẢ HÀNG'}
           busy={busy}
